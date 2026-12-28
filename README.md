@@ -32,6 +32,8 @@ python3 -m http.server 8000
 
 `assets/vendor/o200k_base.js` is the o200k_base vocabulary as packaged by [js-tiktoken](https://github.com/dqbd/tiktoken) 1.0.21 (MIT).
 
+`assets/vendor/goatcounter.js` is the visit counter from [GoatCounter](https://github.com/arp242/goatcounter) (ISC). `assets/visits.js` loads it on the public site only, so a fork or a local copy counts nothing. It sets no cookies.
+
 The model outputs in the Next token, Context and Attention lessons come from [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) (Apache 2.0), in the 4-bit version packaged by [llm-smollm2](https://pypi.org/project/llm-smollm2/) 0.1.2.
 
 The Arabic ratio in the Tokens lesson was measured on [NTREX-128](https://github.com/MicrosoftTranslator/NTREX) (CC BY-SA 4.0). The data is not stored here.
