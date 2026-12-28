@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Context and memory lesson</title>
+<meta name="claude:search" content="A short lesson on why a language model forgets and why long chats cost more. It has a step-by-step animation of a chat being sent again on every call, a tool that compares three ways to handle history, a small Python example and two check questions. White page with a navy animation panel.">
+<meta name="description" content="Why a language model forgets, and why long chats cost more: a step-by-step animation, a tool that compares three ways to handle history, code to run and two check questions.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html">LLMs, animated</a><span>Foundations, lesson 3 of 4</span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:88%;font-size:17px;line-height:1.45}.msg.u{background:#284a94;margin-left:auto;border-bottom-right-radius:3px}.msg.a{background:var(--track);border-bottom-left-radius:3px}
+.msg.good{background:#1c7a46}.msg.bad{background:#a33434}.gone{border:2px dashed #7384b8;color:var(--mute);background:none!important}
+</style>
+<header class="stage band"><div class="in">
+<h1>Context: why a model forgets, and why long chats cost more</h1>
+<p style="font-size:19px;color:#dbe3f8">A customer gives an order number at the start of a chat. Later in the chat, they ask for it. The same model gets it right once and makes up a number once. What was different?</p>
+<div class="two"><div><h3>The app sent the whole chat</h3><p class="msg u">Hi, my order number is 48213. The lamp arrived broken.</p><p class="msg u">Thanks. What was my order number?</p><p class="msg a good">It’s 48213. You can return it to the address I gave you.</p></div>
+<div><h3>The app left out the first message</h3><p class="msg u gone">Not sent to the model</p><p class="msg u">Thanks. What was my order number?</p><p class="msg a bad">It’s 12345, it’s a new one. You can return it to the address you gave me.</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">Real answers from SmolLM2-135M, a small open model, at temperature 0. The messages in between are not shown here.</p>
+</div></header>
+
+<section class="band"><div class="in"><h2>Four words you need first</h2>
+<dl class="terms">
+<div><dt>Call</dt><dd>One request to the model: the app sends text, and the model sends back a reply.</dd></div>
+<div><dt>Stateless</dt><dd>Keeping nothing between calls. When a call ends, the model remembers none of it.</dd></div>
+<div><dt>History</dt><dd>The earlier messages of the chat. The app stores them, not the model.</dd></div>
+<div><dt>Context window</dt><dd>The most tokens a model can handle in one call, counting your text and its reply. <a href="../tokens/index.html">Tokens</a> are lesson 1.</dd></div>
+</dl></div></section>
+
+<style>
+.scene{max-width:820px;margin:0 auto}
+.talk{min-height:8em}@media(max-width:600px){.talk{min-height:12.4em}}.talk .msg{margin-bottom:8px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--mute);margin:0 0 12px;padding:0;list-style:none}.key i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.stair{position:relative;display:grid;gap:7px}.stair>div{display:grid;grid-template-columns:3.6em minmax(0,1fr) 2.6em;gap:10px;align-items:center;font-size:16px;font-weight:600;opacity:.16;transition:opacity .4s}.stair>div.on{opacity:1}
+.stair b{text-align:right;font-size:20px}.stair .r{display:flex;height:32px}.stair .r i{display:block;flex:none;height:100%;border-radius:5px;border-right:2px solid var(--navy);background:var(--track);transform-origin:left;transition:width .7s ease,transform .6s ease,background .5s}
+.stair .r i.s{background:#5b46ad}.stair .r i.old{background:#3566c9}.stair .r i.new{background:var(--green)}.stair .r i.off{transform:scaleX(0)}.r i[style*="width: 0"]{border:0}.stair .r i.mark{background:#a33434}
+.lim{position:absolute;top:-6px;bottom:-6px;width:0;border-left:3px dashed var(--red);transition:opacity .5s}.limt{color:#ff9d9d;font-size:15px;font-weight:600;text-align:right;min-height:1.6em;margin:10px 0 0;max-width:none}
+.tot{font-size:18px;text-align:center;margin:4px auto 16px;max-width:none}.tot b{font-size:26px}
+</style>
+<section class="stage band" aria-label="Animation"><div class="in">
+<h2 style="text-align:center">Watch one chat, call by call</h2>
+<div class="scene" id="scene"><div class="talk" id="talk"></div>
+<ul class="key"><li><i style="background:#5b46ad"></i>Instructions</li><li><i style="background:#3566c9"></i>Sent before</li><li><i style="background:var(--green)"></i>New message</li></ul>
+<div class="stair" id="stair"></div><p class="limt" id="limt"></p>
+<p class="tot">Read by the model so far: <b id="tot"></b> tokens</p></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>What happened, step by step</h2>
+<ol class="steps">
+<li><div><h3>The model answers, then keeps nothing</h3><p>A model does not change while you chat with it. Each call starts from zero, and all it has is the text it was sent.</p></div><div class="ex">call 1: instructions + message 1</div></li>
+<li><div><h3>So the app sends the chat again, every time</h3><p>That is what makes it feel like a conversation. Your new message is short, but the whole history travels with it.</p></div><div class="ex">call 2: instructions + message 1 + reply 1 + message 2</div></li>
+<li><div><h3>The reading adds up</h3><p>The customer’s fifth message has 8 tokens, and with a window big enough for the whole chat, the model reads 142 to answer it. The five calls add up to 446 tokens, about three times the length of the chat. API use is billed by tokens, so you pay for the same words again and again.</p></div><div class="ex">31 + 63 + 91 + 119 + 142 = 446</div></li>
+<li><div><h3>In the end, something has to go</h3><p>When the chat no longer fits, many apps drop the oldest messages. The model isn’t told. If the answer was in there, it can’t know that, and it still has to write a next token.</p></div><div class="ex">without message 1 → “It’s 12345”</div></li>
+</ol></div></section>
+
+<style>
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.pick button{background:transparent;border-color:#5a6a9c;color:#fff}.pick button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+#g{display:flex;align-items:flex-end;gap:2px;height:210px;border-bottom:2px solid #5a6a9c}#g i{flex:1;border-radius:2px 2px 0 0;min-height:2px;transition:height .35s}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px 32px;margin:20px 0 14px}.nums b{display:block;font-size:34px;line-height:1.1;letter-spacing:-.02em}.nums span{color:var(--mute);font-size:15px}
+.lab{display:block;font-weight:700}#n{width:100%;height:44px;accent-color:var(--blue)}
+</style>
+<section class="stage band"><div class="in"><h2>Choose what to send</h2>
+<div class="pick" id="pick" role="group" aria-label="What the app sends"></div>
+<label class="lab" for="n">Customer messages in the chat: <span id="nv">30</span></label><input type="range" id="n" min="5" max="60" step="1" value="30">
+<div id="g" role="img" aria-label="Tokens read in each call"></div><p style="color:var(--mute);font-size:15px;margin:6px 0 0">Tokens read in each call, from the first to the last. The faded part is what the whole chat would take.</p>
+<div class="nums"><div><b id="o1"></b><span>tokens read over the whole chat</span></div><div><b id="o2"></b><span>tokens read in the last call</span></div><div><b id="o3"></b><span>is the order number still sent?</span></div></div>
+<p id="on" role="status" style="min-height:3.4em;color:#dbe3f8"></p>
+<p style="color:var(--mute);font-size:15px;margin:0">Calculated, not measured. It assumes 30 tokens for each message with its reply, close to the chat above.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:18px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .z i{background:var(--red)}.res b{font-size:22px;line-height:1}.res em{font-style:normal;color:var(--soft);font-size:15px}</style>
+<section class="band field"><div class="in why"><div><h2>One short note brought the number back</h2>
+<p>We asked the small model for the order number 30 times in each setup. With the first message left out, it never got it right.</p>
+<p>Then we put the key facts in a note of 20 tokens and sent it with the last few messages. The model did as well as with the full chat, and read fewer tokens.</p>
+<p>So don’t rely on the history for facts that matter. Save the order number, the name or the date in a field of its own, and send it with every call.</p>
+<p style="color:var(--soft);font-size:15px">Temperature 0.7. This model is tiny, so it misses often even with the full chat. A larger model should get more right, but it can’t read a message it wasn’t sent either.</p></div>
+<div><p style="color:var(--soft);margin-bottom:16px">Answers that had the right number, out of 30</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>Odd model behaviour this explains</h2><div class="odd">
+<div><h3>A new chat knows nothing about you</h3><p>It starts with an empty history. When an app does remember you, it has saved some notes about you and is adding them to the text it sends.</p><div class="ex">saved notes + new chat → model</div></div>
+<div><h3>It forgets the start of a long chat</h3><p>The oldest messages were probably dropped or squeezed into a summary, and the detail you need was lost on the way.</p><div class="ex">message 1 … message 80 → only 60 to 80 sent</div></div>
+<div><h3>It misses things it was sent</h3><p>Fitting in the window doesn’t mean being used well. A 2023 study found that models did worse when the key fact was in the middle of a long text than at its start or end.</p><div class="ex"><a href="https://arxiv.org/abs/2307.03172">Lost in the Middle, Liu et al.</a></div></div>
+</div></div></section>
+
+<section class="band field"><div class="in"><h2>Run it yourself</h2>
+<p>This counts what the model reads in each call. It needs <code>tiktoken</code>, but no API key and no GPU.</p>
+<pre>pip install tiktoken</pre>
+<p><button id="copy">Copy the code</button></p>
+<pre id="py">import tiktoken
+
+enc = tiktoken.get_encoding("o200k_base")
+
+instructions = "You are a support assistant for a lamp shop. Answer in one short sentence."
+chat = [
+    "Hi, my order number is 48213. The lamp arrived broken.",
+    "I'm sorry about that. I can send a new one or refund you. Which do you prefer?",
+    "A new one, please. How long will it take?",
+    "It takes three working days. Should I send it to the same address?",
+    "Yes, the same address. Can it come in the morning?",
+    "Yes, I can ask for a morning delivery, between 9 and 12.",
+    "Great. Do I have to return the broken lamp?",
+    "No, you can recycle it. You don't need to send it back.",
+    "Thanks. What was my order number?",
+]
+
+def count(text):
+    return len(enc.encode(text))
+
+total = 0
+for i in range(0, len(chat), 2):              # customer messages are at 0, 2, 4 ...
+    sent = [instructions] + chat[:i + 1]      # everything so far goes in again
+    tokens = sum(count(t) for t in sent)
+    total += tokens
+    print(f"call {i // 2 + 1}: new message {count(chat[i])}, model reads {tokens}, total read {total}")</pre>
+<h3>What it prints</h3>
+<pre>call 1: new message 15, model reads 31, total read 31
+call 2: new message 12, model reads 63, total read 94
+call 3: new message 13, model reads 91, total read 185
+call 4: new message 11, model reads 119, total read 304
+call 5: new message 8, model reads 142, total read 446</pre>
+<p>Now try a cheaper version. Change <code>chat[:i + 1]</code> to <code>chat[max(0, i - 4):i + 1]</code>, so only the last five messages are sent, and see which call stops growing.</p>
+<p>To see a real model forget, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/context/forgetting.py">forgetting.py</a> from the lesson’s folder. It needs no API key, but the install takes a few minutes and needs a C++ compiler.</p>
+<p style="color:var(--soft);font-size:15px">These counts cover the message text. A real chat adds a few tokens around each message. Many providers also charge less for a beginning they have just read, which is called prompt caching. It lowers the price, but those tokens still take up space in the window.</p></div></section>
+
+<section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">Building agents?</b> <a href="https://www.linkedin.com/feed/update/urn:li:activity:7531716616875610112/">A checkpointer is not memory</a>, an animated post on where this history lives in LangGraph.</p>
+<p><b style="color:var(--ink)">Next in Foundations:</b> attention. Not published yet.</p>
+<p style="margin:0">Measured on 28 December 2026. Token counts use tiktoken with o200k_base. Answers come from SmolLM2-135M-Instruct, 4-bit version. <a href="../next-token/index.html">Previous lesson: Next token</a>. <a href="../../index.html">All lessons</a></p></div></footer>
+<script src="../../assets/lesson.js"></script><script src="lesson.js"></script></body></html>
