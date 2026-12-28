@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filtered search: why you asked for 10 and got 4 | LLMs, animated</title>
+<meta name="claude:search" content="A short lesson on filtered vector search: the index picks its candidates before the filter runs, so results go missing. It has a step-by-step animation with dots, a slider for how rare the filter is, a small Python example and two check questions. White page with a navy animation panel.">
+<meta name="description" content="Why a vector search with a filter can return 4 results instead of 10, or none: a step-by-step animation, a tool that shows how many candidates survive, code to run and two check questions.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/lessons/filtered-search/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="Filtered search: why you asked for 10 and got 4 | LLMs, animated">
+<meta property="og:description" content="Why a vector search with a filter can return 4 results instead of 10, or none: a step-by-step animation, a tool that shows how many candidates survive, code to run and two check questions.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/lessons/filtered-search/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/filtered-search.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>RAG, lesson 4</span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}.two p{margin:12px 0 0;font-weight:700;font-size:19px}
+.ten{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}.ten i{aspect-ratio:1;border-radius:6px;box-shadow:inset 0 0 0 2px #45568c}.ten .on{background:var(--green);box-shadow:none}
+</style>
+<header class="stage band"><div class="in">
+<h1>Filtered search: why you asked for 10 and got 4</h1>
+<p style="font-size:19px;color:#dbe3f8">A help centre has 88,932 pages, and about 8,900 of them match a filter such as “in Arabic”. You ask for the 10 closest pages that match. Only 4 come back. Where did the others go?</p>
+<div class="two"><div><h3>10 closest pages</h3><div class="ten"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><p style="color:#7be5a6">10 results</p></div>
+<div><h3>10 closest pages, with the filter</h3><div class="ten"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p style="color:#ff9d9d">4 results</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">Averages over 300 searches with pgvector 0.8.7, a search extension for the Postgres database, on its default settings. The “pages” are sentences from Wikipedia articles, and the filter was a random group with 1 row in 10.</p>
+</div></header>
+
+<section class="band"><div class="in"><h2>Four words you need first</h2>
+<dl class="terms">
+<div><dt>Filter</dt><dd>A condition every result must meet, such as a language, a date or a customer.</dd></div>
+<div><dt>Vector index</dt><dd>A map of the <a href="../embeddings/index.html">embeddings</a>. It finds close ones without comparing the question with every row.</dd></div>
+<div><dt>Candidates</dt><dd>The rows the index picks before anything else is checked. In pgvector it is 40 unless you change it.</dd></div>
+<div><dt>B-tree index</dt><dd>The ordinary database index. It finds rows with an exact value, such as one customer’s, very fast.</dd></div>
+</dl></div></section>
+
+<style>
+.scene{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 44px;align-items:center;max-width:980px;margin:0 auto 18px}@media(max-width:760px){.scene{grid-template-columns:1fr}}
+#map{background:var(--card);border-radius:12px;overflow:hidden}#map svg{display:block;width:100%}#map circle{fill:#7f92c9;transition:fill .5s,opacity .5s,r .7s}#map .m{fill:var(--green)}#map .gone{opacity:.22}#map .got{stroke:#fff;stroke-width:.6}#map .q{fill:var(--amber)}#map #ring{fill:#4f8bff2e;stroke:var(--blue);stroke-width:.4}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;margin:0 0 18px}.cnt b{display:block;font-size:40px;line-height:1.1;letter-spacing:-.02em}.cnt span{color:var(--mute);font-size:15px}
+#slots{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}#slots i{aspect-ratio:1;border-radius:5px;box-shadow:inset 0 0 0 2px #45568c;transition:background .4s}#slots .on{background:#fff;box-shadow:none}#slots .miss{box-shadow:inset 0 0 0 2px var(--red)}
+@media(max-width:760px){.say{min-height:10.4em}.cnt b{font-size:32px}}
+</style>
+<section class="stage band" aria-label="Animation"><div class="in">
+<h2 style="text-align:center">Watch the matches get left outside</h2>
+<div class="scene" id="scene"><div id="map" role="img" aria-label="300 dots around a question. A circle holds the closest 40, and only 4 of them match the filter"></div>
+<div><div class="cnt"><div><b id="nr"></b><span>dots read</span></div><div><b id="ng"></b><span>results, out of 10 asked for</span></div></div><div id="slots"></div></div></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
+<p style="color:var(--mute);font-size:15px;margin:18px auto 0;max-width:none;text-align:center">A drawing with 300 made-up points, not measured data. The counts match what is drawn.</p>
+</div></section>
+
+<section class="band"><div class="in"><h2>What happened, step by step</h2>
+<ol class="steps">
+<li><div><h3>The index only knows distance</h3><p>It was built from the embeddings. The language, the date and the customer are in other columns, and the index doesn’t have them.</p></div><div class="ex">index: embedding → close embeddings</div></li>
+<li><div><h3>It stops after a fixed number</h3><p>Reading fewer rows is what makes it fast. So it takes the closest 40 and hands them over.</p></div><div class="ex">88,932 rows → 40 candidates</div></li>
+<li><div><h3>The filter removes candidates, and nobody refills</h3><p>If 1 row in 10 matches, about 4 of the 40 stay. If 1 in 100 matches, usually none do. The search ends anyway, without an error.</p></div><div class="ex">40 × 1/10 = 4<br>40 × 1/100 = 0.4</div></li>
+<li><div><h3>There are two ways out</h3><p>Keep reading until there are enough matches, which is good when many rows match. Or start from the rows that match, which is good when few do.</p></div><div class="ex">many match → keep reading<br>few match → filter first</div></li>
+</ol></div></section>
+
+<style>
+.lab{display:block;font-weight:700}#n{width:100%;height:44px;accent-color:var(--blue)}
+#forty{display:grid;grid-template-columns:repeat(20,1fr);gap:5px;margin:14px 0 6px;max-width:760px}#forty i{aspect-ratio:1;border-radius:50%;background:linear-gradient(to top,var(--green) var(--f),#33437a var(--f))}@media(max-width:600px){#forty{grid-template-columns:repeat(10,1fr);max-width:300px}}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px 32px;margin:22px 0 14px}.nums b{display:block;font-size:34px;line-height:1.1;letter-spacing:-.02em}.nums span{color:var(--mute);font-size:15px}
+</style>
+<section class="stage band"><div class="in"><h2>Make the filter rarer</h2>
+<label class="lab" for="n">The filter keeps <span id="nv"></span></label><input type="range" id="n" min="0" max="9" step="1" value="3">
+<div id="forty" role="img" aria-label="40 candidates, with the ones that match in green"></div><p style="color:var(--mute);font-size:15px;margin:0">The 40 candidates. Green ones match, on average.</p>
+<div class="nums"><div><b id="o1"></b><span>results on average, when you ask for 10</span></div><div><b id="o2"></b><span>of searches come back empty</span></div><div><b id="o3"></b><span>rows to read, on average, to get 10</span></div></div>
+<p id="on" role="status" style="min-height:3.4em;color:#dbe3f8"></p>
+<p style="color:var(--mute);font-size:15px;margin:0">Calculated, not measured. It assumes that matching has nothing to do with distance. The measured averages below came out almost the same.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}.res .w{margin-bottom:5px}.res .w i{height:14px;margin:0}.res span+span i{height:14px}.res b{font-size:18px}.res span{gap:10px}.kk{display:flex;gap:22px;margin:0 0 16px;font-size:15px;color:var(--soft)}.kk i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-1px}</style>
+<section class="band field"><div class="in why"><div><h2>The newer version kept reading</h2>
+<p>We ran 300 searches on 88,932 rows with two versions of pgvector, on default settings. Every search asked for 10 rows.</p>
+<p>Version 0.8.7 stops at its 40 candidates. With a filter that keeps 1 row in 100, 66% of its searches came back empty, although about 890 rows matched.</p>
+<p>Version 1.0.0, released in December 2026, goes on reading by default. It returned 10 rows for each of these filters.</p>
+<p>Reading more takes longer. For the rarest filter, a typical search took 38 ms instead of 1.3 ms.</p>
+<p style="color:var(--soft);font-size:15px">Real embeddings of Wikipedia sentences from SQuAD 2.0, with random filters. Everything fitted in memory. Other databases handle filters in other ways, so test yours.</p></div>
+<div><p style="color:var(--soft);margin-bottom:10px">Results returned on average, out of 10</p><p class="kk"><span><i style="background:#8a97bd"></i>0.8.7</span><span><i style="background:#1d55d6"></i>1.0.0</span></p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><div class="odd">
+<div><h3>“I found nothing”, and there was plenty</h3><p>An empty result means that no candidate matched. It doesn’t mean that no row matched. A bot that gets an empty list will tell the customer there is no answer.</p><div class="ex">890 rows match → 66% of searches empty</div></div>
+<div><h3>The same filter works for one question only</h3><p>We filtered by article. When the question was about that article, 7.5 results came back. With an article on another topic, almost none did, because its rows are far from the question.</p><div class="ex">same topic: 7.5 results<br>another topic: 0.0</div></div>
+<div><h3>Adding the index made results disappear</h3><p>Without a vector index, the database checks every row, so the filter misses nothing. The index is faster, and it brings the limit with it. The <a href="https://github.com/pgvector/pgvector">pgvector docs</a> list this as a common question.</p><div class="ex">no index: slow and complete<br>index: fast, up to 40 candidates</div></div>
+</div><p style="color:var(--soft);font-size:15px;margin:22px 0 0">Numbers from pgvector 0.8.7, measured with <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/filtered-search/filter_test.py">filter_test.py</a>.</p></div></section>
+
+<section class="band field"><div class="in"><h2>Run it yourself</h2>
+<p>This shows the effect with 50,000 random vectors. It needs no database and finishes in a few seconds.</p>
+<pre>pip install numpy</pre>
+<p><button id="copy">Copy the code</button></p>
+<pre id="py">import numpy as np
+
+rng = np.random.default_rng(1)
+rows = rng.normal(size=(50_000, 64))
+rows /= np.linalg.norm(rows, axis=1, keepdims=True)
+questions = rows[:200] + rng.normal(scale=0.1, size=(200, 64))
+CANDIDATES, WANT = 40, 10
+
+def after(order, keep):                 # take the closest 40, then apply the filter
+    return [i for i in order[:CANDIDATES] if keep[i]][:WANT]
+
+def keep_going(order, keep):            # apply the filter while reading, until there are 10
+    found, read = [], 0
+    for i in order:
+        read += 1
+        if keep[i]:
+            found.append(i)
+            if len(found) == WANT:
+                break
+    return found, read
+
+print("filter keeps   40, then filter      came back empty   rows read to get 10")
+for share in (0.5, 0.1, 0.01, 0.001):
+    keep = rng.random(len(rows)) &lt; share
+    counts, reads = [], []
+    for q in questions:
+        order = np.argsort(-(rows @ q))
+        counts.append(len(after(order, keep)))
+        reads.append(keep_going(order, keep)[1])
+    empty = np.mean(np.array(counts) == 0)
+    print(f"{share:&gt;12.1%}   {np.mean(counts):&gt;5.1f} results    {empty:&gt;12.0%}   {np.median(reads):&gt;19,.0f}")</pre>
+<h3>What it prints</h3>
+<pre>filter keeps   40, then filter      came back empty   rows read to get 10
+       50.0%    10.0 results              0%                    19
+       10.0%     3.8 results              2%                   100
+        1.0%     0.5 results             62%                   950
+        0.1%     0.0 results             96%                 8,046</pre>
+<p>Now raise <code>CANDIDATES</code> to 400. Which filters are fixed, and which are not?</p>
+<p>To test a real database, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/filtered-search/filter_test.py">filter_test.py</a> from the lesson’s folder. The commands are at the top of the file. Making the embeddings took about 6 minutes on 2 CPU cores.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: pick the plan by how rare the filter is</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p><b>Check your version first.</b> Run <code>SELECT extversion FROM pg_extension WHERE extname = 'vector'</code>. Before 1.0, the search stops at its candidates unless you turn on <a href="https://github.com/pgvector/pgvector/tree/v0.8.7#iterative-index-scans">iterative index scans</a>:</p>
+<pre>SET hnsw.iterative_scan = strict_order;</pre>
+<p style="margin-top:18px"><b>Put a B-tree index on columns with rare values</b>, such as a customer ID. For 1 row in 1,000, Postgres then chose it by itself, and the search was faster and exact. For 1 row in 100 it still used the vector index.</p>
+<p><b>1.0 can still come back short.</b> It gives up after about 20,000 rows (<code>hnsw.max_scan_tuples</code>). With a filter on an article about another topic and no B-tree index, 23% of searches had fewer than 10 results.</p>
+<p><b>Log how many results each search returned.</b> Nothing raises an error here, so the count is the only sign.</p></div>
+<div><p class="cap">Typical time for one search, with a filter that keeps 1 row in 1,000</p>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 4.9em"><p>0.8.7, vector index: 98% of searches empty</p><div><i style="width:3.4%;background:var(--red)"></i></div><b class="nw">1.3 ms</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 4.9em"><p>1.0.0, vector index: 10 results, 81% of the true closest 10</p><div><i style="width:100%;background:var(--amber)"></i></div><b class="nw">38.1 ms</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 4.9em"><p>1.0.0, B-tree index: 10 results, all of the true closest 10</p><div><i style="width:1.8%;background:var(--green)"></i></div><b class="nw">0.7 ms</b></div></div></div>
+<p class="note">Measured on 28 December 2026 with Postgres 17.12 on 2 CPU cores, 300 searches for each filter, everything in memory. Before you upgrade to 1.0, read its <a href="https://github.com/pgvector/pgvector#10">upgrade notes</a>: queries that filter by distance can get slower. There is also <a href="https://www.linkedin.com/feed/update/urn:li:activity:7542869400542941184/">an animated post</a> about this, with an earlier run on other data.</p></div></section>
+
+<section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in RAG:</b> when a second look at the results helps. Not ready yet.</p>
+<p style="margin:0">Measured on 28 December 2026 with <a href="https://github.com/pgvector/pgvector">pgvector</a> 0.8.7 and 1.0.0, <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a> and <a href="https://rajpurkar.github.io/SQuAD-explorer/">SQuAD 2.0</a>. <a href="../chunking/index.html">Previous lesson: Chunking</a>. <a href="../../index.html">All lessons</a></p></div></footer>
+<script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>
