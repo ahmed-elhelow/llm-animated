@@ -30,4 +30,11 @@ fieldset{border:0;padding:0;margin:0 0 30px}legend{font-weight:700;font-size:19p
 .field{background:var(--field)}
 .say{min-height:6.4em;max-width:640px;margin:0 auto;text-align:center;font-size:18px}.say strong{display:block;font-size:23px;line-height:1.3;margin-bottom:4px}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}.ctl input{flex:1 1 180px;max-width:280px;height:44px;accent-color:var(--blue)}
+/* "In production" blocks */
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--mute);margin:0 0 12px;padding:0;list-style:none}.key i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.prod .who{color:var(--mute);margin-top:-6px}.prod .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:26px 60px;align-items:start;margin-top:22px}.prod .note{color:var(--mute);font-size:15px;margin:22px 0 0}.prod .cap{font-weight:700;margin-bottom:16px}.prod pre{background:var(--card);margin:18px 0 0}
+.rng,.kv,.ord{margin:0 0 20px}.rng p,.kv p,.ord p{margin:0 0 6px;font-size:16px;color:#dbe3f8}.rng>div{position:relative;height:30px;background:var(--card);border-radius:4px}.rng i{position:absolute;top:0;bottom:0;background:var(--blue);border-radius:4px}.rng u{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:#fff;border-radius:2px}.rng span,.ord span{display:block;margin-top:6px;font-size:16px;color:var(--mute)}.rng b,.ord b{font-size:22px;color:#fff;margin-right:4px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) 2.6em;gap:0 14px;align-items:center;margin-bottom:14px}.kv p{grid-column:1/3}.kv>div{height:26px;background:var(--card);border-radius:4px}.kv i{display:block;height:100%;min-width:4px;background:var(--blue);border-radius:4px}.kv b{font-size:22px;line-height:1}
+.ord>div{display:flex;gap:3px;height:34px}.ord i{border-radius:4px;background:#a33434}.ord .d{width:16px;background:var(--amber)}.ord .r{flex:1;background:var(--green)}.ord .r.x{background:#a33434}.ord .q{width:16px}
+.out{background:var(--card);border-radius:10px;padding:14px 18px;margin-bottom:12px}.out p{margin:0 0 4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

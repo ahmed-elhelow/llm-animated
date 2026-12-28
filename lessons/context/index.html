@@ -136,6 +136,15 @@ call 5: new message 8, model reads 142, total read 446</pre>
 <p>To see a real model forget, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/context/forgetting.py">forgetting.py</a> from the lesson’s folder. It needs no API key, but the install takes a few minutes and needs a C++ compiler.</p>
 <p style="color:var(--soft);font-size:15px">These counts cover the message text. A real chat adds a few tokens around each message. Many providers also charge less for a beginning they have just read, which is called prompt caching. It lowers the price, but those tokens still take up space in the window.</p></div></section>
 
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: put the changing parts last</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p>A model keeps its calculations for the text it has read, so that each new token doesn’t redo them. This is the <b>KV cache</b>. Providers can keep it between requests too, and that is <b>prompt caching</b>.</p>
+<p>The match runs from the first token and stops at the first difference. Put today’s date at the top, and tomorrow almost nothing can be reused.</p>
+<p>So put fixed instructions, tools and examples first. Put the date, the user’s name and the question last.</p>
+<p>Then look at the usage numbers in the response. If the cached count stays at 0, something near the top is changing, or the prompt is too short to cache.</p></div>
+<div><p class="cap">The same 1,401 tokens. Only the date changed since the last request.</p><div class="ord"><p>Date first</p><div><i class="d"></i><i class="r x"></i><i class="q"></i></div><span><b>3,405 ms</b> 2 tokens reused</span></div><div class="ord"><p>Date last</p><div><i class="r"></i><i class="d"></i><i class="q"></i></div><span><b>36 ms</b> 1,394 tokens reused</span></div><ul class="key"><li><i style="background:var(--green)"></i>Reused</li><li><i style="background:#a33434"></i>Processed again</li><li><i style="background:var(--amber)"></i>Date</li></ul></div></div>
+<p class="note">Time to read the prompt, measured on 28 December 2026 with SmolLM2-135M on 2 CPU cores, using <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/context/prompt_order.py">prompt_order.py</a>. Hosted models have their own rules. In the docs on that date, <a href="https://developers.openai.com/api/docs/guides/prompt-caching">OpenAI</a> needed at least 1,024 tokens on its recent models, and <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Claude</a> needed caching to be switched on, with a minimum of 512 to 4,096 tokens depending on the model.</p></div></section>
+
 <section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
 
 <footer class="band"><div class="in"><p><b style="color:var(--ink)">Building agents?</b> <a href="https://www.linkedin.com/feed/update/urn:li:activity:7531716616875610112/">A checkpointer is not memory</a>, an animated post on where this history lives in LangGraph.</p>

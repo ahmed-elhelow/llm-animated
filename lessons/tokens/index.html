@@ -106,6 +106,14 @@ for text in ["overbooked", "I was charged twice for my order. Please send me a r
 [40, 673, 19577, 18370, 395, 922, 2569, 13, 6048, 4952, 668, 261, 18376, 13]</pre>
 <p>Now change the text to something from your own work, and count it before you pay for it. Use the tokenizer that belongs to your model: Claude, Gemini and Llama each have their own.</p></div></section>
 
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: plan for more tokens in Arabic</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p>One message proves little, so we counted 1,997 news sentences that human translators put into Arabic from English. With the newer tokenizer, the median sentence takes <b>1.42 times</b> as many tokens in Arabic.</p>
+<p>With the older one, it takes 3.14 times as many. So the same Arabic text costs less than half the tokens in GPT-4o or GPT-5 that it did in GPT-4.</p>
+<p>Use the ratio when you set token limits, chunk sizes and budgets. A limit tuned on English text cuts Arabic text shorter.</p></div>
+<div><p class="cap">Arabic tokens for each English token</p><div class="rng"><p>Newer tokenizer, GPT-4o and GPT-5</p><div><i style="left:25.5%;width:15.7%"></i><u style="left:32.3%"></u></div><span><b>1.42×</b> median, 1.12× to 1.81× for the middle 80%</span></div><div class="rng"><p>Older tokenizer, GPT-4</p><div><i style="left:54.5%;width:36.4%"></i><u style="left:71.4%"></u></div><span><b>3.14×</b> median, 2.40× to 4.00× for the middle 80%</span></div></div></div>
+<p class="note">Measured on 28 December 2026 with tiktoken 0.14.0 on <a href="https://github.com/MicrosoftTranslator/NTREX">NTREX-128</a> (Microsoft, CC BY-SA 4.0). This is news in formal Arabic. Dialect and customer chats will differ, so count your own text with <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/tokens/arabic_ratio.py">arabic_ratio.py</a>.</p></div></section>
+
 <section class="band field"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
 
 <footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in Foundations:</b> <a href="../next-token/index.html">how the model picks the next token</a></p>

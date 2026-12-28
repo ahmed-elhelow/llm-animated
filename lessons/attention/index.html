@@ -154,6 +154,16 @@ for giver in ["Omar", "Sara"]:
 <p>To run the real model and get the numbers on this page, use <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/attention/real_attention.py">real_attention.py</a>. It is under 80 lines of Python, with no API key, no GPU and no compiler.</p>
 <p>To repeat the 200-sentence test, use <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/attention/blocking_test.py">blocking_test.py</a>. It takes a minute or two.</p></div></section>
 
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: test a citation before you trust it</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p>When a system answers from your documents, it often shows a citation or a highlighted passage. Treat both like an attention weight: a claim about where the answer came from.</p>
+<p>The test is the same one you used above. Remove the cited passage, ask again, and compare.</p>
+<p>Run each version a few times at a low temperature, so you don’t mistake a random change for a real one.</p></div>
+<div><p class="cap">Remove the cited passage and ask again</p>
+<div class="out"><p><b>The answer changes, or the model says it can’t tell.</b></p><p>The answer very likely depended on that passage.</p></div>
+<div class="out"><p><b>The answer stays the same.</b></p><p>Another passage holds the same fact, or the model already knew it. The citation doesn’t show where the answer came from.</p></div></div></div>
+<p class="note">This is the method from this lesson applied to documents. We have not measured it on such a system yet.</p></div></section>
+
 <section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
 
 <footer class="band"><div class="in"><p><b style="color:var(--ink)">That was Foundations.</b> The RAG track is next: how a model answers from your own documents.</p>

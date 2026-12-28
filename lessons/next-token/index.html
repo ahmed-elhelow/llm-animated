@@ -126,6 +126,16 @@ temperature 1.5
 <p>Remove the <code>random.seed(1)</code> line and run it twice. The chances stay the same and the picks change.</p>
 <p>To run the full model on your own machine, use <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/next-token/real_model.py">real_model.py</a>. It needs no API key, but the install takes a few minutes and needs a C++ compiler.</p></div></section>
 
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: top-p, and checking what comes out</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p><b>Top-p</b> is the other common setting. It keeps the smallest group of top tokens whose probabilities add up to p, drops the rest, and picks from that group.</p>
+<p>The group changes size with how sure the model is. With p at 0.9, our model kept 222 tokens for an open sentence and a single one for a clear one. Temperature has no such cut-off: every token keeps some chance.</p>
+<p>Change temperature or top-p, one at a time, so you know which one made the difference.</p>
+<p><b>Temperature 0 gives steadier output, not true output.</b> When a model pulls out a value, such as an order number, check in code that the value really appears in the source text.</p></div>
+<div><p class="cap">Tokens kept by top-p at 0.9, out of 49,152</p><div class="kv"><p>The customer wants a refund because the …</p><div><i style="width:100%"></i></div><b>222</b></div><div class="kv"><p>The capital of France is …</p><div><i style="width:3.2%"></i></div><b>7</b></div><div class="kv"><p>… Sara gave a lamp to …</p><div><i style="width:0.6%"></i></div><b>1</b></div><pre>if order_number not in source_text:
+    ask_a_person()</pre></div></div>
+<p class="note">Measured on 28 December 2026 with SmolLM2-135M-Instruct, 4-bit version, using <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/next-token/top_p.py">top_p.py</a>.</p></div></section>
+
 <section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
 
 <footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in Foundations:</b> <a href="../context/index.html">why a model forgets</a></p>
