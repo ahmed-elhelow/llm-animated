@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAG: how a model answers from your documents | LLMs, animated</title>
+<meta name="claude:search" content="A short lesson on RAG, retrieval-augmented generation: search your documents, paste the closest passage into the prompt, then ask the model. It has a step-by-step animation, a tool with real answers for each page sent, a small Python example and two check questions. White page with a navy animation panel.">
+<meta name="description" content="How a model answers from a document it never saw: a step-by-step animation, real answers with the right page and the wrong one, code to run and two check questions.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/lessons/rag/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="RAG: how a model answers from your documents | LLMs, animated">
+<meta property="og:description" content="How a model answers from a document it never saw: a step-by-step animation, real answers with the right page and the wrong one, code to run and two check questions.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/lessons/rag/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/rag.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>RAG, lesson 2</span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:88%;font-size:17px;line-height:1.45}.msg.u{background:#284a94;margin-left:auto;border-bottom-right-radius:3px}.msg.a{border-bottom-left-radius:3px}
+.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+</style>
+<header class="stage band"><div class="in">
+<h1>RAG: how a model answers from your documents</h1>
+<p style="font-size:19px;color:#dbe3f8">A lamp shop wrote its repair price on its website. The model was never trained on that page. Asked on its own, it makes up a price. How can the same model give the right one?</p>
+<div class="two"><div><h3>The model alone</h3><p class="msg u">How much does a repair cost after two years?</p><p class="msg a bad">A repair for a lamp shop can range from $20 to $50, depending on the quality of the work and the time of the repair.</p></div>
+<div><h3>The same model, with the shop’s page</h3><p class="msg u">How much does a repair cost after two years?</p><p class="msg a good">A repair costs 25 euros after two years.</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">Real answers from SmolLM2-135M, a small open model, at temperature 0. We made up the shop, so no model can know its prices.</p>
+</div></header>
+
+<section class="band"><div class="in"><h2>Four words you need first</h2>
+<dl class="terms">
+<div><dt>Prompt</dt><dd>All the text the model receives for one answer: instructions, question, and anything else you add.</dd></div>
+<div><dt>Passage</dt><dd>A piece of a document, small enough to put in a prompt.</dd></div>
+<div><dt>Retrieval</dt><dd>Searching your documents and bringing back the passages closest to the question.</dd></div>
+<div><dt>RAG</dt><dd>Retrieval-augmented generation. Find the passage first, then let the model write the answer from it.</dd></div>
+</dl></div></section>
+
+<style>
+.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 44px;align-items:start;max-width:1000px;margin:0 auto 18px}@media(max-width:760px){.scene{grid-template-columns:1fr}}
+.scene h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 10px}
+.pg{display:grid;gap:8px}.pg>div{background:var(--card);border:2px solid transparent;border-radius:9px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;transition:opacity .4s,border-color .4s}.pg b{font-size:16px}.pg span{font-weight:700;font-size:17px}.pg p{grid-column:1/3;margin:0;font-size:14.5px;line-height:1.45;color:#c5cfea}
+.pg .dim{opacity:.4}.pg .pick{border-color:var(--green)}.pg .wrong{border-color:var(--red)}
+.pr{border:2px solid #5a6a9c;border-radius:12px;padding:14px}.part{border-radius:8px;padding:10px 14px;margin:0 0 8px;font-size:15.5px;line-height:1.45;transition:background .4s,opacity .4s;max-width:none}.part.r{background:#5b46ad}.part.page{background:#1c5f3c;min-height:5.9em}.part.page.wrong{background:#7d2b2b}.part.page.off{background:none;box-shadow:inset 0 0 0 2px #3a4a7c;color:var(--mute)}.part.q{background:#284a94;margin:0}.part mark{background:#ffd694;color:#0b1530;border-radius:3px;padding:0 3px;font-weight:700}
+.ar{text-align:center;color:var(--mute);font-size:15px;margin:10px auto}.ans{border-radius:12px;padding:12px 16px;font-size:17px;font-weight:600;line-height:1.45;min-height:4.3em;margin:0;max-width:none;transition:background .4s}.ans.off{box-shadow:inset 0 0 0 2px #3a4a7c;color:var(--mute);font-weight:400}.ans.good{background:#1c7a46}.ans.bad{background:#a33434}
+@media(max-width:760px){.pg p{display:none}.pg{grid-template-columns:1fr 1fr}.pg>div{padding:9px 12px;min-height:68px;align-content:center}.pg b{font-size:15px}.say{min-height:9em}.part.page{min-height:7.4em}}
+</style>
+<section class="stage band" aria-label="Animation"><div class="in">
+<h2 style="text-align:center">Watch one question get its page</h2>
+<div class="scene" id="scene"><div><h3>The shop’s pages</h3><div class="pg" id="pages"></div></div>
+<div><h3>What the model receives</h3><div class="pr"><p class="part r" id="rule">You work for a lamp shop. Answer the question in one short sentence.</p><p class="part page off" id="put"></p><p class="part q">How much does a repair cost after two years?</p></div><p class="ar">The model answers ↓</p><p class="ans off" id="ans"></p></div></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>What happened, step by step</h2>
+<ol class="steps">
+<li><div><h3>The documents are prepared before anyone asks</h3><p>They are cut into passages, and an embedding model turns each passage into numbers. Both the text and the numbers are saved. This is the search from the <a href="../embeddings/index.html">Embeddings lesson</a>.</p></div><div class="ex">page “Repairs” → text + 384 numbers</div></li>
+<li><div><h3>The question finds its passage</h3><p>The app turns the question into numbers too, and takes the closest passage. The language model has done nothing yet.</p></div><div class="ex">0.65 Repairs<br>0.20 Returns<br>0.16 Delivery<br>0.02 Opening hours</div></li>
+<li><div><h3>The app pastes the passage into the prompt</h3><p>That is the whole trick. The model doesn’t learn the page, and nothing inside it changes. It gets a longer text to read, and forgets it when the call ends, as in the <a href="../context/index.html">Context lesson</a>.</p></div><div class="ex">instructions + page + question</div></li>
+<li><div><h3>The model writes with the page in front of it</h3><p>It still writes one <a href="../next-token/index.html">token</a> at a time. With the price in the prompt, “25” becomes a likely next token. It is likely, but not guaranteed. The model can still misread the page.</p></div><div class="ex">“A repair costs 25 euros after two years.”</div></li>
+</ol></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.lab{font-weight:700;margin:0 0 8px}.got{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px 28px;margin:8px 0 16px}.got>div{background:var(--card);border-radius:12px;padding:16px 20px;min-height:8em}.got h3{font-size:15px;color:var(--mute);font-weight:600}.got p{margin:0;font-size:18px;line-height:1.45}
+</style>
+<section class="stage band"><div class="in"><h2>Choose what the model gets to read</h2>
+<p class="lab">The customer asks</p><div class="pick2" id="qs" role="group" aria-label="Question"></div>
+<p class="lab">Page sent with the question, and its search score</p><div class="pick2" id="ps" role="group" aria-label="Page sent"></div>
+<div class="got"><div><h3>The page</h3><p id="sp"></p></div><div><h3>What the model answered</h3><p id="sa" style="font-weight:700"></p></div></div>
+<p id="sn" role="status" style="min-height:3.4em;color:#dbe3f8"></p>
+<p style="color:var(--mute);font-size:15px;margin:0">All 25 answers are real, from SmolLM2-135M at temperature 0, saved ahead of time. One long repeated answer is cut short. A larger model should make fewer of these mistakes.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>The right page helps a lot, and it isn’t enough</h2>
+<p>We asked the small model 300 questions about Wikipedia articles. Alone, it got 15 right. With a passage from another article, it got 9.</p>
+<p>With the passage that a search picked, it got 84. With the passage that really has the answer, 116.</p>
+<p>So the passage makes most of the difference. The rest is up to the model. Even with the answer in front of it, this one missed 184 times out of 300.</p>
+<p style="color:var(--soft);font-size:15px">Data: SQuAD 2.0, with 1,204 passages to search. An answer counts as right when it has one of the accepted answers word for word, so some good answers with other wording count as wrong. A larger model should do better in every row.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">Right answers, out of 300</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><div class="odd">
+<div><h3>It answers a question no page can answer</h3><p>The shop has no page about bulbs. The search still returned its closest page, Repairs, and the model took a price from it.</p><div class="ex">How much does a new bulb cost?<br>→ A new lamp is 25 euros.</div></div>
+<div><h3>Edit the page, and the answer changes</h3><p>Nobody trained the model again. We changed one number in the page and asked the same question.</p><div class="ex">page says 25 → “25 euros”<br>page says 40 → “40 euros”</div></div>
+<div><h3>It is wrong, and it sounds sure</h3><p>With the wrong page, the model doesn’t say that something is missing. The sentence looks as confident as a right one.</p><div class="ex">Delivery page → “A repair can cost 20 euros”</div></div>
+</div></div></section>
+
+<section class="band field"><div class="in"><h2>Run it yourself</h2>
+<p>This is the animation as code: search, paste, ask. It needs no API key and no GPU. The install takes a few minutes and needs a C++ compiler, because it builds <code>llama-cpp-python</code>.</p>
+<pre>pip install fastembed llm-smollm2</pre>
+<p><button id="copy">Copy the code</button></p>
+<pre id="py">import glob, importlib.util, os
+from fastembed import TextEmbedding
+from llama_cpp import Llama
+
+pages = {
+    "Returns": "You can return a lamp within 45 days of delivery. Keep the box. We send the refund to the same card.",
+    "Delivery": "Standard delivery takes three working days. Express delivery takes one working day and costs 9 euros.",
+    "Repairs": "We repair lamps for free in the first two years. After that, a repair costs 25 euros.",
+    "Opening hours": "The shop is open from Monday to Saturday, from 10 in the morning to 7 in the evening.",
+}
+question = "How much does a repair cost after two years?"
+
+# 1. Search: find the page closest in meaning to the question
+embedder = TextEmbedding("sentence-transformers/all-MiniLM-L6-v2", specific_model_path=os.environ.get("MINILM_DIR"))
+vectors = list(embedder.embed(pages.values()))
+asked = list(embedder.embed([question]))[0]
+scores = {name: float(asked @ v) for name, v in zip(pages, vectors)}
+best = max(scores, key=scores.get)
+print("Found:", best, {name: round(s, 2) for name, s in scores.items()})
+
+# 2 and 3. Paste the page above the question, then ask the model
+folder = os.path.dirname(importlib.util.find_spec("llm_smollm2").origin)
+model = Llama(glob.glob(folder + "/*.gguf")[0], n_ctx=2048, verbose=False)
+
+def ask(question, page=None):
+    system = "You work for a lamp shop. Answer the question in one short sentence."
+    text = "Question: " + question
+    if page:
+        system += " Use only the page."
+        text = "Page: " + page + "\n\n" + text
+    model.reset()
+    out = model.create_chat_completion([{"role": "system", "content": system}, {"role": "user", "content": text}],
+                                       temperature=0, max_tokens=40, repeat_penalty=1.0)
+    return out["choices"][0]["message"]["content"]
+
+print("No page:   ", ask(question))
+print("Right page:", ask(question, pages[best]))
+print("Wrong page:", ask(question, pages["Delivery"]))</pre>
+<h3>What it prints</h3>
+<pre>Found: Repairs {'Returns': 0.2, 'Delivery': 0.16, 'Repairs': 0.65, 'Opening hours': 0.02}
+No page:    A repair for a lamp shop can range from $20 to $50, depending on the quality of the work and the time of the repair.
+Right page: A repair costs 25 euros after two years.
+Wrong page: A repair can cost 20 euros, and a repair can take 2 years.</pre>
+<p>Now put your own text in <code>pages</code> and ask about it. Then ask something your pages don’t cover, and see what the model does.</p>
+<p>To repeat the test with 300 questions, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/rag/rag_test.py">rag_test.py</a> from the lesson’s folder. It took 22 minutes on 2 CPU cores.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: score the search and the answer separately</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p>One number for “right answers” hides where a RAG system fails. In our test it was 84 of 300, and it mixes two different problems.</p>
+<p><b>The search missed.</b> The right passage came first for 192 of 300 questions. For the others, the model had little chance: 8 right out of 108.</p>
+<p><b>The model misread.</b> With the right passage found, it still answered only 76 of 192 correctly. A better search can’t fix those.</p>
+<p>So save the passages with every answer. When an answer is wrong, look at them first. Sending three passages put the right one in the prompt for 246 questions, but right answers did not go up: 83 instead of 84.</p>
+<p><b>“Say I don’t know” is a request, not a guarantee.</b> We told the model to say it when the passage has no answer, then asked 300 questions whose passage has none. It did so 12 times at most, counting the vague ones. Larger models should follow the rule more often, so test yours with questions that have no answer.</p></div>
+<div><p class="cap">Where the 300 questions ended up, with the closest passage</p>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>Right passage, right answer</p><div><i style="width:25.3%;background:var(--green)"></i></div><b>76</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>Right passage, wrong answer: work on the model or the prompt</p><div><i style="width:38.7%;background:var(--amber)"></i></div><b>116</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>Another passage, wrong answer: start with the search</p><div><i style="width:33.3%;background:var(--red)"></i></div><b>100</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>Another passage, right answer anyway</p><div><i style="width:2.7%"></i></div><b>8</b></div></div></div>
+<p class="note">Measured on 28 December 2026 with SmolLM2-135M, 4-bit version, and all-MiniLM-L6-v2 on SQuAD 2.0. This model is tiny, so the amber bar should shrink with a larger one. Another passage can also hold the answer, since several passages cover the same article.</p></div></section>
+
+<section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">Working on RAG?</b> <a href="https://www.linkedin.com/feed/update/urn:li:activity:7533465894862389249/">Grounded is not the same as correct</a>, an animated post on answers that quote an outdated page faithfully.</p>
+<p><b style="color:var(--ink)">Next in RAG:</b> how to cut a document into passages. Not ready yet.</p>
+<p style="margin:0">Measured on 28 December 2026 with <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct">SmolLM2-135M-Instruct</a>, <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a> and <a href="https://rajpurkar.github.io/SQuAD-explorer/">SQuAD 2.0</a>. <a href="../embeddings/index.html">Previous lesson: Embeddings</a>. <a href="../../index.html">All lessons</a></p></div></footer>
+<script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>
