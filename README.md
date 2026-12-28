@@ -10,8 +10,9 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | [Next token](lessons/next-token/) | How does it write an answer? | Ready |
 | [Context and memory](lessons/context/) | Why does it forget, and why do long chats cost more? | Ready |
 | [Attention](lessons/attention/) | How does it connect words to each other? | Ready |
+| [Embeddings](lessons/embeddings/) | How can meaning become numbers? | Ready |
 
-A RAG track comes next, then agents and fine-tuning.
+The first four are the Foundations track. Embeddings starts the RAG track, and more RAG lessons come next, then agents and fine-tuning.
 
 ## Run it locally
 
@@ -37,6 +38,8 @@ python3 -m http.server 8000
 The model outputs in the Next token, Context and Attention lessons come from [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) (Apache 2.0), in the 4-bit version packaged by [llm-smollm2](https://pypi.org/project/llm-smollm2/) 0.1.2.
 
 The Arabic ratio in the Tokens lesson was measured on [NTREX-128](https://github.com/MicrosoftTranslator/NTREX) (CC BY-SA 4.0). The data is not stored here.
+
+The Embeddings lesson uses [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) (Apache 2.0) and [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (MIT). Its search test uses [BANKING77](https://github.com/PolyAI-LDN/task-specific-datasets) by PolyAI (CC BY 4.0), and its Arabic test uses NTREX-128. The scripts download the data, and none of it is stored here.
 
 ## Licence
 
