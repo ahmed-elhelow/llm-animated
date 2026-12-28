@@ -21,43 +21,36 @@
 <a class="go" href="lessons/tokens/index.html">Start with tokens</a></div>
 <div class="flow" role="img" aria-label="The question Where is my order is cut into five tokens, and each token becomes a number">
 <span>What you type</span><div class="s">Where is my order?</div>
-<span>Cut into tokens</span><div class="w" id="w"></div>
-<span>What the model gets</span><div class="n" id="n" style="margin:0"></div></div></div></header>
+<span>Cut into tokens</span><div class="w" id="w"><b style="--i:0">Where</b><b style="--i:1">is</b><b style="--i:2">my</b><b style="--i:3">order</b><b style="--i:4">?</b></div>
+<span>What the model gets</span><div class="n" id="n" style="margin:0"><b style="--i:0">11977</b><b style="--i:1">382</b><b style="--i:2">922</b><b style="--i:3">2569</b><b style="--i:4">30</b></div></div></div></header>
 
 <style>.tr{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:14px 48px;padding:34px 0;border-top:1px solid var(--line)}.tr:first-child{border:0;padding-top:0}.tr>div>p{color:var(--soft);font-size:16px}
 .ls{list-style:none;margin:0;padding:0}.ls li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}.ls li:first-child{padding-top:0}.ls li:last-child{border:0}
 .ls b{font-size:19px;display:block}.ls span{color:var(--soft)}.ls em{font-style:normal;font-size:15px;color:var(--soft)}.ls a{font-size:19px;font-weight:700}.ls .on em{color:#fff;background:#1d55d6;border-radius:6px;padding:5px 11px;font-weight:600}
 @media(max-width:640px){.tr{grid-template-columns:1fr}}</style>
-<main class="band"><div class="in" id="tracks"></div></main>
+<main class="band"><div class="in" id="tracks">
+<section class="tr"><div><h2>Foundations</h2><p>What happens between your question and the answer.</p></div><ol class="ls">
+  <li class="on"><div><a href="lessons/tokens/index.html">Tokens</a><span style="display:block">How does a model read text?</span></div><em>Ready</em></li>
+  <li class="on"><div><a href="lessons/next-token/index.html">Next token</a><span style="display:block">How does it write an answer?</span></div><em>Ready</em></li>
+  <li class="on"><div><a href="lessons/context/index.html">Context and memory</a><span style="display:block">Why does it forget, and why do long chats cost more?</span></div><em>Ready</em></li>
+  <li class="on"><div><a href="lessons/attention/index.html">Attention</a><span style="display:block">How does it connect words to each other?</span></div><em>Ready</em></li></ol></section>
+<section class="tr"><div><h2>RAG</h2><p>Retrieval-augmented generation: answering from your own documents.</p></div><ol class="ls">
+  <li class=""><div><b>Embeddings</b><span style="display:block">How can meaning become numbers?</span></div><em>Planned</em></li>
+  <li class=""><div><b>The idea of RAG</b><span style="display:block">How does a model answer from a document it never saw?</span></div><em>Planned</em></li>
+  <li class=""><div><b>Chunking</b><span style="display:block">How do you cut a document into pieces?</span></div><em>Planned</em></li>
+  <li class=""><div><b>Measuring retrieval</b><span style="display:block">How do you know it found the right piece?</span></div><em>Planned</em></li></ol></section>
+<section class="tr"><div><h2>Later</h2><p>Two more tracks, once these are done.</p></div><ol class="ls">
+  <li class=""><div><b>Agents</b><span style="display:block">Models that call tools and work in steps</span></div><em>Planned</em></li>
+  <li class=""><div><b>Fine-tuning</b><span style="display:block">Teaching a model a new behaviour</span></div><em>Planned</em></li></ol></section>
+</div></main>
 
 <style>.posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 48px;margin:18px 0 0;padding:0;list-style:none}.posts li{padding:14px 0;border-top:1px solid var(--line)}.posts a{font-weight:700;font-size:18px}.posts span{display:block;color:var(--soft);font-size:16px}.field{background:var(--field)}</style>
-<section class="band field"><div class="in"><h2>Already know the basics?</h2><p>These animated posts on LinkedIn each show one way a RAG system goes wrong. They will become lessons here.</p><ul class="posts" id="posts"></ul></div></section>
+<section class="band field"><div class="in"><h2>Already know the basics?</h2><p>These animated posts on LinkedIn each show one way a RAG system goes wrong. They will become lessons here.</p><ul class="posts" id="posts">
+  <li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7542215798463811585/">One added line re-embeds every chunk</a><span>Fixed-size chunks shift when the text above them changes.</span></li>
+  <li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7542869400542941184/">You asked for 10 results and got 4</a><span>The filter runs after the vector search has picked its candidates.</span></li>
+  <li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7540887049889845248/">Is it your reranker?</a><span>Two checks to do before you blame it.</span></li>
+  <li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7540480584939139072/">Ranking is not answerability</a><span>The closest passage may not hold the answer.</span></li>
+  <li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7533465894862389249/">Grounded is not the same as correct</a><span>An answer can quote an outdated document faithfully.</span></li>
+</ul></div></section>
 <footer class="band"><div class="in"><p style="margin:0">Free to read. Made by <a href="https://github.com/ahmed-elhelow">ahmed-elhelow</a>. Found a mistake? <a href="https://github.com/ahmed-elhelow/llm-animated/issues">Open an issue on GitHub</a>.</p></div></footer>
-<script>{
-const $=id=>document.getElementById(id);
-$('w').innerHTML=['Where','is','my','order','?'].map((t,i)=>`<b style="--i:${i}">${t}</b>`).join('');
-$('n').innerHTML=[11977,382,922,2569,30].map((t,i)=>`<b style="--i:${i}">${t}</b>`).join('');
-// To publish a lesson, give it a link: ['Title','Question it answers','lessons/name/index.html']
-const tracks=[
-['Foundations','What happens between your question and the answer.',[
- ['Tokens','How does a model read text?','lessons/tokens/index.html'],
- ['Next token','How does it write an answer?','lessons/next-token/index.html'],
- ['Context and memory','Why does it forget, and why do long chats cost more?','lessons/context/index.html'],
- ['Attention','How does it connect words to each other?','lessons/attention/index.html']]],
-['RAG','Retrieval-augmented generation: answering from your own documents.',[
- ['Embeddings','How can meaning become numbers?'],
- ['The idea of RAG','How does a model answer from a document it never saw?'],
- ['Chunking','How do you cut a document into pieces?'],
- ['Measuring retrieval','How do you know it found the right piece?']]],
-['Later','Two more tracks, once these are done.',[
- ['Agents','Models that call tools and work in steps'],
- ['Fine-tuning','Teaching a model a new behaviour']]]];
-$('tracks').innerHTML=tracks.map(([t,d,l])=>`<section class="tr"><div><h2>${t}</h2><p>${d}</p></div><ol class="ls">${l.map(([n,q,u])=>`<li class="${u?'on':''}"><div>${u?`<a href="${u}">${n}</a>`:`<b>${n}</b>`}<span style="display:block">${q}</span></div><em>${u?'Ready':'Planned'}</em></li>`).join('')}</ol></section>`).join('');
-$('posts').innerHTML=[
-['7542215798463811585','One added line re-embeds every chunk','Fixed-size chunks shift when the text above them changes.'],
-['7542869400542941184','You asked for 10 results and got 4','The filter runs after the vector search has picked its candidates.'],
-['7540887049889845248','Is it your reranker?','Two checks to do before you blame it.'],
-['7540480584939139072','Ranking is not answerability','The closest passage may not hold the answer.'],
-['7533465894862389249','Grounded is not the same as correct','An answer can quote an outdated document faithfully.']
-].map(([i,t,d])=>`<li><a href="https://www.linkedin.com/feed/update/urn:li:activity:${i}/">${t}</a><span>${d}</span></li>`).join('');
-}</script></body></html>
+</body></html>
