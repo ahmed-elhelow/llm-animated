@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Next token lesson</title>
+<meta name="claude:search" content="A short lesson on how a language model writes an answer one token at a time. It has a step-by-step animation of a real model scoring and picking tokens, a temperature slider, a small Python example and two check questions. White page with a navy animation panel.">
+<meta name="description" content="How a language model writes an answer one token at a time: a step-by-step animation with real probabilities, a temperature slider, code to run and two check questions.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html">LLMs, animated</a><span>Foundations, lesson 2 of 4</span></nav>
+
+<style>
+.fork{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px 28px;align-items:center;margin:30px 0 22px}.ask{font-size:clamp(22px,3.4vw,36px);font-weight:700;line-height:1.25;margin:0;max-width:none;text-wrap:balance}
+.runs{list-style:none;margin:0;padding:0 0 0 clamp(14px,3vw,34px);border-left:3px solid #5a6a9c;display:grid;gap:10px}
+.runs li{background:var(--track);border-radius:8px;padding:12px 16px;font-size:clamp(17px,2.1vw,21px);line-height:1.4;width:fit-content;max-width:100%}
+</style>
+<header class="stage band"><div class="in">
+<h1>Next token: how a model writes an answer</h1>
+<p style="font-size:19px;color:#dbe3f8">You give a model the same text four times and get four different endings. Nothing changed on your side. Why?</p>
+<div class="fork"><p class="ask">The customer wants a refund because the</p>
+<ul class="runs"><li>product is no longer available to them.</li><li>item is defective.</li><li>product is expired.</li><li>store is selling a product they cannot afford.</li></ul></div>
+<p style="margin:0;color:var(--mute);font-size:15px">Real output from SmolLM2-135M, a small open model. These are 4 of the 100 runs measured below.</p>
+</div></header>
+
+<section class="band"><div class="in"><h2>Four words you need first</h2>
+<dl class="terms">
+<div><dt>Next token</dt><dd>The one token the model adds to the end of the text. A token is a word or part of a word, as in <a href="../tokens/index.html">lesson 1</a>.</dd></div>
+<div><dt>Probability</dt><dd>How likely the model thinks each token is to come next, as a percentage. All the tokens together add up to 100%.</dd></div>
+<div><dt>Sampling</dt><dd>Picking one token by chance, where a token with a higher probability is picked more often.</dd></div>
+<div><dt>Temperature</dt><dd>A setting that decides how often the less likely tokens get picked. Zero means always take the top one.</dd></div>
+</dl></div></section>
+
+<style>
+.show{max-width:760px;margin:0 auto}
+.line{font-size:clamp(18px,2.6vw,24px);font-weight:600;line-height:1.9;min-height:3.9em;margin:0 0 14px;max-width:none}@media(max-width:600px){.line{min-height:5.8em}}
+.line i{font-style:normal;background:var(--track);padding:5px 1px;white-space:pre-wrap;transition:background .5s}.line i:first-child{border-radius:6px 0 0 6px;padding-left:9px}.line i.new{background:#1c7a46}.line i.hot{background:var(--green);color:#06210f}
+.line u{display:inline-block;width:2.2em;height:1.25em;border:2px dashed #7384b8;border-radius:6px;vertical-align:-.25em;margin-left:8px;text-decoration:none}
+.bars{display:grid;gap:8px;margin:0;transition:opacity .4s}.bars div{display:grid;grid-template-columns:minmax(0,7.2em) minmax(0,1fr) 3.6em;gap:12px;align-items:center;font-size:17px;font-weight:600}
+.bars b{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bars s{display:block;height:28px;background:var(--card);border-radius:4px;text-decoration:none}.bars s i{display:block;height:100%;width:0;background:var(--blue);border-radius:4px;transition:width .7s ease,background .4s}
+.bars .pick{color:#7be5a6}.bars .pick s i{background:var(--green)}
+#rest{color:var(--mute);font-size:15px;text-align:center;margin:10px auto 18px;min-height:1.6em}
+</style>
+<section class="stage band" aria-label="Animation"><div class="in">
+<h2 style="text-align:center">Watch the model write four tokens</h2>
+<div class="show" id="show"><p class="line" id="line"></p><div class="bars" id="bars"></div><p id="rest"></p></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>What happened, step by step</h2>
+<ol class="steps">
+<li><div><h3>The model reads all the text so far</h3><p>It gets the text as tokens. Each time round, all it hands back is a prediction for the one token that comes next.</p></div><div class="ex">The customer wants a refund because the ▢</div></li>
+<li><div><h3>It gives every token in its vocabulary a score</h3><p>This small model has 49,152 tokens, so it produces 49,152 scores. The scores are then turned into probabilities that add up to 100%. The name for that calculation is softmax.</p></div><div class="ex">“ product” 12.5%<br>“ item” 10.2%<br>“ customer” 7.4%<br>… and 49,149 more</div></li>
+<li><div><h3>One token is picked</h3><p>The animation always takes the top one. In everyday use the pick is usually made by chance, so “ item” would win about 1 time in 10. That is where the four different endings came from.</p></div><div class="ex">picked: “ product”</div></li>
+<li><div><h3>The token joins the text, and it all starts again</h3><p>The longer text goes back in, and the model scores every token again. This goes on until it picks a special token that means “end”, or reaches the length limit.</p></div><div class="ex">… because the product ▢<br>… because the product is ▢</div></li>
+</ol>
+<p style="margin-top:26px">A chat model works the same way. Your message is placed inside a longer text, and the reply is the continuation of that text.</p></div></section>
+
+<style>
+.temp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:30px 56px;align-items:start}
+.temp label{display:block;font-weight:700;font-size:20px}.temp input{width:100%;height:44px;accent-color:var(--blue)}
+#picks{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0;min-height:112px;align-content:flex-start}#picks i{font-style:normal;background:var(--track);border-radius:6px;padding:5px 10px;font-size:16px}#picks i.best{background:#1c7a46}#picks i.oth{background:none;box-shadow:inset 0 0 0 1px #5a6a9c;color:var(--mute)}
+</style>
+<section class="stage band"><div class="in"><h2>Change the temperature</h2>
+<div class="temp"><div><label for="t">Temperature: <span id="tv">0.7</span></label><input type="range" id="t" min="0" max="2" step="0.1" value="0.7">
+<p id="tn" role="status" style="color:#dbe3f8;min-height:5em"></p></div>
+<div><div class="bars" id="tb"></div></div></div>
+<p style="margin:22px 0 0"><button id="roll">Pick the next word 20 times</button></p><div id="picks" role="status"></div>
+<p style="color:var(--mute);font-size:15px;margin:0">These are the same model’s real probabilities for the word after “because the”. The picks are made in your browser.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px}.res div{display:grid;grid-template-columns:2em minmax(0,1fr) 3em;gap:14px;align-items:center;font-weight:700}.res i{display:block;height:30px;background:#1d55d6;border-radius:3px}.res b{font-size:24px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>The same text, 100 times</h2>
+<p>At temperature 0 the ending was the same in all 100 runs. At 0.7 there were 97 different endings.</p>
+<p>So use a low temperature when you need the same answer each time, such as pulling a date out of an email. Use a higher one when you want variety, such as ideas for a title.</p>
+<p style="color:var(--soft);font-size:15px">Small model, endings of up to 12 tokens. Other models and other prompts will give other counts. Some hosted models don’t let you change the temperature, and some still vary a little at 0.</p></div>
+<div><p style="margin-bottom:16px;color:var(--soft)">Different endings in 100 runs, by temperature</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>Odd model behaviour this explains</h2><div class="odd">
+<div><h3>It makes things up, calmly</h3><p>The loop always produces a next token. We gave the model a hotel that doesn’t exist, and it wrote a phone number. This was at temperature 0, so a low temperature does not make an answer true.</p><div class="ex">The phone number of the hotel is → 1234567890.</div></div>
+<div><h3>Answers appear word by word</h3><p>That isn’t a visual effect. Each token is sent to you as soon as it is picked, because the next one doesn’t exist yet.</p><div class="ex">product → is → defective → ,</div></div>
+<div><h3>One early word changes the rest</h3><p>Once a token is picked, it becomes part of the text the model reads. In this loop it can’t go back and replace it.</p><div class="ex">product … → is no longer available<br>store … → is selling a product</div></div>
+</div></div></section>
+
+<section class="band field"><div class="in"><h2>Run it yourself</h2>
+<p>This is the picking step on its own, with the model’s real scores for its six top tokens. It needs only Python. With just six tokens in play, the percentages are higher than in the animation.</p>
+<p><button id="copy">Copy the code</button></p>
+<pre id="py">import math
+import random
+
+# The model's real scores for the six most likely tokens after
+# "The customer wants a refund because the"
+scores = {" product": 19.96, " item": 19.76, " customer": 19.44,
+          " seller": 19.37, " original": 19.33, " company": 18.93}
+
+def to_probabilities(scores, temperature):
+    weights = {t: math.exp(s / temperature) for t, s in scores.items()}
+    total = sum(weights.values())
+    return {t: w / total for t, w in weights.items()}
+
+random.seed(1)
+for temperature in [0.1, 0.7, 1.5]:
+    p = to_probabilities(scores, temperature)
+    picks = random.choices(list(p), weights=list(p.values()), k=8)
+    print("temperature", temperature)
+    print("  chances:", {t: f"{v:.0%}" for t, v in p.items()})
+    print("  8 picks:", picks)</pre>
+<h3>What it prints</h3>
+<pre>temperature 0.1
+  chances: {' product': '87%', ' item': '12%', ' customer': '0%', ' seller': '0%', ' original': '0%', ' company': '0%'}
+  8 picks: [' product', ' product', ' product', ' product', ' product', ' product', ' product', ' product']
+temperature 0.7
+  chances: {' product': '30%', ' item': '23%', ' customer': '14%', ' seller': '13%', ' original': '12%', ' company': '7%'}
+  8 picks: [' product', ' product', ' original', ' item', ' seller', ' product', ' item', ' seller']
+temperature 1.5
+  chances: {' product': '23%', ' item': '20%', ' customer': '16%', ' seller': '15%', ' original': '15%', ' company': '11%'}
+  8 picks: [' item', ' company', ' company', ' product', ' product', ' customer', ' company', ' item']</pre>
+<p>Remove the <code>random.seed(1)</code> line and run it twice. The chances stay the same and the picks change.</p>
+<p>To run the full model on your own machine, use <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/next-token/real_model.py">real_model.py</a>. It needs no API key, but the install takes a few minutes and needs a C++ compiler.</p></div></section>
+
+<section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in Foundations:</b> context and memory. Not published yet.</p>
+<p style="margin:0">Measured on 28 December 2026 with SmolLM2-135M-Instruct, 4-bit version, given plain text without a chat template. <a href="../tokens/index.html">Previous lesson: Tokens</a>. <a href="../../index.html">All lessons</a></p></div></footer>
+<script src="../../assets/lesson.js"></script><script src="lesson.js"></script></body></html>

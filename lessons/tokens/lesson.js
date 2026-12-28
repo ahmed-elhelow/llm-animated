@@ -1,8 +1,5 @@
 {
 const here = document.currentScript.src;
-const $ = id => document.getElementById(id);
-const chips = (el, list) => list.forEach(t => { const i = document.createElement('i'); i.textContent = t; el.append(i); });
-
 // 1. The two messages, cut exactly as the tokenizer cuts them
 chips($('en'), ['I',' was',' charged',' twice',' for',' my',' order','.',' Please',' send',' me',' a',' refund','.']);
 chips($('ar'), ['تم',' خص','م',' الم','بلغ',' مرت','ين',' على',' طل','بي','.',' من',' فض','لك',' أ','عد',' لي',' الم','بلغ','.']);
@@ -27,8 +24,7 @@ const boxes = [...word].map(() => svg('rect', { y: 40, height: 72, rx: 10, width
 const letters = [...word].map(c => { const g = svg('g', {}, fig); svg('text', { y: 89, 'font-size': 36 }, g).textContent = c; return g; });
 const nums = [...word].map(() => { const g = svg('g', {}, fig); svg('text', { y: 168, 'font-size': 32, style: 'fill:var(--green)' }, g); return g; });
 
-let at = 0, timer = 0;
-function draw() {
+function draw(at) {
   const s = steps[at], groups = s.g.split(' '), total = word.length * W + (groups.length - 1) * GAP;
   let x = (640 - total) / 2, k = 0;
   groups.forEach((g, gi) => {
@@ -44,21 +40,9 @@ function draw() {
     });
     x += g.length * W + GAP; k += g.length;
   });
-  $('st').textContent = s.t; $('sd').textContent = s.d; $('seek').value = at;
-  $('prev').disabled = at === 0; $('next').disabled = at === steps.length - 1;
+  $('st').textContent = s.t; $('sd').textContent = s.d;
 }
-const stop = () => { clearTimeout(timer); timer = 0; $('play').textContent = at === steps.length - 1 ? 'Replay' : 'Play'; };
-function tick() { timer = setTimeout(() => { if (at < steps.length - 1) { at++; draw(); tick(); } else stop(); }, at < 2 || at > 8 ? 3200 : 2600); }
-const play = () => { if (at === steps.length - 1) { at = 0; draw(); } $('play').textContent = 'Pause'; tick(); };
-$('seek').max = steps.length - 1;
-$('play').onclick = () => timer ? stop() : play();
-$('prev').onclick = () => { at = Math.max(0, at - 1); draw(); stop(); };
-$('next').onclick = () => { at = Math.min(steps.length - 1, at + 1); draw(); stop(); };
-$('seek').oninput = e => { at = Number(e.target.value); draw(); stop(); };
-draw(); stop();
-// Starts by itself the first time it is on screen, unless the reader asked for less motion
-const seen = new IntersectionObserver(e => { if (e[0].isIntersecting) { seen.disconnect(); if (at === 0 && !matchMedia('(prefers-reduced-motion:reduce)').matches) play(); } }, { threshold: .8 });
-seen.observe(fig);
+makePlayer(steps.length, draw, n => n < 2 || n > 8 ? 3200 : 2600, fig);
 
 // 3. Live tokenizer
 let encode;
@@ -73,22 +57,12 @@ $('load').onclick = async () => {
   catch { $('cnt').textContent = 'The vocabulary did not load. Check your connection and try again.'; $('load').disabled = false; }
 };
 
-// 4. Copy
-$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('py').textContent); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Select the code and copy it'; } setTimeout(() => $('copy').textContent = 'Copy the code', 2000); };
-
-// 5. Questions
-const quiz = [
+// 4. Questions
+makeQuiz([
   { q: 'You send the same text to a model that has a different tokenizer. What can change?', a: 1,
     o: ['The meaning of the text', 'The number of tokens, and so the cost', 'Nothing, because a token is always one word'],
     y: 'Each tokenizer has its own vocabulary, so the same text can be cut into fewer or more pieces. The Arabic message above went from 37 tokens to 20.' },
   { q: 'Why can a model get the number of r’s in “ strawberry” wrong?', a: 0,
     o: ['It gets one number for the whole word, not its letters', 'It reads the letters but skips the repeated ones', 'The word is not in its vocabulary'],
-    y: 'The word is in the vocabulary, as a single token. The model never receives the letters, so it has to have learned the spelling.' }];
-quiz.forEach((z, n) => {
-  const f = document.createElement('fieldset'), l = document.createElement('legend'), fb = document.createElement('p');
-  l.textContent = z.q; fb.className = 'fb'; fb.setAttribute('role', 'status'); f.append(l);
-  z.o.forEach((o, i) => { const b = document.createElement('button'); b.className = 'opt'; b.id = `q${n}-${i}`; b.textContent = o;
-    b.onclick = () => { f.querySelectorAll('.opt').forEach(x => x.classList.remove('ok', 'no')); b.classList.add(i === z.a ? 'ok' : 'no'); fb.textContent = i === z.a ? 'Correct. ' + z.y : 'Not this one. Look at the animation again and try another.'; }; f.append(b); });
-  f.append(fb); $('quiz').append(f);
-});
+    y: 'The word is in the vocabulary, as a single token. The model never receives the letters, so it has to have learned the spelling.' }]);
 }

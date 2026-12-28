@@ -7,7 +7,7 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | Lesson | Question | Status |
 |---|---|---|
 | [Tokens](lessons/tokens/) | How does a model read text? | Ready |
-| Next token | How does it write an answer? | Planned |
+| [Next token](lessons/next-token/) | How does it write an answer? | Ready |
 | Context and memory | Why does it forget, and why do long chats cost more? | Planned |
 | Attention | How does it connect words to each other? | Planned |
 
@@ -26,8 +26,10 @@ python3 -m http.server 8000
 
 - `index.html`: the home page and the list of lessons
 - `lessons/<name>/`: one folder per lesson, with its page, its script and its Python example
-- `assets/`: the shared look and the in-browser tokenizer
+- `assets/`: the shared look, the animation player and the in-browser tokenizer
 
 ## Credits
 
 `assets/vendor/o200k_base.js` is the o200k_base vocabulary as packaged by [js-tiktoken](https://github.com/dqbd/tiktoken) 1.0.21 (MIT).
+
+The numbers in the Next token lesson come from [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) (Apache 2.0), in the 4-bit version packaged by [llm-smollm2](https://pypi.org/project/llm-smollm2/) 0.1.2.
