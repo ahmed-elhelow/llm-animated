@@ -15,8 +15,9 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | [Chunking](lessons/chunking/) | How do you cut a document into pieces? | Ready |
 | [Filtered search](lessons/filtered-search/) | Why can a search with a filter come back almost empty? | Ready |
 | [Reranking](lessons/reranking/) | When does a second look at the results help? | Ready |
+| [Measuring retrieval](lessons/measuring-retrieval/) | How do you know it found the right piece? | Ready |
 
-The first four are the Foundations track. Embeddings starts the RAG track, and more RAG lessons come next, then agents and fine-tuning.
+The first four are the Foundations track. The other six are the RAG track. Agents and fine-tuning come next.
 
 ## Run it locally
 
@@ -43,7 +44,7 @@ The model outputs in the Next token, Context, Attention, RAG and Chunking lesson
 
 The Arabic ratio in the Tokens lesson was measured on [NTREX-128](https://github.com/MicrosoftTranslator/NTREX) (CC BY-SA 4.0). The data is not stored here.
 
-The Embeddings lesson uses [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) (Apache 2.0) and [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (MIT). Its search test uses [BANKING77](https://github.com/PolyAI-LDN/task-specific-datasets) by PolyAI (CC BY 4.0), and its Arabic test uses NTREX-128. The RAG, Chunking, Filtered search and Reranking lessons use all-MiniLM-L6-v2 too, and their tests use [SQuAD 2.0](https://rajpurkar.github.io/SQuAD-explorer/) (CC BY-SA 4.0). The Chunking lesson also uses the [FastAPI docs](https://github.com/fastapi/fastapi) (MIT), and the Filtered search lesson tests [pgvector](https://github.com/pgvector/pgvector) (PostgreSQL License). The Reranking lesson also uses [ms-marco-MiniLM-L6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) (Apache 2.0). The scripts download the data, and none of it is stored here.
+The Embeddings lesson uses [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) (Apache 2.0) and [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (MIT). Its search test uses [BANKING77](https://github.com/PolyAI-LDN/task-specific-datasets) by PolyAI (CC BY 4.0), and its Arabic test uses NTREX-128. The RAG, Chunking, Filtered search, Reranking and Measuring retrieval lessons use all-MiniLM-L6-v2 too, and their tests use [SQuAD 2.0](https://rajpurkar.github.io/SQuAD-explorer/) (CC BY-SA 4.0). The Chunking lesson also uses the [FastAPI docs](https://github.com/fastapi/fastapi) (MIT), and the Filtered search lesson tests [pgvector](https://github.com/pgvector/pgvector) (PostgreSQL License). The last two also use [ms-marco-MiniLM-L6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) (Apache 2.0). The scripts download the data, and none of it is stored here.
 
 ## Licence
 
