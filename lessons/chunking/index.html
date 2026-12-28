@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chunking: how to cut a document into pieces | LLMs, animated</title>
+<meta name="claude:search" content="A short lesson on chunking for RAG: where to cut a document, how large the pieces should be, and what an edit costs. It has a step-by-step animation of a cut through a price, a tool that shows which chunks change after one new line, a small Python example and two check questions. White page with a navy animation panel.">
+<meta name="description" content="How to cut a document into pieces for RAG: a step-by-step animation of a cut through a price, a tool that shows which chunks change after an edit, code to run and two check questions.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/lessons/chunking/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="Chunking: how to cut a document into pieces | LLMs, animated">
+<meta property="og:description" content="How to cut a document into pieces for RAG: a step-by-step animation of a cut through a price, a tool that shows which chunks change after an edit, code to run and two check questions.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/lessons/chunking/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/chunking.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>RAG, lesson 3</span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.ck{background:var(--track);border-radius:9px;padding:12px 15px;font-size:16px;line-height:1.5;margin:0 0 12px;white-space:pre-line}.ck b{color:#ffd694}
+.msg{border-radius:12px 12px 12px 3px;padding:10px 15px;margin:0;width:fit-content;font-size:17px;line-height:1.45;font-weight:600}.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+</style>
+<header class="stage band"><div class="in">
+<h1>Chunking: how to cut a document into pieces</h1>
+<p style="font-size:19px;color:#dbe3f8">A customer asks how much a repair costs after two years. The shop’s guide says 25 euros. The search finds the right part of the guide both times, and one answer is still wrong. Only the cut was different.</p>
+<div class="two"><div><h3>Cut after every 110 characters</h3><p class="ck">… We repair lamps for free in the first two years. After that, a repair costs <b>2</b></p><p class="msg bad">A repair costs 2 dollars.</p></div>
+<div><h3>Cut at the headings</h3><p class="ck">… We repair lamps for free in the first two years. After that, a repair costs <b>25 euros</b>. Bring the receipt …</p><p class="msg good">A repair costs 25 euros after two years.</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">Real answers from SmolLM2-135M, a small open model, at temperature 0. We chose 110 because it cuts through the price. The other sizes we tried, from 100 to 250, did not.</p>
+</div></header>
+
+<section class="band"><div class="in"><h2>Four words you need first</h2>
+<dl class="terms">
+<div><dt>Chunk</dt><dd>One piece of a document. Each chunk gets its own <a href="../embeddings/index.html">embedding</a>, and the search returns whole chunks.</dd></div>
+<div><dt>Chunk size</dt><dd>The most text allowed in one chunk, counted in characters or tokens.</dd></div>
+<div><dt>Overlap</dt><dd>Text repeated at the end of one chunk and the start of the next, so a cut loses less.</dd></div>
+<div><dt>Splitter</dt><dd>The code that decides where to cut.</dd></div>
+</dl></div></section>
+
+<style>
+.scene{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 44px;align-items:start;max-width:1040px;margin:0 auto 18px}@media(max-width:760px){.scene{grid-template-columns:1fr}}
+.scene h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 10px;display:flex;gap:14px;justify-content:space-between}.scene h3 b{color:#fff;flex:none}
+#doc{background:var(--card);border-radius:12px;padding:16px 18px;white-space:pre-wrap;font-size:15.5px;line-height:1.72;margin:0;max-width:none}
+#doc span{border-radius:3px;padding:2px 0;transition:opacity .4s,background .4s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.c0{background:#2a58b8}.c1{background:#6a4bbd}.c2{background:#1b7457}.c3{background:#9a4a1c}.c4{background:#8a3a72}#doc .lap{background:#ffd694;color:#0b1530}#doc .dim{opacity:.35}
+.out2{background:var(--card);border:2px solid #5a6a9c;border-radius:10px;padding:12px 15px;font-size:15.5px;line-height:1.5;white-space:pre-line;min-height:11.4em;margin:0 0 16px;max-width:none}.out2.off{color:var(--mute);border-color:#3a4a7c}
+.ans{border-radius:12px;padding:12px 16px;font-size:17px;font-weight:600;line-height:1.45;min-height:4.5em;margin:0;max-width:none;transition:background .4s}.ans.off{box-shadow:inset 0 0 0 2px #3a4a7c;color:var(--mute);font-weight:400}.ans.good{background:#1c7a46}.ans.bad{background:#a33434}
+@media(max-width:760px){#doc{font-size:14.5px;line-height:1.62;padding:13px 14px}.out2{font-size:14.5px}.say{min-height:12.4em}}
+</style>
+<section class="stage band" aria-label="Animation"><div class="in">
+<h2 style="text-align:center">Watch the same page get cut three ways</h2>
+<div class="scene" id="scene"><div><h3><span>The guide</span><b id="n"></b></h3><p id="doc"></p></div>
+<div><h3><span>Closest chunk to “How much does a repair cost after two years?”</span><b id="sc"></b></h3><p class="out2 off" id="got"></p><h3><span>The model reads that chunk and answers</span></h3><p class="ans off" id="ans"></p></div></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
+<p style="color:var(--mute);font-size:15px;margin:18px auto 0;max-width:none;text-align:center">Scores and answers are real. This model is tiny: at some other sizes the price was whole, and it still misread it.</p>
+</div></section>
+
+<section class="band"><div class="in"><h2>What happened, step by step</h2>
+<ol class="steps">
+<li><div><h3>A long document has to be cut</h3><p>One embedding for a whole manual would mix all its topics, and the manual may not fit in a prompt. So each piece gets its own embedding, and only the closest pieces are sent.</p></div><div class="ex">manual → chunks → one embedding each</div></li>
+<li><div><h3>Counting characters ignores the meaning</h3><p>The cut lands wherever the count ends. It can be the middle of a sentence, a table or a number.</p></div><div class="ex">“… a repair costs 2” | “5 euros. Bring …”</div></li>
+<li><div><h3>Overlap repairs some cuts</h3><p>Repeating a little text makes it more likely that a sentence is whole in at least one chunk. It also adds chunks, so there is more to store and search.</p></div><div class="ex">0 overlap: 5 chunks<br>30 characters: 7 chunks</div></li>
+<li><div><h3>The document’s own breaks work better</h3><p>Cut at headings first. If a section is too long, cut it at its paragraphs, then at its sentences. Keep the heading in the chunk, because it says what the text is about.</p></div><div class="ex">heading → paragraph → sentence</div></li>
+</ol></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.lab{font-weight:700;margin:0 0 8px}
+#ed{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:6px 0 0;align-items:start}#ed>div{background:var(--card);border-radius:10px;border-left:6px solid var(--green);padding:12px 15px}#ed .new{border-color:var(--red)}#ed b{font-size:14.5px;color:#7be5a6}#ed .new b{color:#ff9d9d}#ed p{margin:4px 0 0;font-size:14.5px;line-height:1.5;white-space:pre-line;color:#dbe3f8}
+</style>
+<section class="stage band"><div class="in"><h2>Now edit the page</h2>
+<p>Documents change. Add one line, “We reviewed this page in December 2026.”, and see how many chunks are no longer the same. Each changed chunk needs a new embedding.</p>
+<p class="lab">How the page is cut</p><div class="pick2" id="ws" role="group" aria-label="How the page is cut"></div>
+<p class="lab">Where the line goes</p><div class="pick2" id="ls" role="group" aria-label="Where the line goes"></div>
+<p id="en" role="status" style="font-size:20px;font-weight:700;min-height:3em;margin:18px 0 10px"></p>
+<div id="ed"></div></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>Too small misses, and too large misses more</h2>
+<p>We cut 35 long articles at five sizes and asked 1,000 questions. Every time, the search could send about 2,000 characters: many small chunks, or one large one. How often was the answer in what it sent?</p>
+<p>Between 250 and 500 characters worked best here. At 2,000 only one chunk fits, so one wrong pick loses the answer. At 100, many chunks are probably too short to say what they are about.</p>
+<p>Where you cut matters too. At 500 characters, cutting at paragraphs and sentences found 822 answers, and cutting by count alone found 740. An overlap of 100 raised them to 845 and 793.</p>
+<p style="color:var(--soft);font-size:15px">Don’t copy 500 as a rule. These are short factual questions about Wikipedia articles (SQuAD 2.0). The embedding model reads only the first 256 tokens of a chunk, which also hurts the largest size. Test sizes on your own documents.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">Answer was in the text sent, out of 1,000 questions, cutting at paragraphs and sentences</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><div class="odd">
+<div><h3>The answer has half of a rule</h3><p>The rule and its exception landed in two chunks, and only one was sent. The model has no way to know that the other one exists.</p><div class="ex">“Free in the first two years.” | “After that, 25 euros.”</div></div>
+<div><h3>It finds the right words with no context</h3><p>A chunk that says “It costs 9 euros” doesn’t say what “it” is. The heading had that, and the heading is in another chunk.</p><div class="ex">“It costs 9 euros.” What does?</div></div>
+<div><h3>A tiny edit re-embeds a whole page</h3><p>With cuts at fixed positions, one new line near the top moves every cut after it. You can see it in the tool above.</p><div class="ex">1 line added → 5 of 5 chunks changed</div></div>
+</div></div></section>
+
+<section class="band field"><div class="in"><h2>Run it yourself</h2>
+<p>This cuts the page in two ways, then adds a line and counts the chunks that changed. It only needs Python.</p>
+<p><button id="copy">Copy the code</button></p>
+<pre id="py">import re
+
+page = """# Lamp shop guide
+
+## Returns
+You can return a lamp within 45 days of delivery. Keep the box. We send the refund to the same card.
+
+## Repairs
+We repair lamps for free in the first two years. After that, a repair costs 25 euros. Bring the receipt, or a photo of it.
+
+## Delivery
+Standard delivery takes three working days. Express delivery takes one working day and costs 9 euros.
+
+## Opening hours
+The shop is open from Monday to Saturday, from 10 in the morning to 7 in the evening."""
+
+def every(text, size):                          # cut after a fixed number of characters
+    return [text[i:i + size] for i in range(0, len(text), size)]
+
+def by_heading(text):                           # cut before each heading that starts with ##
+    return re.split(r"\n\n(?=## )", text)
+
+line = "We reviewed this page in December 2026."
+edited = page.replace("guide\n", "guide\n\n" + line + "\n", 1)      # one new line under the title
+
+for name, cut in (("every 110 characters", lambda t: every(t, 110)), ("by heading", by_heading)):
+    before, after = cut(page), cut(edited)
+    new = [c for c in after if c not in before]
+    print(f"\n{name}: {len(before)} chunks")
+    for chunk in before:
+        print("  ", repr(chunk[:30]), "...", repr(chunk[-22:]))
+    print(f"   after adding one line at the top: {len(new)} of {len(after)} chunks need a new embedding")</pre>
+<h3>What it prints</h3>
+<pre>every 110 characters: 5 chunks
+   '# Lamp shop guide\n\n## Returns\n' ... ' box. We send the refu'
+   'nd to the same card.\n\n## Repai' ... 'that, a repair costs 2'
+   '5 euros. Bring the receipt, or' ... ' working days. Express'
+   ' delivery takes one working da' ... 'om Monday to Saturday,'
+   ' from 10 in the morning to 7 i' ... 'g to 7 in the evening.'
+   after adding one line at the top: 5 of 5 chunks need a new embedding
+
+by heading: 5 chunks
+   '# Lamp shop guide' ... '# Lamp shop guide'
+   '## Returns\nYou can return a la' ... 'fund to the same card.'
+   '## Repairs\nWe repair lamps for' ... 'ipt, or a photo of it.'
+   '## Delivery\nStandard delivery ' ... 'day and costs 9 euros.'
+   '## Opening hours\nThe shop is o' ... 'g to 7 in the evening.'
+   after adding one line at the top: 1 of 5 chunks need a new embedding</pre>
+<p>Now change 110 to 120. Does the cut still go through the price?</p>
+<p>The lesson’s folder also has <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/chunking/size_test.py">size_test.py</a>, which took five and a half minutes on 2 CPU cores, and <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/chunking/edit_test.py">edit_test.py</a>, which takes a few seconds.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: make edits cheap</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p>Docs change every week, and each changed chunk has to be embedded and written to the index again. How many change depends on the splitter.</p>
+<p>We added one sentence under the title of 88 pages of the FastAPI docs. With a cut every 1,000 characters, every chunk changed. With paragraphs first, 29% did. With headings first, 10%.</p>
+<p>In the middle of the page, it was 61%, 27% and 10%. Near the end, 26%, 17% and 10%.</p>
+<p><b>Give each chunk an ID made from its text</b>, such as a hash. When a page changes, cut it again, embed only the IDs you don’t have, and delete the ones that are gone.</p>
+<p><b>Changing the chunk size is a full rebuild.</b> Every chunk is new, so try sizes on a sample first.</p></div>
+<div><p class="cap">Chunks that changed after one line at the top</p>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3.2em"><p>Every 1,000 characters: 565 of 565</p><div><i style="width:100%;background:var(--red)"></i></div><b>100%</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3.2em"><p>Paragraphs first: 177 of 615</p><div><i style="width:28.8%;background:var(--amber)"></i></div><b>29%</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3.2em"><p>Headings, then paragraphs: 93 of 952</p><div><i style="width:9.8%;background:var(--green)"></i></div><b>10%</b></div></div></div>
+<p class="note">Measured on 28 December 2026 with LangChain’s splitters, up to 1,000 characters and no overlap. Cutting at headings also made more and smaller chunks, 950 instead of 560, which is part of why the share is lower. We did not measure how well heading chunks are found. There is also <a href="https://www.linkedin.com/feed/update/urn:li:activity:7542215798463811585/">an animated post</a> about this, with an earlier run on 75 pages.</p></div></section>
+
+<section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in RAG:</b> why a search with a filter can come back almost empty. Not ready yet.</p>
+<p style="margin:0">Measured on 28 December 2026 with <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a>, <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct">SmolLM2-135M-Instruct</a>, <a href="https://rajpurkar.github.io/SQuAD-explorer/">SQuAD 2.0</a> and the <a href="https://github.com/fastapi/fastapi">FastAPI docs</a>. <a href="../rag/index.html">Previous lesson: The idea of RAG</a>. <a href="../../index.html">All lessons</a></p></div></footer>
+<script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>
