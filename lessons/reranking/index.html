@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reranking: a second look at the results | LLMs, animated</title>
+<meta name="claude:search" content="A short lesson on reranking for RAG: a second model reads the question and each candidate together, then sorts them again. It has a step-by-step animation of the answer moving from last to first, a tool with real scores, a small Python example and two check questions. White page with a navy animation panel.">
+<meta name="description" content="What a reranker does after a search, and what it can’t fix: a step-by-step animation, a tool with real scores before and after, code to run and two check questions.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/lessons/reranking/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="Reranking: a second look at the results | LLMs, animated">
+<meta property="og:description" content="What a reranker does after a search, and what it can’t fix: a step-by-step animation, a tool with real scores before and after, code to run and two check questions.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/lessons/reranking/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/reranking.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>RAG, lesson 5</span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}.two p{margin:0;border-radius:9px;padding:12px 15px;font-size:17px;line-height:1.45}.two .no{background:#a33434}.two .yes{background:#1c7a46}
+</style>
+<header class="stage band"><div class="in">
+<h1>Reranking: a second look at the results</h1>
+<p style="font-size:19px;color:#dbe3f8">A customer asks: “How much does it cost to return a lamp by post?” The answer is in the shop’s pages, and the search finds it. But it puts four other passages above it. How do you get the right one to the top?</p>
+<div class="two"><div><h3>First result of the search</h3><p class="no">You can return a lamp within 45 days of delivery. Keep the box.</p></div>
+<div><h3>First result after reranking</h3><p class="yes">Returns are free in the shop. By post, a return costs 6 euros.</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">Real results from two small open models, all-MiniLM-L6-v2 for the search and ms-marco-MiniLM-L-6-v2 for the reranking. We wrote the passages for the lesson.</p>
+</div></header>
+
+<section class="band"><div class="in"><h2>Four words you need first</h2>
+<dl class="terms">
+<div><dt>Candidates</dt><dd>The passages the search returns, for example the closest 20. The rest are out.</dd></div>
+<div><dt>Reranker</dt><dd>A second model that scores each candidate for this question, so they can be sorted again.</dd></div>
+<div><dt>Cross-encoder</dt><dd>A common kind of reranker. It reads the question and one passage together, as one text.</dd></div>
+<div><dt>Recall</dt><dd>How often the right passage is among the candidates at all. A reranker can’t raise it.</dd></div>
+</dl></div></section>
+
+<style>
+.scene{max-width:760px;margin:0 auto 14px}.ask{background:#5b3a05;border-radius:10px;padding:11px 16px;font-weight:600;margin:0 0 12px;max-width:none}
+#cards{--h:66px;position:relative;height:calc(var(--h)*5)}#cards>div{position:absolute;left:0;right:0;height:calc(var(--h) - 8px);transform:translateY(calc(var(--y)*var(--h)));transition:transform .9s cubic-bezier(.4,0,.2,1),opacity .4s,border-color .4s;background:var(--card);border:2px solid transparent;border-radius:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:0 16px}
+#cards p{margin:0;font-size:16px;line-height:1.35;max-width:none}#cards span{text-align:right}#cards b{display:block;font-size:21px;line-height:1.1}#cards b.new{color:#ffd694}#cards small{color:var(--mute);font-size:13.5px}
+#cards .right{box-shadow:inset 6px 0 0 var(--green)}#cards .on{border-color:var(--amber)}#cards .out{opacity:.35}#cards .best{border-color:#fff}
+#how{min-height:2.9em;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;margin:12px 0 4px;font-size:15.5px}#how i{font-style:normal;background:var(--track);border-radius:8px;padding:6px 13px}#how u{text-decoration:none;color:var(--mute)}#how .both{background:var(--amber);color:#0b1530;font-weight:700}
+.gk{font-size:15px;color:var(--mute);margin:0 0 10px;max-width:none}.gk i{display:inline-block;width:6px;height:15px;background:var(--green);margin-right:8px;vertical-align:-2px;border-radius:2px}
+@media(max-width:600px){#cards{--h:84px}#cards p{font-size:14.5px}#cards>div{gap:10px;padding:0 12px 0 14px}.say{min-height:10.4em}#how{min-height:5em}}
+</style>
+<section class="stage band" aria-label="Animation"><div class="in">
+<h2 style="text-align:center">Watch the answer move from last to first</h2>
+<div class="scene" id="scene"><p class="ask">How much does it cost to return a lamp by post?</p><p class="gk"><i></i>This passage has the answer</p><div id="cards"></div><div id="how"></div></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>What happened, step by step</h2>
+<ol class="steps">
+<li><div><h3>The search is fast because it prepared early</h3><p>Every passage became an <a href="../embeddings/index.html">embedding</a> before the question existed. That one list of numbers has to serve every possible question, so small details get lost.</p></div><div class="ex">passage → 384 numbers, saved once</div></li>
+<li><div><h3>The reranker reads both texts together</h3><p>It can connect “by post” in the question with “by post” in the passage, with the same <a href="../attention/index.html">attention</a> you saw in Foundations. The search never had both texts at once.</p></div><div class="ex">[question] + [passage] → 4.8</div></li>
+<li><div><h3>That costs a full run for each passage</h3><p>Nothing can be prepared early, because the question is part of the input. So the search narrows thousands of passages down to a few, and the reranker sorts those.</p></div><div class="ex">1,204 passages → search → 20<br>20 → reranker → sorted</div></li>
+<li><div><h3>Its score is only for sorting</h3><p>It isn’t a percentage, and it can be negative. Compare scores within one question, not across questions or models.</p></div><div class="ex">4.8 &gt; 1.9 &gt; -0.2 &gt; -1.9 &gt; -7.1</div></li>
+</ol></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.lab{display:block;font-weight:700;margin:0 0 8px}#k{width:100%;max-width:520px;height:44px;accent-color:var(--blue)}
+.ll{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 28px;margin:14px 0 18px}.ll h3{font-size:16px;color:#dbe3f8}.ll ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ll li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border-radius:8px;padding:9px 14px;font-size:15px;line-height:1.4;transition:opacity .3s}.ll .r{box-shadow:inset 6px 0 0 var(--green)}.ll .out{opacity:.38}
+</style>
+<section class="stage band"><div class="in"><h2>Choose how many candidates to rerank</h2>
+<p class="lab">The customer asks</p><div class="pick2" id="qs" role="group" aria-label="Question"></div>
+<label class="lab" for="k">Passages sent to the reranker: <span id="kv"></span></label><input type="range" id="k" min="1" max="8" step="1" value="4">
+<p id="ln" role="status" style="font-size:19px;font-weight:700;min-height:3.2em;margin:16px 0 6px"></p>
+<p class="gk"><i></i>This passage has the answer</p>
+<div class="ll"><div><h3>Order from the search</h3><ol id="l1"></ol></div><div><h3>Order after reranking</h3><ol id="l2"></ol></div></div>
+<p style="color:var(--mute);font-size:15px;margin:0">Real scores, calculated ahead of time.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>Most of the gain came from the first few</h2>
+<p>We asked 300 questions with 1,204 passages to search. The search alone put the right passage first for 191. After reranking its first 20 results, it was 260.</p>
+<p>Reranking 50 gave the same 260, and takes two and a half times as long. Most of the right passages were already near the top.</p>
+<p>It wasn’t free of harm. With 20 candidates, the reranker fixed 73 questions and broke 4 that the search had right.</p>
+<p style="color:var(--soft);font-size:15px">Data: SQuAD 2.0. Both models are small. On 2 CPU cores, reranking took about 27 ms per passage, so about half a second for 20. Test on your own questions, because the gain depends on how good your search already is.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">Right passage in first place, out of 300 questions</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><div class="odd">
+<div><h3>You added a reranker and nothing changed</h3><p>If the right passage is not among the candidates, there is nothing to move up. In our test that happened for 9 of 300 questions with 20 candidates, and for 31 with 5.</p><div class="ex">candidates don’t have it → no order helps</div></div>
+<div><h3>It moved the right answer down</h3><p>“Can I return a light bulb?” The search had the right passage first. The reranker preferred the general rule about lamps.</p><div class="ex">5.6 You can return a lamp …<br>4.7 We do not take back light bulbs …</div></div>
+<div><h3>A question with no answer gets a winner</h3><p>Sorting always puts something first. “Do you sell lamps for gardens?” isn’t answered anywhere, and one passage still comes out on top.</p><div class="ex">0.9 Lamps bought on sale …</div></div>
+</div></div></section>
+
+<section class="band field"><div class="in"><h2>Run it yourself</h2>
+<p>This is the animation as code. The first run downloads two models of about 90 MB each. It needs no API key and no GPU.</p>
+<pre>pip install fastembed</pre>
+<p><button id="copy">Copy the code</button></p>
+<pre id="py">import os
+from fastembed import TextEmbedding
+from fastembed.rerank.cross_encoder import TextCrossEncoder
+
+passages = [
+    "You can return a lamp within 45 days of delivery. Keep the box.",
+    "A lamp that arrives broken can be returned for free. Send us a photo first.",
+    "We do not take back light bulbs, unless they arrive broken.",
+    "Returns are free in the shop. By post, a return costs 6 euros.",
+    "We repair lamps for free in the first two years. After that, a repair costs 25 euros.",
+    "Refunds go to the same card, about five days after we get the lamp.",
+    "Lamps bought on sale can be changed for another lamp, but we do not refund them.",
+    "Desk lamps take one bulb. Floor lamps take two.",
+]
+question = "How much does it cost to return a lamp by post?"
+CANDIDATES = 5
+
+# MINILM_DIR and RERANKER_DIR are only for models you have already downloaded
+embedder = TextEmbedding("sentence-transformers/all-MiniLM-L6-v2", specific_model_path=os.environ.get("MINILM_DIR"))
+reranker = TextCrossEncoder("Xenova/ms-marco-MiniLM-L-6-v2", specific_model_path=os.environ.get("RERANKER_DIR"))
+
+# 1. Search: compare embeddings that were made separately
+asked = list(embedder.embed([question]))[0]
+close = sorted(((float(asked @ v), p) for v, p in zip(embedder.embed(passages), passages)), reverse=True)[:CANDIDATES]
+print("Search:")
+for score, p in close:
+    print(f"  {score:5.2f}  {p}")
+
+# 2. Rerank: read the question and each candidate together
+again = sorted(zip(reranker.rerank(question, [p for _, p in close]), [p for _, p in close]), reverse=True)
+print("After reranking:")
+for score, p in again:
+    print(f"  {score:5.1f}  {p}")</pre>
+<h3>What it prints</h3>
+<pre>Search:
+   0.67  You can return a lamp within 45 days of delivery. Keep the box.
+   0.66  A lamp that arrives broken can be returned for free. Send us a photo first.
+   0.62  We repair lamps for free in the first two years. After that, a repair costs 25 euros.
+   0.54  Lamps bought on sale can be changed for another lamp, but we do not refund them.
+   0.50  Returns are free in the shop. By post, a return costs 6 euros.
+After reranking:
+    4.8  Returns are free in the shop. By post, a return costs 6 euros.
+    1.9  We repair lamps for free in the first two years. After that, a repair costs 25 euros.
+   -0.2  You can return a lamp within 45 days of delivery. Keep the box.
+   -1.9  A lamp that arrives broken can be returned for free. Send us a photo first.
+   -7.1  Lamps bought on sale can be changed for another lamp, but we do not refund them.</pre>
+<p>Now set <code>CANDIDATES</code> to 4. What comes first, and why can’t the reranker do better?</p>
+<p>To repeat the test with 300 questions, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/reranking/rerank_test.py">rerank_test.py</a> from the lesson’s folder. It took about 9 minutes on 2 CPU cores.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: check the candidates before you blame the reranker</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p>When the wrong passage comes first, look at two positions: where the right passage was after the search, and where it was after reranking.</p>
+<p><b>Not among the candidates?</b> Work on the search: chunks, filters, word search, or more candidates. The reranker had no chance.</p>
+<p><b>Among them, and still not first?</b> This is the reranker’s part. Here it was 31 of 300. You can also send the first three passages to the model instead of one: the right one was in the first three for 288.</p>
+<p><b>Don’t use its score to decide if there is an answer.</b> We asked 300 more questions that have no answer in the passages. Their top scores were a little lower, and the two groups overlap a lot.</p>
+<p><b>Check its languages.</b> We asked this English reranker one question in Arabic, and all eight passages got a score close to -9.</p></div>
+<div><p class="cap">A cut-off at score 3, with 10 candidates</p>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3em"><p>Questions with an answer: kept 226 of 300</p><div><i style="width:75.3%;background:var(--green)"></i></div><b>226</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3em"><p>Questions with no answer: let through 163 of 300</p><div><i style="width:54.3%;background:var(--red)"></i></div><b>163</b></div>
+<p style="margin-top:20px;color:#dbe3f8;font-size:16px">A higher cut-off at 5 lets 98 through, and keeps only 156 of the questions that have an answer.</p></div></div>
+<p class="note">Measured on 28 December 2026 with ms-marco-MiniLM-L-6-v2 on SQuAD 2.0. The questions with no answer were written to look like they have one, so real ones may be easier to spot. Two animated posts go further: <a href="https://www.linkedin.com/feed/update/urn:li:activity:7540887049889845248/">Is it your reranker?</a> and <a href="https://www.linkedin.com/feed/update/urn:li:activity:7540480584939139072/">Ranking is not answerability</a>.</p></div></section>
+
+<section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in RAG:</b> how to know if your search finds the right passage. Not ready yet.</p>
+<p style="margin:0">Measured on 28 December 2026 with <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a>, <a href="https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2">ms-marco-MiniLM-L-6-v2</a> and <a href="https://rajpurkar.github.io/SQuAD-explorer/">SQuAD 2.0</a>. <a href="../filtered-search/index.html">Previous lesson: Filtered search</a>. <a href="../../index.html">All lessons</a></p></div></footer>
+<script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>
