@@ -87,7 +87,7 @@
 <p>You need Python and the <code>tiktoken</code> package. No API key and no GPU. The first run downloads the vocabulary file.</p>
 <pre>pip install tiktoken</pre>
 <p><button id="copy">Copy the code</button></p>
-<pre id="py">import tiktoken
+<details class="code"><summary>Show the code</summary><pre id="py">import tiktoken
 
 enc = tiktoken.get_encoding("o200k_base")   # used by GPT-4o and GPT-5
 
@@ -96,7 +96,7 @@ for text in ["overbooked", "I was charged twice for my order. Please send me a r
     pieces = [enc.decode([i]) for i in ids]
     print(len(ids), "tokens")
     print(pieces)
-    print(ids)</pre>
+    print(ids)</pre></details>
 <h3>What it prints</h3>
 <pre>3 tokens
 ['over', 'book', 'ed']

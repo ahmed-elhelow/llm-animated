@@ -93,7 +93,7 @@
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
 <p>This is the picking step on its own, with the model’s real scores for its six top tokens. It needs only Python. With just six tokens in play, the percentages are higher than in the animation.</p>
 <p><button id="copy">Copy the code</button></p>
-<pre id="py">import math
+<details class="code"><summary>Show the code</summary><pre id="py">import math
 import random
 
 # The model's real scores for the six most likely tokens after
@@ -112,7 +112,7 @@ for temperature in [0.1, 0.7, 1.5]:
     picks = random.choices(list(p), weights=list(p.values()), k=8)
     print("temperature", temperature)
     print("  chances:", {t: f"{v:.0%}" for t, v in p.items()})
-    print("  8 picks:", picks)</pre>
+    print("  8 picks:", picks)</pre></details>
 <h3>What it prints</h3>
 <pre>temperature 0.1
   chances: {' product': '87%', ' item': '12%', ' customer': '0%', ' seller': '0%', ' original': '0%', ' company': '0%'}

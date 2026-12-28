@@ -100,7 +100,7 @@
 <p>This counts what the model reads in each call. It needs <code>tiktoken</code>, but no API key and no GPU.</p>
 <pre>pip install tiktoken</pre>
 <p><button id="copy">Copy the code</button></p>
-<pre id="py">import tiktoken
+<details class="code"><summary>Show the code</summary><pre id="py">import tiktoken
 
 enc = tiktoken.get_encoding("o200k_base")
 
@@ -125,7 +125,7 @@ for i in range(0, len(chat), 2):              # customer messages are at 0, 2, 4
     sent = [instructions] + chat[:i + 1]      # everything so far goes in again
     tokens = sum(count(t) for t in sent)
     total += tokens
-    print(f"call {i // 2 + 1}: new message {count(chat[i])}, model reads {tokens}, total read {total}")</pre>
+    print(f"call {i // 2 + 1}: new message {count(chat[i])}, model reads {tokens}, total read {total}")</pre></details>
 <h3>What it prints</h3>
 <pre>call 1: new message 15, model reads 31, total read 31
 call 2: new message 12, model reads 63, total read 94

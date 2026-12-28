@@ -96,7 +96,7 @@
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
 <p>This cuts the page in two ways, then adds a line and counts the chunks that changed. It only needs Python.</p>
 <p><button id="copy">Copy the code</button></p>
-<pre id="py">import re
+<details class="code"><summary>Show the code</summary><pre id="py">import re
 
 page = """# Lamp shop guide
 
@@ -127,7 +127,7 @@ for name, cut in (("every 110 characters", lambda t: every(t, 110)), ("by headin
     print(f"\n{name}: {len(before)} chunks")
     for chunk in before:
         print("  ", repr(chunk[:30]), "...", repr(chunk[-22:]))
-    print(f"   after adding one line at the top: {len(new)} of {len(after)} chunks need a new embedding")</pre>
+    print(f"   after adding one line at the top: {len(new)} of {len(after)} chunks need a new embedding")</pre></details>
 <h3>What it prints</h3>
 <pre>every 110 characters: 5 chunks
    '# Lamp shop guide\n\n## Returns\n' ... ' box. We send the refu'

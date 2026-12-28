@@ -38,7 +38,8 @@ function makePlayer(count, draw, wait, watch) {
   $('prev').onclick = () => go(at - 1); $('next').onclick = () => go(at + 1);
   $('seek').oninput = e => go(Number(e.target.value));
   show(); stop();
-  // Starts by itself the first time it is on screen, unless the reader asked for less motion
-  const seen = new IntersectionObserver(e => { if (e[0].isIntersecting) { seen.disconnect(); if (at === 0 && !matchMedia('(prefers-reduced-motion:reduce)').matches) play(); } }, { threshold: .8 });
+  // Starts by itself the first time it is on screen, unless the reader asked for less motion.
+  // A scene taller than the screen can never be 80% visible, so it needs less
+  const seen = new IntersectionObserver(e => { if (e[0].isIntersecting) { seen.disconnect(); if (at === 0 && !matchMedia('(prefers-reduced-motion:reduce)').matches) play(); } }, { threshold: Math.min(.8, .6 * innerHeight / watch.getBoundingClientRect().height) });
   seen.observe(watch);
 }

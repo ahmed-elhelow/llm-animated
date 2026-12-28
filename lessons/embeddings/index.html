@@ -97,7 +97,7 @@
 <p>This is the search from the animation, with all eight pages. The first run downloads the model, about 90 MB. It needs no API key and no GPU.</p>
 <pre>pip install fastembed</pre>
 <p><button id="copy">Copy the code</button></p>
-<pre id="py">import os
+<details class="code"><summary>Show the code</summary><pre id="py">import os
 from fastembed import TextEmbedding
 
 pages = ["Refund policy", "Track your delivery", "Reset your password", "Cancel your subscription",
@@ -115,7 +115,7 @@ def shared_words(a, b):
 
 scores = [float(question_vector @ v) for v in page_vectors]   # cosine similarity: each vector has length 1
 for score, page in sorted(zip(scores, pages), reverse=True):
-    print(f"{score:.2f}  shared words: {shared_words(question, page)}  {page}")</pre>
+    print(f"{score:.2f}  shared words: {shared_words(question, page)}  {page}")</pre></details>
 <h3>What it prints</h3>
 <pre>384 numbers, starting with [-0.059, 0.072, -0.03, -0.013]
 0.52  shared words: 0  Refund policy
