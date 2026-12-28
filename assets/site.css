@@ -1,0 +1,21 @@
+/* Shared look: white page, navy panels for anything that moves (same palette as the LinkedIn animations). */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070d20);--ink:light-dark(#0b1530,#eef2fc);--soft:light-dark(#4c587a,#a9b5d3);
+--line:light-dark(#d5dbea,#26335e);--field:light-dark(#eaf0ff,#101b3d);--link:light-dark(#1d55d6,#8db2ff);
+--navy:#0b1530;--card:#14214a;--track:#202e5c;--mute:#a9b5d3;--blue:#4f8bff;--green:#3cc878;--red:#f05a5a;--amber:#f5a524;--purple:#9678ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+.stage{background:var(--navy);color:#fff}.stage a{color:#fff}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 14px;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 14px;letter-spacing:-.015em;font-weight:800;text-wrap:balance}
+h3{font-size:19px;line-height:1.3;margin:0 0 6px}p{margin:0 0 14px;max-width:68ch}
+.nw{white-space:nowrap}a{color:var(--link);text-underline-offset:3px}:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;justify-content:space-between;padding:10px max(5vw,16px);background:var(--navy);color:var(--mute);font-size:15px}
+.top a{color:#fff;font-weight:700;text-decoration:none;padding:10px 0}
+button{font:600 16px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid transparent;background:#1d55d6;color:#fff;cursor:pointer}
+button.ghost{background:transparent;border-color:#5a6a9c;color:#fff}button:disabled{opacity:.45;cursor:default}
+code,pre{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:14.5px}
+pre{overflow-x:auto;background:var(--navy);color:#e9eefc;padding:18px 20px;border-radius:10px;line-height:1.65;margin:0 0 16px}
+footer{color:var(--soft);font-size:15px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

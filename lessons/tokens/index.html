@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tokens lesson</title>
+<meta name="claude:search" content="A short lesson on how a language model reads text as tokens. It has a step-by-step animation of a word being merged into tokens, a live tokenizer to type into, a small Python example and two check questions. White page with a navy animation panel.">
+<meta name="description" content="How a language model reads text: a step-by-step animation, a live tokenizer, a small Python example and two check questions.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html">LLMs, animated</a><span>Foundations, lesson 1 of 4</span></nav>
+
+<style>
+.row{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:4px 24px;padding:18px 0;border-top:1px solid #33427a;align-items:center}
+.row b{font-size:clamp(40px,7vw,68px);line-height:1;font-weight:800;letter-spacing:-.03em}.row b small{font-size:16px;font-weight:600;color:var(--mute);letter-spacing:0;margin-left:6px}
+.txt{font-size:clamp(18px,2.4vw,24px);line-height:1.75}.txt i{font-style:normal;background:#284a94;padding:3px 0}.txt i:nth-child(even){background:#5b46ad}
+.row span{color:var(--mute);font-size:15px}.cells{display:flex;gap:3px;margin:4px 0 8px}.cells u{flex:1;height:26px;background:var(--red);border-radius:2px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+</style>
+<header class="stage band"><div class="in">
+<h1>Tokens: how a model reads your text</h1>
+<p style="font-size:19px;color:#dbe3f8">A customer sends the same complaint in English and in Arabic. The meaning is the same, but the model has more to read in Arabic, and API use is billed by what it reads. Why?</p>
+<div class="row"><b>14<small>tokens</small></b><div><div class="txt" id="en"></div><span>English, with the tokenizer used by GPT-4o and GPT-5</span></div></div>
+<div class="row"><b>20<small>tokens</small></b><div><div class="txt" id="ar" dir="rtl" lang="ar"></div><span>Arabic, same tokenizer. Each block of colour is one token.</span></div></div>
+<div class="row"><b>37<small>tokens</small></b><div><div class="cells" id="old"></div><span>The same Arabic text, with the older tokenizer used by GPT-4</span></div></div>
+</div></header>
+
+<style>.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px 32px;margin:0}.terms dt{font-weight:800;font-size:20px}.terms dd{margin:4px 0 0;color:var(--soft)}</style>
+<section class="band"><div class="in"><h2>Four words you need first</h2>
+<dl class="terms">
+<div><dt>Token</dt><dd>A piece of text the model treats as one unit. It can be a word, part of a word, or a punctuation mark.</dd></div>
+<div><dt>Tokenizer</dt><dd>The program that cuts text into tokens before the model sees it, and joins them back into text at the end.</dd></div>
+<div><dt>Vocabulary</dt><dd>The fixed list of every token a model knows. This one has about 200,000.</dd></div>
+<div><dt>Token ID</dt><dd>The token's number in that list. The model works with these numbers, not with letters.</dd></div>
+</dl></div></section>
+
+<style>
+#fig{display:block;width:100%;max-width:820px;margin:0 auto}#fig text{font-family:Inter,sans-serif;font-weight:700;text-anchor:middle;fill:#fff}
+#fig g,#fig rect{transition:transform .6s ease,opacity .5s,fill .4s,width .6s ease,x .6s ease}
+.say{min-height:6.4em;max-width:640px;margin:0 auto;text-align:center;font-size:18px}.say strong{display:block;font-size:23px;line-height:1.3;margin-bottom:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}.ctl input{flex:1 1 180px;max-width:280px;height:44px;accent-color:var(--blue)}
+</style>
+<section class="stage band" aria-label="Animation"><div class="in">
+<h2 style="text-align:center">Watch one word become three tokens</h2>
+<svg id="fig" viewBox="0 0 640 210" role="img" aria-label="The word overbooked is merged from ten letters into the tokens over, book and ed, which become the numbers 2898, 3092 and 295"></svg>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Pause</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
+</div></section>
+
+<style>.steps{display:grid;gap:26px;padding:0;margin:0;list-style:none}.steps li{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 40px;align-items:start}.steps p{margin:0}.ex{background:var(--field);border-radius:10px;padding:14px 18px;font-family:"JetBrains Mono",monospace;font-size:15px;line-height:1.8;overflow-wrap:anywhere}</style>
+<section class="band"><div class="in"><h2>What happened, step by step</h2>
+<ol class="steps">
+<li><div><h3>The text is cut into words first</h3><p>The cut keeps the space with the word that follows it. So <span class="nw">“ order”</span> with a space and “order” without one are different tokens.</p></div><div class="ex">“my order.” → “my” “ order” “.”</div></li>
+<li><div><h3>Each word starts as its smallest pieces</h3><p>For English that means letters. Underneath, the pieces are bytes, the units a computer stores text in. An Arabic letter takes two bytes, so it starts from more pieces.</p></div><div class="ex">overbooked → o v e r b o o k e d</div></li>
+<li><div><h3>Neighbours are merged, in a fixed order</h3><p>When the tokenizer was built, it went through a huge amount of text and kept joining the pair that appeared most often. That gave a ranked list of merges. On your text it applies the same list, best rank first, until no pair is on it.</p></div><div class="ex">e+r → er, then e+d → ed, then v+er → ver …</div></li>
+<li><div><h3>Every final piece becomes a number</h3><p>The tokenizer looks each piece up in the vocabulary and sends the model only the numbers.</p></div><div class="ex">over book ed → 2898 3092 295</div></li>
+</ol></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:center}.bar{margin:0 0 18px}.bar b{display:block;font-size:34px;line-height:1.1;letter-spacing:-.02em}.bar i{display:block;height:24px;background:#1d55d6;border-radius:3px;margin-top:6px;min-width:3px}.bar.o i{background:var(--red)}.bar span{color:var(--soft);font-size:15px}
+.field{background:var(--field)}</style>
+<section class="band field"><div class="in why"><div><h2>So why did Arabic cost more?</h2>
+<p>A language gets long tokens only if its common words made it into the vocabulary. English words mostly did. Many Arabic words did not, so they stay in smaller pieces, and more pieces means more tokens.</p>
+<p>The newer vocabulary holds far more Arabic pieces than the old one. With longer pieces to use, the same message dropped from 37 tokens to 20.</p>
+<p style="color:var(--soft);font-size:15px">This is one message, not an average. Other texts and other models will give other counts.</p></div>
+<div><div class="bar o"><span>Older vocabulary, used by GPT-4</span><b>104</b><i style="width:1.3%"></i></div>
+<div class="bar"><span>Newer vocabulary, used by GPT-4o and GPT-5</span><b>8,044</b><i style="width:100%"></i></div>
+<span style="color:var(--soft);font-size:15px">Tokens that contain Arabic script, counted in each vocabulary file</span></div></div></section>
+
+<style>.odd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:26px 40px}.odd p{margin:0 0 8px}</style>
+<section class="band"><div class="in"><h2>Odd model behaviour this explains</h2><div class="odd">
+<div><h3>It can miscount letters</h3><p>In the middle of a sentence, <span class="nw">“ strawberry”</span> is a single token. The model gets one number, not ten letters.</p><div class="ex">“ strawberry” → 101830</div></div>
+<div><h3>Small changes give a new number</h3><p>A capital letter or a leading space makes a different token.</p><div class="ex">“hello” → 24912<br>“Hello” → 13225<br>“ hello” → 40617</div></div>
+<div><h3>Long numbers are cut up</h3><p>Digits are taken in groups of up to three, from the left. That is worth remembering for order numbers and IBANs.</p><div class="ex">1234567 → 123 456 7</div></div>
+</div></div></section>
+
+<style>textarea{width:100%;min-height:96px;font:18px/1.6 Inter,sans-serif;padding:14px;border-radius:8px;border:1px solid #5a6a9c;background:var(--card);color:#fff;resize:vertical}
+#out{font-size:20px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0;min-height:2em}#out i{font-style:normal;background:#284a94;padding:4px 0}#out i:nth-child(even){background:#5b46ad}#ids{color:var(--mute);font-family:"JetBrains Mono",monospace;font-size:14.5px;overflow-wrap:anywhere}#cnt{font-size:22px;font-weight:800}</style>
+<section class="stage band"><div class="in"><h2>Try your own text</h2>
+<label for="mine" style="display:block;margin-bottom:8px;color:#dbe3f8">Type in any language. It runs in your browser and nothing is sent anywhere.</label>
+<textarea id="mine" dir="auto">Can I move my booking to Sunday?</textarea>
+<p style="margin:12px 0"><button id="load">Show the tokens</button> <span id="cnt" role="status"></span></p>
+<div id="out" dir="auto"></div><div id="ids"></div></div></section>
+
+<section class="band"><div class="in"><h2>Run it yourself</h2>
+<p>You need Python and the <code>tiktoken</code> package. No API key and no GPU. The first run downloads the vocabulary file.</p>
+<pre>pip install tiktoken</pre>
+<p><button id="copy">Copy the code</button></p>
+<pre id="py">import tiktoken
+
+enc = tiktoken.get_encoding("o200k_base")   # used by GPT-4o and GPT-5
+
+for text in ["overbooked", "I was charged twice for my order. Please send me a refund."]:
+    ids = enc.encode(text)
+    pieces = [enc.decode([i]) for i in ids]
+    print(len(ids), "tokens")
+    print(pieces)
+    print(ids)</pre>
+<h3>What it prints</h3>
+<pre>3 tokens
+['over', 'book', 'ed']
+[2898, 3092, 295]
+14 tokens
+['I', ' was', ' charged', ' twice', ' for', ' my', ' order', '.', ' Please', ' send', ' me', ' a', ' refund', '.']
+[40, 673, 19577, 18370, 395, 922, 2569, 13, 6048, 4952, 668, 261, 18376, 13]</pre>
+<p>Now change the text to something from your own work, and count it before you pay for it. Use the tokenizer that belongs to your model: Claude, Gemini and Llama each have their own.</p></div></section>
+
+<style>fieldset{border:0;padding:0;margin:0 0 30px}legend{font-weight:700;font-size:19px;padding:0;margin-bottom:12px}
+.opt{display:block;width:100%;max-width:680px;text-align:left;margin:0 0 8px;padding:13px 16px;line-height:1.4;background:var(--bg);color:var(--ink);border-color:var(--line);font-weight:400}
+.opt.ok{border-color:#1f9d57;box-shadow:inset 0 0 0 1px #1f9d57;font-weight:600}.opt.no{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}.fb{min-height:1.6em;max-width:68ch;margin:6px 0 0}</style>
+<section class="band field"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in Foundations:</b> how the model picks the next token. Not published yet.</p>
+<p style="margin:0">Token counts were measured with tiktoken 0.14.0, using the o200k_base and cl100k_base vocabularies, on 28 December 2026. <a href="../../index.html">All lessons</a></p></div></footer>
+<script src="lesson.js"></script></body></html>

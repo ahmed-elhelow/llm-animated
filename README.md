@@ -1,1 +1,33 @@
-# llm-animated
+# LLMs, animated
+
+Short animated lessons on how language models work. Each lesson takes one idea and explains it from zero: the problem, an animation you can step through, code to run, and two questions to check yourself.
+
+## Lessons
+
+| Lesson | Question | Status |
+|---|---|---|
+| [Tokens](lessons/tokens/) | How does a model read text? | Ready |
+| Next token | How does it write an answer? | Planned |
+| Context and memory | Why does it forget, and why do long chats cost more? | Planned |
+| Attention | How does it connect words to each other? | Planned |
+
+A RAG track comes next, then agents and fine-tuning.
+
+## Run it locally
+
+The site is plain HTML, CSS and JavaScript with no build step.
+
+```bash
+python3 -m http.server 8000
+# then open http://localhost:8000
+```
+
+## Folders
+
+- `index.html`: the home page and the list of lessons
+- `lessons/<name>/`: one folder per lesson, with its page, its script and its Python example
+- `assets/`: the shared look and the in-browser tokenizer
+
+## Credits
+
+`assets/vendor/o200k_base.js` is the o200k_base vocabulary as packaged by [js-tiktoken](https://github.com/dqbd/tiktoken) 1.0.21 (MIT).

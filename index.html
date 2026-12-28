@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLMs, animated</title>
+<meta name="claude:search" content="Home page of a free set of short animated lessons on how language models work. It lists the lessons by track and links to each one, plus animated posts about RAG problems. White page with a navy opening panel.">
+<meta name="description" content="Short animated lessons on how language models work: tokens, attention, embeddings, RAG and agents. Free, with code you can run.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/site.css"></head><body>
+<nav class="top"><a href="index.html">LLMs, animated</a><a href="https://github.com/ahmed-elhelow/llm-animated">GitHub</a></nav>
+<style>
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px 64px;align-items:center}
+.go{display:inline-block;background:#fff;color:#0b1530!important;font-weight:700;text-decoration:none;padding:13px 20px;border-radius:8px;margin-top:6px}
+.flow{font-weight:700;font-size:clamp(17px,2.4vw,22px)}.flow span{display:block;font-size:15px;font-weight:400;color:var(--mute);margin:0 0 6px}
+.flow div{display:grid;grid-template-columns:1.5fr .8fr .9fr 1.3fr .6fr;gap:6px;margin-bottom:20px}.flow b{padding:14px 2px;text-align:center;border-radius:8px;background:#284a94}.flow b:nth-child(even){background:#5b46ad}
+.flow .n b{background:none;box-shadow:inset 0 0 0 2px var(--green);color:var(--green)}.flow .s{display:block;background:var(--track);border-radius:8px;padding:14px;text-align:center}
+.flow .w b,.flow .n b{animation:pop 7s infinite both;animation-delay:calc(var(--i)*.22s)}.flow .n b{animation-delay:calc(1.6s + var(--i)*.22s)}
+@keyframes pop{0%{opacity:.12;transform:translateY(-10px)}7%,90%{opacity:1;transform:none}100%{opacity:.12}}
+</style>
+<header class="stage band"><div class="in hero"><div>
+<h1>How language models work, one animation at a time</h1>
+<p style="font-size:19px;color:#dbe3f8">Each lesson takes one idea and explains it from zero: the problem, an animation you can step through, code to run, and two questions to check yourself. You only need a little Python.</p>
+<a class="go" href="lessons/tokens/index.html">Start with tokens</a></div>
+<div class="flow" role="img" aria-label="The question Where is my order is cut into five tokens, and each token becomes a number">
+<span>What you type</span><div class="s">Where is my order?</div>
+<span>Cut into tokens</span><div class="w" id="w"></div>
+<span>What the model gets</span><div class="n" id="n" style="margin:0"></div></div></div></header>
+
+<style>.tr{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:14px 48px;padding:34px 0;border-top:1px solid var(--line)}.tr:first-child{border:0;padding-top:0}.tr>div>p{color:var(--soft);font-size:16px}
+.ls{list-style:none;margin:0;padding:0}.ls li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}.ls li:first-child{padding-top:0}.ls li:last-child{border:0}
+.ls b{font-size:19px;display:block}.ls span{color:var(--soft)}.ls em{font-style:normal;font-size:15px;color:var(--soft)}.ls a{font-size:19px;font-weight:700}.ls .on em{color:#fff;background:#1d55d6;border-radius:6px;padding:5px 11px;font-weight:600}
+@media(max-width:640px){.tr{grid-template-columns:1fr}}</style>
+<main class="band"><div class="in" id="tracks"></div></main>
+
+<style>.posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 48px;margin:18px 0 0;padding:0;list-style:none}.posts li{padding:14px 0;border-top:1px solid var(--line)}.posts a{font-weight:700;font-size:18px}.posts span{display:block;color:var(--soft);font-size:16px}.field{background:var(--field)}</style>
+<section class="band field"><div class="in"><h2>Already know the basics?</h2><p>These animated posts on LinkedIn each show one way a RAG system goes wrong. They will become lessons here.</p><ul class="posts" id="posts"></ul></div></section>
+<footer class="band"><div class="in"><p style="margin:0">Free to read. Made by <a href="https://github.com/ahmed-elhelow">ahmed-elhelow</a>. Found a mistake? <a href="https://github.com/ahmed-elhelow/llm-animated/issues">Open an issue on GitHub</a>.</p></div></footer>
+<script>{
+const $=id=>document.getElementById(id);
+$('w').innerHTML=['Where','is','my','order','?'].map((t,i)=>`<b style="--i:${i}">${t}</b>`).join('');
+$('n').innerHTML=[11977,382,922,2569,30].map((t,i)=>`<b style="--i:${i}">${t}</b>`).join('');
+// To publish a lesson, give it a link: ['Title','Question it answers','lessons/name/index.html']
+const tracks=[
+['Foundations','What happens between your question and the answer.',[
+ ['Tokens','How does a model read text?','lessons/tokens/index.html'],
+ ['Next token','How does it write an answer?'],
+ ['Context and memory','Why does it forget, and why do long chats cost more?'],
+ ['Attention','How does it connect words to each other?']]],
+['RAG','Retrieval-augmented generation: answering from your own documents.',[
+ ['Embeddings','How can meaning become numbers?'],
+ ['The idea of RAG','How does a model answer from a document it never saw?'],
+ ['Chunking','How do you cut a document into pieces?'],
+ ['Measuring retrieval','How do you know it found the right piece?']]],
+['Later','Two more tracks, once these are done.',[
+ ['Agents','Models that call tools and work in steps'],
+ ['Fine-tuning','Teaching a model a new behaviour']]]];
+$('tracks').innerHTML=tracks.map(([t,d,l])=>`<section class="tr"><div><h2>${t}</h2><p>${d}</p></div><ol class="ls">${l.map(([n,q,u])=>`<li class="${u?'on':''}"><div>${u?`<a href="${u}">${n}</a>`:`<b>${n}</b>`}<span style="display:block">${q}</span></div><em>${u?'Ready':'Planned'}</em></li>`).join('')}</ol></section>`).join('');
+$('posts').innerHTML=[
+['7542215798463811585','One added line re-embeds every chunk','Fixed-size chunks shift when the text above them changes.'],
+['7542869400542941184','You asked for 10 results and got 4','The filter runs after the vector search has picked its candidates.'],
+['7540887049889845248','Is it your reranker?','Two checks to do before you blame it.'],
+['7540480584939139072','Ranking is not answerability','The closest passage may not hold the answer.'],
+['7533465894862389249','Grounded is not the same as correct','An answer can quote an outdated document faithfully.']
+].map(([i,t,d])=>`<li><a href="https://www.linkedin.com/feed/update/urn:li:activity:${i}/">${t}</a><span>${d}</span></li>`).join('');
+}</script></body></html>
