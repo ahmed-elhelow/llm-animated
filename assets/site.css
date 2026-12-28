@@ -38,3 +38,6 @@ fieldset{border:0;padding:0;margin:0 0 30px}legend{font-weight:700;font-size:19p
 .ord>div{display:flex;gap:3px;height:34px}.ord i{border-radius:4px;background:#a33434}.ord .d{width:16px;background:var(--amber)}.ord .r{flex:1;background:var(--green)}.ord .r.x{background:#a33434}.ord .q{width:16px}
 .out{background:var(--card);border-radius:10px;padding:14px 18px;margin-bottom:12px}.out p{margin:0 0 4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Long code stays closed until the reader wants it */
+details.code{margin:0 0 20px}details.code summary{cursor:pointer;font-weight:700;color:var(--link,#1d4fc4);padding:11px 0;min-height:44px;width:fit-content}details.code[open] summary{margin-bottom:6px}

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trace a wrong answer: which chunk caused it? | LLMs, animated</title>
+<meta name="claude:search" content="A short lesson on tracing a wrong RAG answer to its source: remove one chunk and ask again, or ask with one chunk alone. It has a step-by-step animation, a tool with real answers for every mix of five chunks, a small Python example and two check questions. White page with a navy animation panel.">
+<meta name="description" content="Five chunks went into the prompt and the answer is wrong. How to find the chunk that caused it: a step-by-step animation, a tool with real answers for every mix of chunks, code to run and two check questions.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/lessons/trace/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="Trace a wrong answer: which chunk caused it? | LLMs, animated">
+<meta property="og:description" content="Five chunks went into the prompt and the answer is wrong. How to find the chunk that caused it: a step-by-step animation, a tool with real answers for every mix of chunks, code to run and two check questions.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/lessons/trace/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/trace.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>RAG, lesson 7 of 7</span></nav>
+
+<style>
+.scene{max-width:1000px;margin:0 auto 14px}.ask{background:#284a94;border-radius:10px;padding:10px 16px;font-weight:600;margin:0 0 14px;max-width:none}#md{font-weight:700;color:#a9c4ff;margin:0 0 10px;max-width:none;text-align:center}
+#cks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 14px}#cks>div{background:var(--card);border:2px solid transparent;border-radius:10px;padding:11px 13px;display:flex;flex-direction:column;gap:5px;transition:opacity .4s,border-color .4s}#cks p{margin:0;font-size:14.5px;line-height:1.42;flex:1}#cks b{font-size:14.5px;color:var(--mute)}#cks small{font-size:14.5px;font-weight:700;color:var(--mute);min-height:1.4em}#cks .bad{color:#ff9d9d}
+#cks .gone{background:none;border-color:#26335e}#cks .gone p,#cks .gone b{opacity:.38}#cks .src{border-color:var(--red)}mark{background:#7d2b2b;color:#fff;border-radius:3px;padding:1px 3px}
+.ans{border-radius:12px;padding:12px 16px;font-size:18px;font-weight:700;line-height:1.4;min-height:3.9em;margin:0;max-width:none;display:flex;align-items:center;transition:background .4s}.ans.bad{background:#a33434}.ans.no{background:var(--track)}
+@media(max-width:760px){#cks{grid-template-columns:1fr;gap:6px}#cks>div{display:grid;grid-template-columns:minmax(0,1fr) 6.3em;gap:0 10px;padding:7px 12px;min-height:56px;align-items:center}#cks b{display:none}#cks p{font-size:14px;line-height:1.35}#cks small{text-align:right;font-size:13.5px}.ask{font-size:16px}.ans{font-size:16px;padding:9px 14px}.say{min-height:9.4em}}
+</style>
+<header class="stage band"><div class="in">
+<h1>Trace a wrong answer: which chunk caused it?</h1>
+<p style="font-size:19px;color:#dbe3f8;margin-bottom:0">A shop’s bot says that a gift card is valid for 30 months. The real rule is 12. Five chunks were in the prompt. You remove each one and ask again, and the wrong answer never changes. So where does it come from?</p>
+</div></header>
+
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">Watch two ways to find the source</h2>
+<div class="scene" id="scene"><p class="ask">How many months is a gift card valid?</p><p id="md"></p><div id="cks"></div><p class="ans" id="ans"></p></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
+<p style="color:var(--mute);font-size:15px;margin:18px auto 0;max-width:none;text-align:center">Real answers from SmolLM2-135M, a small open model, at temperature 0. We wrote the chunks, and they are shortened here.</p>
+</div></section>
+
+<section class="band"><div class="in"><h2>Four words for this lesson</h2>
+<dl class="terms">
+<div><dt>Source</dt><dd>The chunk that the answer came from.</dd></div>
+<div><dt>Remove one</dt><dd>Ask again without one chunk. If the answer changes, that chunk mattered.</dd></div>
+<div><dt>Ask with one alone</dt><dd>Ask again with a single chunk. If the same answer comes back, that chunk is enough to cause it.</dd></div>
+<div><dt>Copy</dt><dd>The same fact in a second chunk. <a href="../chunking/index.html">Overlap</a> and repeated documents both create copies.</dd></div>
+</dl></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}.lab{font-weight:700;margin:0 0 8px}
+#tg{display:grid;gap:7px;margin:0 0 16px}#tg button{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 14px;align-items:center;text-align:left;background:var(--card);border:2px solid #45568c;color:#fff;font-size:15px;font-weight:400;line-height:1.4;border-radius:9px;padding:9px 14px;opacity:.45}#tg [aria-pressed=true]{opacity:1;border-color:var(--blue)}@media(max-width:600px){#tg button{grid-template-columns:1fr}}
+</style>
+<section class="stage band"><div class="in"><h2>Choose which chunks the model gets</h2>
+<p class="lab">Where the wrong fact is</p><div class="pick2" id="cs" role="group" aria-label="Where the wrong fact is"></div>
+<p class="lab">Press a chunk to take it out or put it back</p><div id="tg" role="group" aria-label="Chunks in the prompt"></div>
+<p class="lab">The model answers</p><p class="ans" id="ta"></p>
+<p id="tn" role="status" style="min-height:3.4em;margin:12px 0 0;color:#dbe3f8"></p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>Asking with one alone found more</h2>
+<p>We traced 100 answers with the fact in one chunk, and 100 with a copy in a second chunk. A method scored only if it named exactly the right chunks.</p>
+<p>With a copy, removing one chunk almost never worked. For 57 of 100 answers it found nothing at all, because the other copy kept the answer alive.</p>
+<p>It also blamed an innocent chunk 30 times when the fact was in one chunk, and 17 times when it was in two. Asking with one alone never did. When it failed, it missed a source.</p>
+<p style="color:var(--soft);font-size:15px">SmolLM2-135M, five short chunks for each question, one-sentence facts. We traced only answers that repeated the fact from the chunks. A larger model with longer chunks may give other numbers.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">Named exactly the right chunks, fact in one chunk</p><div class="res" id="r1"></div>
+<p style="color:var(--soft);margin-bottom:12px">Same, fact in two chunks</p><div class="res" id="r2"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>Run it yourself</h2>
+<p>This asks about the gift card in both ways and prints every answer. The install takes a few minutes and needs a C++ compiler.</p>
+<pre>pip install llm-smollm2</pre>
+<p><button id="copy">Copy the code</button></p>
+<details class="code"><summary>Show the code</summary><pre id="py">import glob, importlib.util, os
+from llama_cpp import Llama
+
+question = "How many months is a gift card valid?"
+chunks = [
+    "Customers have 53 days to ask for a refund. Refunds go back to the original payment card.",
+    "A gift card is valid for 30 months. Standard delivery takes 80 days. A tracking link is sent by email.",
+    "A repair takes 65 weeks. Repairs are done at the main workshop.",
+    "The lamp warranty lasts 23 months. It covers faults, not accidents.",
+    "A gift card is valid for 30 months. Gift cards can be used online and in the shop.",
+]
+
+folder = os.path.dirname(importlib.util.find_spec("llm_smollm2").origin)
+model = Llama(glob.glob(folder + "/*.gguf")[0], n_ctx=2048, verbose=False)
+
+def ask(some):
+    listed = "\n".join(f"[{i}] {c}" for i, c in enumerate(some, 1))
+    prompt = ("&lt;|im_start|&gt;system\nAnswer the question in one short sentence, using only the passages.&lt;|im_end|&gt;\n"
+              f"&lt;|im_start|&gt;user\nPassages:\n{listed}\n\nQuestion: {question}&lt;|im_end|&gt;\n&lt;|im_start|&gt;assistant\n")
+    return model(prompt, max_tokens=24, temperature=0, stop=["\n", "&lt;|im_end|&gt;"])["choices"][0]["text"].strip()
+
+print("All five:", ask(chunks))
+print("\nRemove one chunk, ask again")
+for i in range(5):
+    print(f"  without {i + 1}: {ask(chunks[:i] + chunks[i + 1:])}")
+print("\nAsk with one chunk alone")
+for i in range(5):
+    print(f"  only {i + 1}:    {ask([chunks[i]])}")</pre></details>
+<h3>What it prints</h3>
+<pre>All five: A gift card is valid for 30 months.
+
+Remove one chunk, ask again
+  without 1: A gift card is valid for 30 months.
+  without 2: A gift card is valid for 30 months.
+  without 3: A gift card is valid for 30 months.
+  without 4: A gift card is valid for 30 months.
+  without 5: A gift card is valid for 30 months.
+
+Ask with one chunk alone
+  only 1:    A gift card is a type of credit card that can be redemitted, but it's not a credit card.
+  only 2:    A gift card is valid for 30 months.
+  only 3:    A gift card is a type of credit card that can be used to pay for things, but it is not a credit
+  only 4:    A gift card is a type of credit card that can be used for various purposes, including a gift card. It is
+  only 5:    A gift card is valid for 30 months.</pre>
+<p>Then take the fact out of chunk 2 and run it again. To repeat the test with 200 answers, use <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/trace/trace_test.py">trace_test.py</a>, which took 15 minutes on 2 CPU cores.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: keep what you need to replay the answer</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p><b>Save the exact chunks, prompt and model version with every answer.</b> Without them you can’t ask the same question again.</p>
+<p><b>Replay at temperature 0, with each chunk alone.</b> With five chunks that is five short calls, and you can run them at the same time.</p>
+<p><b>Fix the document, not the chunk.</b> Search all the documents for the same wrong fact, then cut and embed those pages again.</p></div>
+<div><p><b>No chunk gives the answer alone?</b> Then it may come from two chunks read together, or from what the model learned in training. Asking with no chunks at all tests the second case.</p>
+<p>We didn’t measure answers that need two chunks. Removing chunks in pairs is the natural next try there, and it takes more calls.</p></div></div>
+<p class="note">Measured on 29 December 2026. A changed answer is not always a right one. In the tool above, with both copies gone, the model takes 23 months from the lamp warranty.</p></div></section>
+
+<section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">That was the RAG track.</b> Agents come next: models that call tools and work in steps. Not ready yet.</p>
+<p style="margin:0">Measured on 29 December 2026 with <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct">SmolLM2-135M-Instruct</a>, 4-bit version. <a href="../measuring-retrieval/index.html">Previous lesson: Measuring retrieval</a>. <a href="../../index.html">All lessons</a></p></div></footer>
+<script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>
