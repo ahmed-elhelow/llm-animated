@@ -25,6 +25,7 @@ N = 300
 asked, no_answer = random.sample(answerable, N), random.sample(impossible, N)
 
 embedder = TextEmbedding("sentence-transformers/all-MiniLM-L6-v2", specific_model_path=os.environ.get("MINILM_DIR"))
+embedder.model.tokenizer.enable_truncation(256)          # this model was made to read up to 256 tokens
 embed = lambda texts: np.array(list(embedder.embed(texts)))
 found = (embed([q for q, _, _ in asked]) @ embed(passages).T).argsort(1)[:, ::-1][:, :3]
 

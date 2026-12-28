@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="../../assets/site.css"></head><body>
-<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>RAG, lesson 4 of 6</span></nav>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>RAG, lesson 4 of 7</span></nav>
 
 <style>
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
@@ -34,7 +34,7 @@
 <section class="band"><div class="in"><h2>Four words you need first</h2>
 <dl class="terms">
 <div><dt>Filter</dt><dd>A condition every result must meet, such as a language, a date or a customer.</dd></div>
-<div><dt>Vector index</dt><dd>A map of the <a href="../embeddings/index.html">embeddings</a>. It finds close ones without comparing the question with every row.</dd></div>
+<div><dt>Vector index</dt><dd>A map of the <a href="../embeddings/index.html">embeddings</a>. It finds close ones without comparing the question with every row. The most common kind is called HNSW.</dd></div>
 <div><dt>Candidates</dt><dd>The rows the index picks before anything else is checked. In pgvector it is 40 unless you change it.</dd></div>
 <div><dt>B-tree index</dt><dd>The ordinary database index. It finds rows with an exact value, such as one customer’s, very fast.</dd></div>
 </dl></div></section>
@@ -94,7 +94,7 @@
 <p>This shows the effect with 50,000 random vectors. It needs no database and finishes in a few seconds.</p>
 <pre>pip install numpy</pre>
 <p><button id="copy">Copy the code</button></p>
-<pre id="py">import numpy as np
+<details class="code"><summary>Show the code</summary><pre id="py">import numpy as np
 
 rng = np.random.default_rng(1)
 rows = rng.normal(size=(50_000, 64))
@@ -124,7 +124,7 @@ for share in (0.5, 0.1, 0.01, 0.001):
         counts.append(len(after(order, keep)))
         reads.append(keep_going(order, keep)[1])
     empty = np.mean(np.array(counts) == 0)
-    print(f"{share:&gt;12.1%}   {np.mean(counts):&gt;5.1f} results    {empty:&gt;12.0%}   {np.median(reads):&gt;19,.0f}")</pre>
+    print(f"{share:&gt;12.1%}   {np.mean(counts):&gt;5.1f} results    {empty:&gt;12.0%}   {np.median(reads):&gt;19,.0f}")</pre></details>
 <h3>What it prints</h3>
 <pre>filter keeps   40, then filter      came back empty   rows read to get 10
        50.0%    10.0 results              0%                    19
@@ -138,7 +138,7 @@ for share in (0.5, 0.1, 0.01, 0.001):
 <p class="who">For readers who already build with language models.</p>
 <div class="cols"><div><p><b>Check your version first.</b> Run <code>SELECT extversion FROM pg_extension WHERE extname = 'vector'</code>. Before 1.0, the search stops at its candidates unless you turn on <a href="https://github.com/pgvector/pgvector/tree/v0.8.7#iterative-index-scans">iterative index scans</a>:</p>
 <pre>SET hnsw.iterative_scan = strict_order;</pre>
-<p style="margin-top:18px"><b>Put a B-tree index on columns with rare values</b>, such as a customer ID. For 1 row in 1,000, Postgres then chose it by itself, and the search was faster and exact. For 1 row in 100 it still used the vector index.</p>
+<p style="margin-top:18px"><b>Put a B-tree index on columns with rare values</b>, such as a customer ID. For 1 row in 1,000, Postgres then chose it by itself, and the search was faster and exact. For 1 row in 100 it still used the vector index. In our earlier run on other data it had already switched at 1 in 100, so run <code>EXPLAIN</code> to see which index your query uses.</p>
 <p><b>1.0 can still come back short.</b> It gives up after about 20,000 rows (<code>hnsw.max_scan_tuples</code>). With a filter on an article about another topic and no B-tree index, 23% of searches had fewer than 10 results.</p>
 <p><b>Log how many results each search returned.</b> Nothing raises an error here, so the count is the only sign.</p></div>
 <div><p class="cap">Typical time for one search, with a filter that keeps 1 row in 1,000</p>

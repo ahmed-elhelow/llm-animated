@@ -52,7 +52,7 @@ asks.forEach((_, i) => $('a' + i).onclick = () => { ask = i; sent = asks[i].s.in
 show();
 
 // 3. Measured on SQuAD 2.0 with rag_test.py
-$('res').innerHTML = [['No passage', 15, 'w'], ['A passage from another article', 9, 'w'], ['The closest passage, found by search', 84, ''], ['The right passage', 116, '']].map(([t, n, c]) =>
+$('res').innerHTML = [['No passage', 15, 'w'], ['A passage from another article', 9, 'w'], ['The closest passage, found by search', 86, ''], ['The right passage', 116, '']].map(([t, n, c]) =>
   `<div class="${c}"><p>${t}</p><span><i style="width:${n / 300 * 100}%"></i><b>${n}</b></span></div>`).join('');
 
 // 4. Questions
