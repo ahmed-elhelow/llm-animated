@@ -1,11 +1,22 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Attention lesson</title>
+<title>Attention: how a model connects words | LLMs, animated</title>
 <meta name="claude:search" content="A short lesson on attention, the step where a language model connects words to each other. It has a step-by-step animation with real attention weights, a tool for cutting the link to a word and watching the prediction change, a tool for comparing four heads, a small Python example and two check questions. White page with navy panels.">
 <meta name="description" content="How a language model connects words to each other: an animation with real attention weights, a tool that cuts the link to any word, code to run and two check questions.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/lessons/attention/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="Attention: how a model connects words | LLMs, animated">
+<meta property="og:description" content="How a language model connects words to each other: an animation with real attention weights, a tool that cuts the link to any word, code to run and two check questions.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/lessons/attention/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/attention.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="../../assets/site.css"></head><body>
-<nav class="top"><a href="../../index.html">LLMs, animated</a><span>Foundations, lesson 4 of 4</span></nav>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Foundations, lesson 4 of 4</span></nav>
 
 <style>
 .flip{display:grid;gap:14px;margin:28px 0 18px}.flip p{margin:0;max-width:none;background:var(--card);border-radius:12px;padding:18px 22px;font-size:clamp(19px,2.6vw,26px);line-height:1.7;font-weight:600}
@@ -73,7 +84,7 @@
 <p>In every sentence the top word of the heatmap was the first one. That isn’t about “When”. We put “Today,” in front of 100 of the sentences, and “Today” took the attention every time, while “when” fell to about 1%. Models often put spare attention on the first token of a text, even when it carries little meaning. A 2023 paper calls these tokens <a href="https://arxiv.org/abs/2309.17453">attention sinks</a>.</p>
 <p>So use a weight as a hint about where to look. To learn what an answer depends on, block or remove the word and measure again.</p>
 <p style="color:var(--soft);font-size:15px">Limits: one small model, SmolLM2-135M, and one sentence pattern. We blocked only the last word’s view, so the other words could still use the blocked one. We skipped 24 sentences that the model got wrong at the start. Measured on 28 December 2026.</p></div></section>
-<style>.ways td{white-space:normal}.ways td:last-child{white-space:nowrap}.ways b{font-size:22px}.cmp{border-collapse:collapse;margin:4px 0 20px;font-size:17px}.cmp td{white-space:nowrap}.cmp th,.cmp td{text-align:left;padding:10px 28px 10px 0;border-bottom:1px solid var(--line)}.cmp th{color:var(--soft);font-size:15px;font-weight:600}</style>
+<style>.cmp.ways td{white-space:normal}.cmp.ways td:last-child{white-space:nowrap}.ways b{font-size:22px}.cmp{border-collapse:collapse;margin:4px 0 20px;font-size:17px}.cmp td{white-space:nowrap}.cmp th,.cmp td{text-align:left;padding:10px 28px 10px 0;border-bottom:1px solid var(--line)}.cmp th{color:var(--soft);font-size:15px;font-weight:600}</style>
 
 <section class="stage band"><div class="in"><h2>Compare four heads</h2>
 <p>Each head has its own habit. Pick one, then tap a word to see where it looks.</p>
