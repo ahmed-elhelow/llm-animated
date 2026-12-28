@@ -9,7 +9,7 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | [Tokens](lessons/tokens/) | How does a model read text? | Ready |
 | [Next token](lessons/next-token/) | How does it write an answer? | Ready |
 | [Context and memory](lessons/context/) | Why does it forget, and why do long chats cost more? | Ready |
-| Attention | How does it connect words to each other? | Planned |
+| [Attention](lessons/attention/) | How does it connect words to each other? | Ready |
 
 A RAG track comes next, then agents and fine-tuning.
 
@@ -32,4 +32,4 @@ python3 -m http.server 8000
 
 `assets/vendor/o200k_base.js` is the o200k_base vocabulary as packaged by [js-tiktoken](https://github.com/dqbd/tiktoken) 1.0.21 (MIT).
 
-The model outputs in the Next token and Context lessons come from [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) (Apache 2.0), in the 4-bit version packaged by [llm-smollm2](https://pypi.org/project/llm-smollm2/) 0.1.2.
+The model outputs in the Next token, Context and Attention lessons come from [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) (Apache 2.0), in the 4-bit version packaged by [llm-smollm2](https://pypi.org/project/llm-smollm2/) 0.1.2.
