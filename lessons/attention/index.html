@@ -62,8 +62,18 @@
 <section class="band field"><div class="in"><h2>A big weight is not a reason</h2>
 <p>It is tempting to read the weights as what the model is thinking. This example shows why you shouldn’t. In another head, layer 29 head 1, “to” gives its biggest weight to “When”. Yet cutting the link to “When” changes almost nothing.</p>
 <div class="scroll"><table class="cmp"><thead><tr><th>Word</th><th>Weight in that head</th><th>“Sara” after the cut</th></tr></thead><tbody><tr><td>When</td><td><b>55%</b></td><td>84% → 86%</td></tr><tr><td>Sara</td><td>23%</td><td><b>84% → 0.1%</b></td></tr></tbody></table></div>
-<p>Heads often put spare attention on the first token of a text, even when it carries little meaning. A 2023 paper calls these tokens <a href="https://arxiv.org/abs/2309.17453">attention sinks</a>. So use a weight as a hint about where to look, then test it by changing something.</p></div></section>
-<style>.cmp{border-collapse:collapse;margin:4px 0 20px;font-size:17px}.cmp td{white-space:nowrap}.cmp th,.cmp td{text-align:left;padding:10px 28px 10px 0;border-bottom:1px solid var(--line)}.cmp th{color:var(--soft);font-size:15px;font-weight:600}</style>
+<h3 style="margin-top:28px">Which word did the answer depend on? 200 sentences</h3>
+<p>One sentence proves little, so we made 200 like it, with other names, places, objects and verbs. Then we tried three ways to find the name the answer came from.</p>
+<div class="scroll"><table class="cmp ways"><thead><tr><th>Way to find the word</th><th>Right name found</th></tr></thead><tbody>
+<tr><td>Top word in the heatmap, the average of all 270 heads</td><td><b>0</b> of 200</td></tr>
+<tr><td>The same heatmap, ignoring the first word. It picked “the” every time.</td><td><b>0</b> of 200</td></tr>
+<tr><td>Block one word at a time and take the biggest drop</td><td><b>184</b> of 200</td></tr></tbody></table></div>
+<p>The third way costs one extra run for each word, 13 for these sentences. Its 16 misses all had the verb “passed”, where blocking the object hurt the answer slightly more than blocking the name did.</p>
+<p>One head, layer 24 head 1, did point at the right name in 199 of 200. But its weights look like those of many other heads, so without the blocking test you couldn’t know which head to trust.</p>
+<p>In every sentence the top word of the heatmap was the first one. That isn’t about “When”. We put “Today,” in front of 100 of the sentences, and “Today” took the attention every time, while “when” fell to about 1%. Models often put spare attention on the first token of a text, even when it carries little meaning. A 2023 paper calls these tokens <a href="https://arxiv.org/abs/2309.17453">attention sinks</a>.</p>
+<p>So use a weight as a hint about where to look. To learn what an answer depends on, block or remove the word and measure again.</p>
+<p style="color:var(--soft);font-size:15px">Limits: one small model, SmolLM2-135M, and one sentence pattern. We blocked only the last word’s view, so the other words could still use the blocked one. We skipped 24 sentences that the model got wrong at the start. Measured on 28 December 2026.</p></div></section>
+<style>.ways td{white-space:normal}.ways td:last-child{white-space:nowrap}.ways b{font-size:22px}.cmp{border-collapse:collapse;margin:4px 0 20px;font-size:17px}.cmp td{white-space:nowrap}.cmp th,.cmp td{text-align:left;padding:10px 28px 10px 0;border-bottom:1px solid var(--line)}.cmp th{color:var(--soft);font-size:15px;font-weight:600}</style>
 
 <section class="stage band"><div class="in"><h2>Compare four heads</h2>
 <p>Each head has its own habit. Pick one, then tap a word to see where it looks.</p>
@@ -130,7 +140,8 @@ for giver in ["Omar", "Sara"]:
   a       2% 
   lamp    2%</pre>
 <p>Try changing the question to <code>[4, 0]</code>, so repeated names are fine too, and see how the weights spread out.</p>
-<p>To run the real model and get the numbers on this page, use <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/attention/real_attention.py">real_attention.py</a>. It is under 80 lines of Python, with no API key, no GPU and no compiler.</p></div></section>
+<p>To run the real model and get the numbers on this page, use <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/attention/real_attention.py">real_attention.py</a>. It is under 80 lines of Python, with no API key, no GPU and no compiler.</p>
+<p>To repeat the 200-sentence test, use <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/attention/blocking_test.py">blocking_test.py</a>. It takes a minute or two.</p></div></section>
 
 <section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
 
