@@ -33,3 +33,9 @@ python3 -m http.server 8000
 `assets/vendor/o200k_base.js` is the o200k_base vocabulary as packaged by [js-tiktoken](https://github.com/dqbd/tiktoken) 1.0.21 (MIT).
 
 The model outputs in the Next token, Context and Attention lessons come from [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) (Apache 2.0), in the 4-bit version packaged by [llm-smollm2](https://pypi.org/project/llm-smollm2/) 0.1.2.
+
+The Arabic ratio in the Tokens lesson was measured on [NTREX-128](https://github.com/MicrosoftTranslator/NTREX) (CC BY-SA 4.0). The data is not stored here.
+
+## Licence
+
+Code: [MIT](LICENSE). Lesson text, animations and images: [CC BY 4.0](LICENSE-CONTENT.md).
