@@ -33,7 +33,7 @@ python3 -m http.server 8000
 
 - `index.html`: the home page and the list of lessons
 - `lessons/<name>/`: one folder per lesson, with its page, its script and its Python example
-- `ar/lessons/<name>/`: the Arabic version of a lesson: its page and its words. It uses the same script as the English one. So far: the home page, Tokens and Embeddings
+- `ar/lessons/<name>/`: the Arabic version of a lesson: its page and its words. It uses the same script as the English one. All 11 lessons and the home page have one
 - `assets/`: the shared look, the animation player and the in-browser tokenizer
 
 ## Credits
