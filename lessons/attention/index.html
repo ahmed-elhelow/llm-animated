@@ -163,8 +163,8 @@ for giver in ["Omar", "Sara"]:
 <p>Run each version a few times at a low temperature, so you don’t mistake a random change for a real one.</p></div>
 <div><p class="cap">Remove the cited passage and ask again</p>
 <div class="out"><p><b>The answer changes, or the model says it can’t tell.</b></p><p>The answer very likely depended on that passage.</p></div>
-<div class="out"><p><b>The answer stays the same.</b></p><p>Another passage holds the same fact, or the model already knew it. The citation doesn’t show where the answer came from.</p></div></div></div>
-<p class="note">This is the method from this lesson applied to documents. We measured this on a small RAG setup. When the same fact was in two chunks, removing one found the exact source in only 8 of 100 answers. Asking with each chunk alone found it in 82. See <a href="../trace/index.html">Trace a wrong answer</a>.</p></div></section>
+<div class="out"><p><b>The answer stays the same.</b></p><p>Another passage holds the same fact, or the model already knew it. Ask with the cited passage alone, to see if it is enough.</p></div></div></div>
+<p class="note">Measured on a small RAG setup with the same fact in two chunks. Removing one found the exact source in 8 of 100 answers, and asking with each one alone found it in 82. See <a href="../trace/index.html">Trace a wrong answer</a>.</p></div></section>
 
 <section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
 

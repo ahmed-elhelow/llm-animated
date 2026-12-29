@@ -10,7 +10,7 @@ window.lessonWords = {
   "So it looks back at every word": "لذلك تنظر إلى كل الكلمات السابقة",
   "Each word gets a weight. The thicker the line, the more “to” pulls from it.": "كل كلمة تحصل على وزن. كلما كان الخط أسمك، سحبت \u2066“to”\u2069 منها أكثر.",
   "Most of it comes from “Sara”": "معظم ما تسحبه من \u2066“Sara”\u2069",
-  "This head gives Sara 73%. The model then predicts Sara, at 84%.": "هذا الـ \u2066head\u2069، أي وحدة النظر هذه، يعطي \u2066Sara\u2069 نسبة 73%. ثم يتوقع النموذج \u2066Sara\u2069 بنسبة 84%.",
+  "One head, a unit that looks back, gives Sara 73%. The model then predicts Sara, at 84%.": "هذا الـ \u2066head\u2069، أي وحدة النظر هذه، يعطي \u2066Sara\u2069 نسبة 73%. ثم يتوقع النموذج \u2066Sara\u2069 بنسبة 84%.",
   "Now change one word": "الآن غيّر كلمة واحدة",
   "This time Sara is the one giving. Everything else stays the same, including “to”.": "هذه المرة \u2066Sara\u2069 هي التي تعطي. كل شيء آخر كما هو، حتى \u2066“to”\u2069.",
   "The look back moves to “Omar”": "النظر ينتقل إلى \u2066“Omar”\u2069",

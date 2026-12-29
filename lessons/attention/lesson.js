@@ -16,7 +16,7 @@ const steps = [
   { g: 'Omar', t: 'The model has to continue after “to”', d: 'Someone gets the lamp. The sentence has two names, and only one of them makes sense.' },
   { g: 'Omar', me: 1, t: 'The word “to” knows nothing by itself', d: 'When we blocked its view of all the other words, neither name was among the model’s top guesses.' },
   { g: 'Omar', me: 1, on: 1, t: 'So it looks back at every word', d: 'Each word gets a weight. The thicker the line, the more “to” pulls from it.' },
-  { g: 'Omar', me: 1, on: 1, p: 1, t: 'Most of it comes from “Sara”', d: 'This head gives Sara 73%. The model then predicts Sara, at 84%.' },
+  { g: 'Omar', me: 1, on: 1, p: 1, t: 'Most of it comes from “Sara”', d: 'One head, a unit that looks back, gives Sara 73%. The model then predicts Sara, at 84%.' },
   { g: 'Sara', me: 1, chg: 1, t: 'Now change one word', d: 'This time Sara is the one giving. Everything else stays the same, including “to”.' },
   { g: 'Sara', me: 1, chg: 1, on: 1, p: 1, t: 'The look back moves to “Omar”', d: 'The same head now gives the first Omar 70%, and the prediction flips to Omar, at 95%.' },
   { g: 'Omar', me: 1, on: 1, cut: 3, p: 1, t: 'Is that link really what matters?', d: 'Back to the first sentence. We cut the link from “to” to “Sara” in all heads, and Sara falls from 84% to 0.1%.' },

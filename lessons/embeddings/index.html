@@ -56,7 +56,7 @@
 <section class="band"><div class="in"><h2>Four words to know</h2>
 <dl class="terms">
 <div><dt>Embedding</dt><dd>A list of numbers that stands for the meaning of a text. You will also see it called a vector.</dd></div>
-<div><dt>Embedding model</dt><dd>A model that reads a text and gives back its embedding. It doesn’t write answers.</dd></div>
+<div><dt>Embedding model</dt><dd>It cuts a text into <a href="../tokens/index.html">tokens</a> and connects them with <a href="../attention/index.html">attention</a>, like a language model. Then it gives back one list of numbers, not a next token.</dd></div>
 <div><dt>Similarity</dt><dd>A score for how close two embeddings are. The usual one, cosine similarity, is 1 when they point the same way.</dd></div>
 <div><dt>Vector search</dt><dd>Comparing the embedding of a question with the stored ones, and taking the closest.</dd></div>
 </dl></div></section>
@@ -65,7 +65,7 @@
 <ul class="more">
 <li><b>Training puts similar texts close.</b> The model saw more than a billion pairs of texts that belong together, such as a question and its answer. It was adjusted until the two sides of a pair got similar numbers.</li>
 <li><b>The pages are prepared once.</b> Their numbers are saved before anyone asks. When a question arrives, only the question goes through the model.</li>
-<li><b>A score isn’t a percentage.</b> 0.52 doesn’t mean 52% sure. It only says that this page was closer than the others.</li>
+<li><b>A score isn’t a percentage.</b> 0.52 doesn’t mean 52% sure.</li>
 </ul></div></section>
 
 <style>

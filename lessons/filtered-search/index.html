@@ -88,7 +88,7 @@
 <div><p style="color:var(--soft);margin-bottom:10px">Results returned on average, out of 10</p><p class="kk"><span><i style="background:#8a97bd"></i>0.8.7</span><span><i style="background:#1d55d6"></i>1.0.0</span></p><div class="res" id="res"></div></div></div></section>
 
 <section class="band"><div class="in"><h2>Odd behaviour this explains</h2><ul class="more">
-<li><b>“I found nothing”, and there was plenty.</b> An empty result means that no candidate matched, not that no row did. With about 890 matching rows, 66% of searches came back empty. A bot will tell the customer there is no answer.</li>
+<li><b>“I found nothing”, and there was plenty.</b> An empty result means that no candidate matched, not that no row did. A bot will tell the customer there is no answer.</li>
 <li><b>The same filter works for one question only.</b> We filtered by article. With the question’s own article, 7.5 results came back. With an article on another topic, almost none did, because its rows are far from the question.</li>
 <li><b>Adding the index made results disappear.</b> Without a vector index, the database checks every row, so the filter misses nothing. The index is faster, and it brings the limit with it. The <a href="https://github.com/pgvector/pgvector">pgvector docs</a> list this as a common question.</li>
 </ul><p style="color:var(--soft);font-size:15px;margin:22px 0 0">Numbers from pgvector 0.8.7, measured with <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/filtered-search/filter_test.py">filter_test.py</a>.</p></div></section>
@@ -141,7 +141,7 @@ for share in (0.5, 0.1, 0.01, 0.001):
 <p class="who">For readers who already build with language models.</p>
 <div class="cols"><div><p><b>Check your version first.</b> Run <code>SELECT extversion FROM pg_extension WHERE extname = 'vector'</code>. Before 1.0, the search stops at its candidates. From 0.8.0 on, you can turn on <a href="https://github.com/pgvector/pgvector/tree/v0.8.7#iterative-index-scans">iterative index scans</a>:</p>
 <pre>SET hnsw.iterative_scan = strict_order;</pre>
-<p style="margin-top:18px"><b>Put a B-tree index on columns with rare values</b>, such as a customer ID. For 1 row in 1,000, Postgres then chose it by itself, and the search was faster and exact. For 1 in 100 it still used the vector index here, and had already switched in our earlier run on other data. Run <code>EXPLAIN</code> to see which one your query uses.</p>
+<p style="margin-top:18px"><b>Put a B-tree index on columns with rare values</b>, such as a customer ID. For 1 row in 1,000, Postgres then chose it by itself, and the search was faster and exact. For 1 in 100 it still used the vector index here, and had already switched in our earlier run on other data. Run <code>EXPLAIN</code> to see which one your query uses. The pgvector docs suggest two more options, which we didn’t measure: a partial index if you filter on a few values, and partitioning if you filter on many.</p>
 <p><b>1.0 can still come back short.</b> It gives up after about 20,000 rows (<code>hnsw.max_scan_tuples</code>). With a filter on an article about another topic and no B-tree index, 23% of searches had fewer than 10 results.</p>
 <p><b>Log how many results each search returned.</b> Nothing raises an error here, so the count is the only sign.</p></div>
 <div><p class="cap">Typical time for one search, with a filter that keeps 1 row in 1,000</p>

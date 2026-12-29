@@ -89,7 +89,7 @@
 <div><p style="color:var(--soft);margin-bottom:10px">متوسط عدد النتائج العائدة، من 10</p><p class="kk"><span><i style="background:#8a97bd"></i>0.8.7</span><span><i style="background:#1d55d6"></i>1.0.0</span></p><div class="res" id="res"></div></div></div></section>
 
 <section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
-<li><b>“لم أجد شيئًا”، وكان هناك الكثير.</b> النتيجة الفارغة تعني أن أيًّا من المرشحين لم يطابق، لا أن أيًّا من الصفوف لم يطابق. مع نحو 890 صفًّا مطابقًا، عاد 66% من عمليات البحث فارغًا. وسيخبر الـ bot العميل أنه لا توجد إجابة.</li>
+<li><b>“لم أجد شيئًا”، وكان هناك الكثير.</b> النتيجة الفارغة تعني أن أيًّا من المرشحين لم يطابق، لا أن أيًّا من الصفوف لم يطابق. وسيخبر الـ bot العميل أنه لا توجد إجابة.</li>
 <li><b>الفلتر نفسه يعمل مع سؤال دون آخر.</b> جعلنا الفلتر هو المقال. مع المقال الذي يخص السؤال، عادت 7.5 نتيجة. ومع مقال عن موضوع آخر، لم يعد شيء تقريبًا، لأن صفوفه بعيدة عن السؤال.</li>
 <li><b>إضافة الـ index أخفت بعض النتائج.</b> من دون vector index، تفحص قاعدة البيانات كل صف، فلا يفوت الفلتر شيء. الـ index أسرع، ومعه يأتي هذا الحد. ويذكر <a href="https://github.com/pgvector/pgvector">توثيق pgvector</a> هذا ضمن الأسئلة الشائعة.</li>
 </ul><p style="color:var(--soft);font-size:15px;margin:22px 0 0">الأرقام من <bdi class="nw" dir="ltr">pgvector 0.8.7</bdi>، مقيسة بالملف <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/filtered-search/filter_test.py">filter_test.py</a>.</p></div></section>
@@ -142,7 +142,7 @@ for share in (0.5, 0.1, 0.01, 0.001):
 <p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
 <div class="cols"><div><p><b>راجع الإصدار أولًا.</b> شغّل <code>SELECT extversion FROM pg_extension WHERE extname = 'vector'</code>. قبل 1.0، يتوقف البحث عند مرشحيه. وابتداءً من 0.8.0، يمكنك تفعيل <a href="https://github.com/pgvector/pgvector/tree/v0.8.7#iterative-index-scans">iterative index scans</a>:</p>
 <pre>SET hnsw.iterative_scan = strict_order;</pre>
-<p style="margin-top:18px"><b>ضع B-tree index على الأعمدة ذات القيم النادرة</b>، مثل رقم العميل. مع صف من كل 1,000، اختاره Postgres من تلقاء نفسه، وكان البحث أسرع ودقيقًا تمامًا. ومع صف من كل 100، ظل يستخدم الـ vector index هنا، بينما كان قد انتقل بالفعل في تجربتنا الأقدم على بيانات أخرى. شغّل <code>EXPLAIN</code> لترى أيهما يستخدم استعلامك.</p>
+<p style="margin-top:18px"><b>ضع B-tree index على الأعمدة ذات القيم النادرة</b>، مثل رقم العميل. مع صف من كل 1,000، اختاره Postgres من تلقاء نفسه، وكان البحث أسرع ودقيقًا تمامًا. ومع صف من كل 100، ظل يستخدم الـ vector index هنا، بينما كان قد انتقل بالفعل في تجربتنا الأقدم على بيانات أخرى. شغّل <code>EXPLAIN</code> لترى أيهما يستخدم استعلامك. وتقترح وثائق pgvector خيارين آخرين لم نقِسهما: partial index إذا كنت تفلتر بقيم قليلة، وpartitioning إذا كنت تفلتر بقيم كثيرة.</p>
 <p><b>الإصدار 1.0 قد يعيد أقل من المطلوب أيضًا.</b> يتوقف بعد نحو 20,000 صف (<code>hnsw.max_scan_tuples</code>). مع فلتر على مقال عن موضوع آخر، ومن دون B-tree index، كان في 23% من عمليات البحث أقل من 10 نتائج.</p>
 <p><b>سجّل عدد النتائج التي أعادها كل بحث.</b> لا شيء يعطي خطأ هنا، فالعدد هو الإشارة الوحيدة.</p></div>
 <div><p class="cap">الزمن المعتاد لعملية بحث واحدة، مع فلتر يُبقي صفًّا من كل 1,000</p>
