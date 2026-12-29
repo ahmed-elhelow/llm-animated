@@ -31,13 +31,6 @@
 <p style="margin:0;color:var(--mute);font-size:15px">Averages over 300 searches with pgvector 0.8.7, a search extension for the Postgres database, on its default settings. The “pages” are sentences from Wikipedia articles, and the filter was a random group with 1 row in 10.</p>
 </div></header>
 
-<section class="band"><div class="in"><h2>Four words you need first</h2>
-<dl class="terms">
-<div><dt>Filter</dt><dd>A condition every result must meet, such as a language, a date or a customer.</dd></div>
-<div><dt>Vector index</dt><dd>A map of the <a href="../embeddings/index.html">embeddings</a>. It finds close ones without comparing the question with every row. The most common kind is called HNSW.</dd></div>
-<div><dt>Candidates</dt><dd>The rows the index picks before anything else is checked. In pgvector it is 40 unless you change it.</dd></div>
-<div><dt>B-tree index</dt><dd>The ordinary database index. It finds rows with an exact value, such as one customer’s, very fast.</dd></div>
-</dl></div></section>
 
 <style>
 .scene{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 44px;align-items:center;max-width:980px;margin:0 auto 18px}@media(max-width:760px){.scene{grid-template-columns:1fr}}
@@ -46,7 +39,7 @@
 #slots{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}#slots i{aspect-ratio:1;border-radius:5px;box-shadow:inset 0 0 0 2px #45568c;transition:background .4s}#slots .on{background:#fff;box-shadow:none}#slots .miss{box-shadow:inset 0 0 0 2px var(--red)}
 @media(max-width:760px){.say{min-height:10.4em}.cnt b{font-size:32px}}
 </style>
-<section class="stage band" aria-label="Animation"><div class="in">
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
 <h2 style="text-align:center">Watch the matches get left outside</h2>
 <div class="scene" id="scene"><div id="map" role="img" aria-label="300 dots around a question. A circle holds the closest 40, and only 4 of them match the filter"></div>
 <div><div class="cnt"><div><b id="nr"></b><span>dots read</span></div><div><b id="ng"></b><span>results, out of 10 asked for</span></div></div><div id="slots"></div></div></div>
@@ -55,13 +48,20 @@
 <p style="color:var(--mute);font-size:15px;margin:18px auto 0;max-width:none;text-align:center">A drawing with 300 made-up points, not measured data. The counts match what is drawn.</p>
 </div></section>
 
-<section class="band"><div class="in"><h2>What happened, step by step</h2>
-<ol class="steps">
-<li><div><h3>The index only knows distance</h3><p>It was built from the embeddings. The language, the date and the customer are in other columns, and the index doesn’t have them.</p></div><div class="ex">index: embedding → close embeddings</div></li>
-<li><div><h3>It stops after a fixed number</h3><p>Reading fewer rows is what makes it fast. So it takes the closest 40 and hands them over.</p></div><div class="ex">88,932 rows → 40 candidates</div></li>
-<li><div><h3>The filter removes candidates, and nobody refills</h3><p>If 1 row in 10 matches, about 4 of the 40 stay. If 1 in 100 matches, usually none do. The search ends anyway, without an error.</p></div><div class="ex">40 × 1/10 = 4<br>40 × 1/100 = 0.4</div></li>
-<li><div><h3>There are two ways out</h3><p>Keep reading until there are enough matches, which is good when many rows match. Or start from the rows that match, which is good when few do.</p></div><div class="ex">many match → keep reading<br>few match → filter first</div></li>
-</ol></div></section>
+<section class="band"><div class="in"><h2>Four words to know</h2>
+<dl class="terms">
+<div><dt>Filter</dt><dd>A condition every result must meet, such as a language, a date or a customer.</dd></div>
+<div><dt>Vector index</dt><dd>A map of the <a href="../embeddings/index.html">embeddings</a>. It finds close ones without comparing the question with every row. The most common kind is called HNSW.</dd></div>
+<div><dt>Candidates</dt><dd>The rows the index picks before anything else is checked. In pgvector it is 40 unless you change it.</dd></div>
+<div><dt>B-tree index</dt><dd>The ordinary database index. It finds rows with an exact value, such as one customer’s, very fast.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>Behind the animation</h2>
+<ul class="more">
+<li><b>The index doesn’t have the other columns.</b> It was built from the embeddings only. The language, the date and the customer are stored elsewhere.</li>
+<li><b>Nobody refills the list.</b> If 1 row in 10 matches, about 4 of the 40 stay. If 1 in 100 matches, usually none do. The search ends anyway, without an error.</li>
+<li><b>The better fix depends on the filter.</b> If many rows match, keep reading. If few do, start from those rows.</li>
+</ul></div></section>
 
 <style>
 .lab{display:block;font-weight:700}#n{width:100%;height:44px;accent-color:var(--blue)}
@@ -84,17 +84,17 @@
 <p style="color:var(--soft);font-size:15px">Real embeddings of Wikipedia sentences from SQuAD 2.0, with random filters. Everything fitted in memory. Other databases handle filters in other ways, so test yours.</p></div>
 <div><p style="color:var(--soft);margin-bottom:10px">Results returned on average, out of 10</p><p class="kk"><span><i style="background:#8a97bd"></i>0.8.7</span><span><i style="background:#1d55d6"></i>1.0.0</span></p><div class="res" id="res"></div></div></div></section>
 
-<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><div class="odd">
-<div><h3>“I found nothing”, and there was plenty</h3><p>An empty result means that no candidate matched. It doesn’t mean that no row matched. A bot that gets an empty list will tell the customer there is no answer.</p><div class="ex">890 rows match → 66% of searches empty</div></div>
-<div><h3>The same filter works for one question only</h3><p>We filtered by article. When the question was about that article, 7.5 results came back. With an article on another topic, almost none did, because its rows are far from the question.</p><div class="ex">same topic: 7.5 results<br>another topic: 0.0</div></div>
-<div><h3>Adding the index made results disappear</h3><p>Without a vector index, the database checks every row, so the filter misses nothing. The index is faster, and it brings the limit with it. The <a href="https://github.com/pgvector/pgvector">pgvector docs</a> list this as a common question.</p><div class="ex">no index: slow and complete<br>index: fast, up to 40 candidates</div></div>
-</div><p style="color:var(--soft);font-size:15px;margin:22px 0 0">Numbers from pgvector 0.8.7, measured with <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/filtered-search/filter_test.py">filter_test.py</a>.</p></div></section>
+<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><ul class="more">
+<li><b>“I found nothing”, and there was plenty.</b> An empty result means that no candidate matched, not that no row did. With about 890 matching rows, 66% of searches came back empty. A bot will tell the customer there is no answer.</li>
+<li><b>The same filter works for one question only.</b> We filtered by article. With the question’s own article, 7.5 results came back. With an article on another topic, almost none did, because its rows are far from the question.</li>
+<li><b>Adding the index made results disappear.</b> Without a vector index, the database checks every row, so the filter misses nothing. The index is faster, and it brings the limit with it. The <a href="https://github.com/pgvector/pgvector">pgvector docs</a> list this as a common question.</li>
+</ul><p style="color:var(--soft);font-size:15px;margin:22px 0 0">Numbers from pgvector 0.8.7, measured with <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/filtered-search/filter_test.py">filter_test.py</a>.</p></div></section>
 
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
 <p>This shows the effect with 50,000 random vectors. It needs no database and finishes in a few seconds.</p>
 <pre>pip install numpy</pre>
 <p><button id="copy">Copy the code</button></p>
-<details class="code"><summary>Show the code</summary><pre id="py">import numpy as np
+<details class="code"><summary>Show the code and what it prints</summary><pre id="py">import numpy as np
 
 rng = np.random.default_rng(1)
 rows = rng.normal(size=(50_000, 64))
@@ -124,13 +124,13 @@ for share in (0.5, 0.1, 0.01, 0.001):
         counts.append(len(after(order, keep)))
         reads.append(keep_going(order, keep)[1])
     empty = np.mean(np.array(counts) == 0)
-    print(f"{share:&gt;12.1%}   {np.mean(counts):&gt;5.1f} results    {empty:&gt;12.0%}   {np.median(reads):&gt;19,.0f}")</pre></details>
+    print(f"{share:&gt;12.1%}   {np.mean(counts):&gt;5.1f} results    {empty:&gt;12.0%}   {np.median(reads):&gt;19,.0f}")</pre>
 <h3>What it prints</h3>
 <pre>filter keeps   40, then filter      came back empty   rows read to get 10
        50.0%    10.0 results              0%                    19
        10.0%     3.8 results              2%                   100
         1.0%     0.5 results             62%                   950
-        0.1%     0.0 results             96%                 8,046</pre>
+        0.1%     0.0 results             96%                 8,046</pre></details>
 <p>Now raise <code>CANDIDATES</code> to 400. Which filters are fixed, and which are not?</p>
 <p>To test a real database, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/filtered-search/filter_test.py">filter_test.py</a> from the lesson’s folder. The commands are at the top of the file. Making the embeddings took about 6 minutes on 2 CPU cores.</p></div></section>
 
@@ -138,7 +138,7 @@ for share in (0.5, 0.1, 0.01, 0.001):
 <p class="who">For readers who already build with language models.</p>
 <div class="cols"><div><p><b>Check your version first.</b> Run <code>SELECT extversion FROM pg_extension WHERE extname = 'vector'</code>. Before 1.0, the search stops at its candidates unless you turn on <a href="https://github.com/pgvector/pgvector/tree/v0.8.7#iterative-index-scans">iterative index scans</a>:</p>
 <pre>SET hnsw.iterative_scan = strict_order;</pre>
-<p style="margin-top:18px"><b>Put a B-tree index on columns with rare values</b>, such as a customer ID. For 1 row in 1,000, Postgres then chose it by itself, and the search was faster and exact. For 1 row in 100 it still used the vector index. In our earlier run on other data it had already switched at 1 in 100, so run <code>EXPLAIN</code> to see which index your query uses.</p>
+<p style="margin-top:18px"><b>Put a B-tree index on columns with rare values</b>, such as a customer ID. For 1 row in 1,000, Postgres then chose it by itself, and the search was faster and exact. For 1 in 100 it still used the vector index here, and had already switched in our earlier run on other data. Run <code>EXPLAIN</code> to see which one your query uses.</p>
 <p><b>1.0 can still come back short.</b> It gives up after about 20,000 rows (<code>hnsw.max_scan_tuples</code>). With a filter on an article about another topic and no B-tree index, 23% of searches had fewer than 10 results.</p>
 <p><b>Log how many results each search returned.</b> Nothing raises an error here, so the count is the only sign.</p></div>
 <div><p class="cap">Typical time for one search, with a filter that keeps 1 row in 1,000</p>

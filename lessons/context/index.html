@@ -32,13 +32,6 @@
 <p style="margin:0;color:var(--mute);font-size:15px">Real answers from SmolLM2-135M, a small open model, at temperature 0. The messages in between are not shown here.</p>
 </div></header>
 
-<section class="band"><div class="in"><h2>Four words you need first</h2>
-<dl class="terms">
-<div><dt>Call</dt><dd>One request to the model: the app sends text, and the model sends back a reply.</dd></div>
-<div><dt>Stateless</dt><dd>Keeping nothing between calls. When a call ends, the model remembers none of it.</dd></div>
-<div><dt>History</dt><dd>The earlier messages of the chat. The app stores them, not the model.</dd></div>
-<div><dt>Context window</dt><dd>The most tokens a model can handle in one call, counting your text and its reply. <a href="../tokens/index.html">Tokens</a> are lesson 1.</dd></div>
-</dl></div></section>
 
 <style>
 .scene{max-width:820px;margin:0 auto}
@@ -50,7 +43,7 @@
 .lim{position:absolute;top:-6px;bottom:-6px;width:0;border-left:3px dashed var(--red);transition:opacity .5s}.limt{color:#ff9d9d;font-size:15px;font-weight:600;text-align:right;min-height:1.6em;margin:10px 0 0;max-width:none}
 .tot{font-size:18px;text-align:center;margin:4px auto 16px;max-width:none}.tot b{font-size:26px}
 </style>
-<section class="stage band" aria-label="Animation"><div class="in">
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
 <h2 style="text-align:center">Watch one chat, call by call</h2>
 <div class="scene" id="scene"><div class="talk" id="talk"></div>
 <ul class="key"><li><i style="background:#5b46ad"></i>Instructions</li><li><i style="background:#3566c9"></i>Sent before</li><li><i style="background:var(--green)"></i>New message</li></ul>
@@ -60,13 +53,19 @@
 <div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
 </div></section>
 
-<section class="band"><div class="in"><h2>What happened, step by step</h2>
-<ol class="steps">
-<li><div><h3>The model answers, then keeps nothing</h3><p>A model does not change while you chat with it. Each call starts from zero, and all it has is the text it was sent.</p></div><div class="ex">call 1: instructions + message 1</div></li>
-<li><div><h3>So the app sends the chat again, every time</h3><p>That is what makes it feel like a conversation. Your new message is short, but the whole history travels with it.</p></div><div class="ex">call 2: instructions + message 1 + reply 1 + message 2</div></li>
-<li><div><h3>The reading adds up</h3><p>The customer’s fifth message has 8 tokens, and with a window big enough for the whole chat, the model reads 142 to answer it. The five calls add up to 446 tokens, about three times the length of the chat. API use is billed by tokens, so you pay for the same words again and again.</p></div><div class="ex">31 + 63 + 91 + 119 + 142 = 446</div></li>
-<li><div><h3>In the end, something has to go</h3><p>When the chat no longer fits, many apps drop the oldest messages. The model isn’t told. If the answer was in there, it can’t know that, and it still has to write a next token.</p></div><div class="ex">without message 1 → “It’s 12345”</div></li>
-</ol></div></section>
+<section class="band"><div class="in"><h2>Four words to know</h2>
+<dl class="terms">
+<div><dt>Call</dt><dd>One request to the model: the app sends text, and the model sends back a reply.</dd></div>
+<div><dt>Stateless</dt><dd>Keeping nothing between calls. When a call ends, the model remembers none of it.</dd></div>
+<div><dt>History</dt><dd>The earlier messages of the chat. The app stores them, not the model.</dd></div>
+<div><dt>Context window</dt><dd>The most tokens a model can handle in one call, counting your text and its reply. <a href="../tokens/index.html">Tokens</a> are lesson 1.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>Behind the animation</h2>
+<ul class="more">
+<li><b>You pay for the same words again.</b> The customer’s fifth message has 8 tokens, but with a window big enough for the whole chat, the model reads 142 to answer it. The five calls add up to 446, about three times the length of the chat, and API use is billed by tokens.</li>
+<li><b>Nobody tells the model that something was dropped.</b> It can’t know that the answer was in there, and it still has to write a next token.</li>
+</ul></div></section>
 
 <style>
 .pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.pick button{background:transparent;border-color:#5a6a9c;color:#fff}.pick button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
@@ -90,17 +89,17 @@
 <p style="color:var(--soft);font-size:15px">Temperature 0.7. This model is tiny, so it misses often even with the full chat. A larger model should get more right, but it can’t read a message it wasn’t sent either.</p></div>
 <div><p style="color:var(--soft);margin-bottom:16px">Answers that had the right number, out of 30</p><div class="res" id="res"></div></div></div></section>
 
-<section class="band"><div class="in"><h2>Odd model behaviour this explains</h2><div class="odd">
-<div><h3>A new chat knows nothing about you</h3><p>It starts with an empty history. When an app does remember you, it has saved some notes about you and is adding them to the text it sends.</p><div class="ex">saved notes + new chat → model</div></div>
-<div><h3>It forgets the start of a long chat</h3><p>The oldest messages were probably dropped or squeezed into a summary, and the detail you need was lost on the way.</p><div class="ex">message 1 … message 80 → only 60 to 80 sent</div></div>
-<div><h3>It misses things it was sent</h3><p>Fitting in the window doesn’t mean being used well. A 2023 study found that models did worse when the key fact was in the middle of a long text than at its start or end.</p><div class="ex"><a href="https://arxiv.org/abs/2307.03172">Lost in the Middle, Liu et al.</a></div></div>
-</div></div></section>
+<section class="band"><div class="in"><h2>Odd model behaviour this explains</h2><ul class="more">
+<li><b>A new chat knows nothing about you.</b> When an app does remember you, it has saved some notes and is adding them to the text it sends.</li>
+<li><b>It forgets the start of a long chat.</b> The oldest messages were probably dropped or squeezed into a summary, and the detail you need was lost on the way.</li>
+<li><b>It misses things it was sent.</b> Fitting in the window doesn’t mean being used well. A <a href="https://arxiv.org/abs/2307.03172">2023 study</a> found that models did worse when the key fact was in the middle of a long text than at its start or end.</li>
+</ul></div></section>
 
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
 <p>This counts what the model reads in each call. It needs <code>tiktoken</code>, but no API key and no GPU.</p>
 <pre>pip install tiktoken</pre>
 <p><button id="copy">Copy the code</button></p>
-<details class="code"><summary>Show the code</summary><pre id="py">import tiktoken
+<details class="code"><summary>Show the code and what it prints</summary><pre id="py">import tiktoken
 
 enc = tiktoken.get_encoding("o200k_base")
 
@@ -125,13 +124,13 @@ for i in range(0, len(chat), 2):              # customer messages are at 0, 2, 4
     sent = [instructions] + chat[:i + 1]      # everything so far goes in again
     tokens = sum(count(t) for t in sent)
     total += tokens
-    print(f"call {i // 2 + 1}: new message {count(chat[i])}, model reads {tokens}, total read {total}")</pre></details>
+    print(f"call {i // 2 + 1}: new message {count(chat[i])}, model reads {tokens}, total read {total}")</pre>
 <h3>What it prints</h3>
 <pre>call 1: new message 15, model reads 31, total read 31
 call 2: new message 12, model reads 63, total read 94
 call 3: new message 13, model reads 91, total read 185
 call 4: new message 11, model reads 119, total read 304
-call 5: new message 8, model reads 142, total read 446</pre>
+call 5: new message 8, model reads 142, total read 446</pre></details>
 <p>Now try a cheaper version. Change <code>chat[:i + 1]</code> to <code>chat[max(0, i - 4):i + 1]</code>, so only the last five messages are sent, and see which call stops growing.</p>
 <p>To see a real model forget, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/context/forgetting.py">forgetting.py</a> from the lesson’s folder. It needs no API key, but the install takes a few minutes and needs a C++ compiler.</p>
 <p style="color:var(--soft);font-size:15px">These counts cover the message text. A real chat adds a few tokens around each message. Many providers also charge less for a beginning they have just read, which is called prompt caching. It lowers the price, but those tokens still take up space in the window.</p></div></section>

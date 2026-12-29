@@ -38,7 +38,7 @@
 <p style="color:var(--mute);font-size:15px;margin:18px auto 0;max-width:none;text-align:center">Real answers from SmolLM2-135M, a small open model, at temperature 0. We wrote the chunks, and they are shortened here.</p>
 </div></section>
 
-<section class="band"><div class="in"><h2>Four words for this lesson</h2>
+<section class="band"><div class="in"><h2>Four words to know</h2>
 <dl class="terms">
 <div><dt>Source</dt><dd>The chunk that the answer came from.</dd></div>
 <div><dt>Remove one</dt><dd>Ask again without one chunk. If the answer changes, that chunk mattered.</dd></div>
@@ -69,7 +69,7 @@
 <p>This asks about the gift card in both ways and prints every answer. The install takes a few minutes and needs a C++ compiler.</p>
 <pre>pip install llm-smollm2</pre>
 <p><button id="copy">Copy the code</button></p>
-<details class="code"><summary>Show the code</summary><pre id="py">import glob, importlib.util, os
+<details class="code"><summary>Show the code and what it prints</summary><pre id="py">import glob, importlib.util, os
 from llama_cpp import Llama
 
 question = "How many months is a gift card valid?"
@@ -96,7 +96,7 @@ for i in range(5):
     print(f"  without {i + 1}: {ask(chunks[:i] + chunks[i + 1:])}")
 print("\nAsk with one chunk alone")
 for i in range(5):
-    print(f"  only {i + 1}:    {ask([chunks[i]])}")</pre></details>
+    print(f"  only {i + 1}:    {ask([chunks[i]])}")</pre>
 <h3>What it prints</h3>
 <pre>All five: A gift card is valid for 30 months.
 
@@ -112,7 +112,7 @@ Ask with one chunk alone
   only 2:    A gift card is valid for 30 months.
   only 3:    A gift card is a type of credit card that can be used to pay for things, but it is not a credit
   only 4:    A gift card is a type of credit card that can be used for various purposes, including a gift card. It is
-  only 5:    A gift card is valid for 30 months.</pre>
+  only 5:    A gift card is valid for 30 months.</pre></details>
 <p>Then take the fact out of chunk 2 and run it again. To repeat the test with 200 answers, use <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/trace/trace_test.py">trace_test.py</a>, which took 15 minutes on 2 CPU cores.</p></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: keep what you need to replay the answer</h2>

@@ -31,13 +31,6 @@
 <p style="margin:0;color:var(--mute);font-size:15px">Real output from SmolLM2-135M, a small open model. These are 4 of the 100 runs measured below.</p>
 </div></header>
 
-<section class="band"><div class="in"><h2>Four words you need first</h2>
-<dl class="terms">
-<div><dt>Next token</dt><dd>The one token the model adds to the end of the text. A token is a word or part of a word, as in <a href="../tokens/index.html">lesson 1</a>.</dd></div>
-<div><dt>Probability</dt><dd>How likely the model thinks each token is to come next, as a percentage. All the tokens together add up to 100%.</dd></div>
-<div><dt>Sampling</dt><dd>Picking one token by chance, where a token with a higher probability is picked more often.</dd></div>
-<div><dt>Temperature</dt><dd>A setting that decides how often the less likely tokens get picked. Zero means always take the top one.</dd></div>
-</dl></div></section>
 
 <style>
 .show{max-width:760px;margin:0 auto}
@@ -49,20 +42,27 @@
 .bars .pick{color:#7be5a6}.bars .pick s i{background:var(--green)}
 #rest{color:var(--mute);font-size:15px;text-align:center;margin:10px auto 18px;min-height:1.6em}
 </style>
-<section class="stage band" aria-label="Animation"><div class="in">
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
 <h2 style="text-align:center">Watch the model write four tokens</h2>
 <div class="show" id="show"><p class="line" id="line"></p><div class="bars" id="bars"></div><p id="rest"></p></div>
 <div class="say"><strong id="st"></strong><span id="sd"></span></div>
 <div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
 </div></section>
 
-<section class="band"><div class="in"><h2>What happened, step by step</h2>
-<ol class="steps">
-<li><div><h3>The model reads all the text so far</h3><p>It gets the text as tokens. Each time round, all it hands back is a prediction for the one token that comes next.</p></div><div class="ex">The customer wants a refund because the ▢</div></li>
-<li><div><h3>It gives every token in its vocabulary a score</h3><p>This small model has 49,152 tokens, so it produces 49,152 scores. The scores are then turned into probabilities that add up to 100%. The name for that calculation is softmax.</p></div><div class="ex">“ product” 12.5%<br>“ item” 10.2%<br>“ customer” 7.4%<br>… and 49,149 more</div></li>
-<li><div><h3>One token is picked</h3><p>The animation always takes the top one. In everyday use the pick is usually made by chance, so “ item” would win about 1 time in 10. That is where the four different endings came from.</p></div><div class="ex">picked: “ product”</div></li>
-<li><div><h3>The token joins the text, and it all starts again</h3><p>The longer text goes back in, and the model scores every token again. This goes on until it picks a special token that means “end”, or reaches the length limit.</p></div><div class="ex">… because the product ▢<br>… because the product is ▢</div></li>
-</ol>
+<section class="band"><div class="in"><h2>Four words to know</h2>
+<dl class="terms">
+<div><dt>Next token</dt><dd>The one token the model adds to the end of the text. A token is a word or part of a word, as in <a href="../tokens/index.html">lesson 1</a>.</dd></div>
+<div><dt>Probability</dt><dd>How likely the model thinks each token is to come next, as a percentage. All the tokens together add up to 100%.</dd></div>
+<div><dt>Sampling</dt><dd>Picking one token by chance, where a token with a higher probability is picked more often.</dd></div>
+<div><dt>Temperature</dt><dd>A setting that decides how often the less likely tokens get picked. Zero means always take the top one.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>Behind the animation</h2>
+<ul class="more">
+<li><b>Scores become probabilities.</b> Each time round, this small model scores all 49,152 tokens in its vocabulary. A calculation called softmax turns the scores into shares that add up to 100%.</li>
+<li><b>The pick is usually left to chance.</b> The animation always takes the top token. With chance, “ item” at 10.2% would win about 1 time in 10, and the ending changes.</li>
+<li><b>It stops in one of two ways.</b> Either it picks a special token that means “end”, or it reaches the length limit.</li>
+</ul>
 <p style="margin-top:26px">A chat model works the same way. Your message is placed inside a longer text, and the reply is the continuation of that text.</p></div></section>
 
 <style>
@@ -84,16 +84,16 @@
 <p style="color:var(--soft);font-size:15px">Small model, endings of up to 12 tokens. Other models and other prompts will give other counts. Some hosted models don’t let you change the temperature, and some still vary a little at 0.</p></div>
 <div><p style="margin-bottom:16px;color:var(--soft)">Different endings in 100 runs, by temperature</p><div class="res" id="res"></div></div></div></section>
 
-<section class="band"><div class="in"><h2>Odd model behaviour this explains</h2><div class="odd">
-<div><h3>It makes things up, calmly</h3><p>The loop always produces a next token. We gave the model a hotel that doesn’t exist, and it wrote a phone number. This was at temperature 0, so a low temperature does not make an answer true.</p><div class="ex">The phone number of the hotel is → 1234567890.</div></div>
-<div><h3>Answers appear word by word</h3><p>That isn’t a visual effect. Each token is sent to you as soon as it is picked, because the next one doesn’t exist yet.</p><div class="ex">product → is → defective → ,</div></div>
-<div><h3>One early word changes the rest</h3><p>Once a token is picked, it becomes part of the text the model reads. In this loop it can’t go back and replace it.</p><div class="ex">product … → is no longer available<br>store … → is selling a product</div></div>
-</div></div></section>
+<section class="band"><div class="in"><h2>Odd model behaviour this explains</h2><ul class="more">
+<li><b>It makes things up, calmly.</b> The loop always produces a next token. We gave the model a hotel that doesn’t exist, and it wrote the phone number 1234567890. That was at temperature 0, so a low temperature doesn’t make an answer true.</li>
+<li><b>Answers appear word by word.</b> That isn’t a visual effect. Each token is sent to you as soon as it is picked, because the next one doesn’t exist yet.</li>
+<li><b>One early word changes the rest.</b> Once a token is picked, it becomes part of the text the model reads. In this loop it can’t go back and replace it.</li>
+</ul></div></section>
 
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
 <p>This is the picking step on its own, with the model’s real scores for its six top tokens. It needs only Python. With just six tokens in play, the percentages are higher than in the animation.</p>
 <p><button id="copy">Copy the code</button></p>
-<details class="code"><summary>Show the code</summary><pre id="py">import math
+<details class="code"><summary>Show the code and what it prints</summary><pre id="py">import math
 import random
 
 # The model's real scores for the six most likely tokens after
@@ -112,7 +112,7 @@ for temperature in [0.1, 0.7, 1.5]:
     picks = random.choices(list(p), weights=list(p.values()), k=8)
     print("temperature", temperature)
     print("  chances:", {t: f"{v:.0%}" for t, v in p.items()})
-    print("  8 picks:", picks)</pre></details>
+    print("  8 picks:", picks)</pre>
 <h3>What it prints</h3>
 <pre>temperature 0.1
   chances: {' product': '87%', ' item': '12%', ' customer': '0%', ' seller': '0%', ' original': '0%', ' company': '0%'}
@@ -122,7 +122,7 @@ temperature 0.7
   8 picks: [' product', ' product', ' original', ' item', ' seller', ' product', ' item', ' seller']
 temperature 1.5
   chances: {' product': '23%', ' item': '20%', ' customer': '16%', ' seller': '15%', ' original': '15%', ' company': '11%'}
-  8 picks: [' item', ' company', ' company', ' product', ' product', ' customer', ' company', ' item']</pre>
+  8 picks: [' item', ' company', ' company', ' product', ' product', ' customer', ' company', ' item']</pre></details>
 <p>Remove the <code>random.seed(1)</code> line and run it twice. The chances stay the same and the picks change.</p>
 <p>To run the full model on your own machine, use <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/next-token/real_model.py">real_model.py</a>. It needs no API key, but the install takes a few minutes and needs a C++ compiler.</p></div></section>
 

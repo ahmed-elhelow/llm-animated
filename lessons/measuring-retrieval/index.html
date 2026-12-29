@@ -30,13 +30,6 @@
 <p style="margin:0;color:var(--mute);font-size:15px">Real results. Search by words counts the words that match. Search by meaning uses all-MiniLM-L6-v2. We wrote the eight questions and passages.</p>
 </div></header>
 
-<section class="band"><div class="in"><h2>Four words you need first</h2>
-<dl class="terms">
-<div><dt>Test set</dt><dd>A fixed list of questions that you run again after every change.</dd></div>
-<div><dt>Label</dt><dd>The right passage for a question, written down by a person.</dd></div>
-<div><dt>Recall at 5</dt><dd>The share of questions with the right passage in the first 5 results. Choose the number of passages you send to the model.</dd></div>
-<div><dt>Baseline</dt><dd>The score of the search you have today. Without it, you can’t say that a change helped.</dd></div>
-</dl></div></section>
 
 <style>
 .scene{max-width:860px;margin:0 auto 18px}
@@ -45,7 +38,7 @@
 #grid .h{background:none;color:var(--mute);font-size:14.5px;min-height:0;padding-bottom:0}#grid .h span:nth-child(n+3){text-align:center}#grid .off{opacity:0}#grid .dim{opacity:.35}#grid .sum{background:none;font-weight:700;font-size:17px}#grid .sum b{font-size:18px;white-space:nowrap}
 @media(max-width:640px){#grid>div{grid-template-columns:minmax(0,1fr) 53px 61px;font-size:14.5px;line-height:1.35;padding:7px 11px;min-height:54px;gap:2px 8px}#grid em,#grid .h span:nth-child(2){display:none}#grid .h{min-height:0;font-size:13.5px}#grid .lb em{display:block;grid-column:2/4;text-align:right;font-size:14px}#grid .lb b{display:none}.say{min-height:10.4em}}
 </style>
-<section class="stage band" aria-label="Animation"><div class="in">
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
 <h2 style="text-align:center">Watch one lucky question lose to a list</h2>
 <div class="scene" id="scene"><div id="grid"></div></div>
 <div class="say"><strong id="st"></strong><span id="sd"></span></div>
@@ -53,13 +46,20 @@
 <p style="color:var(--mute);font-size:15px;margin:18px auto 0;max-width:none;text-align:center">Each number is the place of the right passage in the results. 1 is best.</p>
 </div></section>
 
-<section class="band"><div class="in"><h2>What happened, step by step</h2>
-<ol class="steps">
-<li><div><h3>One question tells you about one question</h3><p>Every search has questions it is good at. If you try the one it happens to win, you will like it.</p></div><div class="ex">“by post” → words 1st, meaning 5th</div></li>
-<li><div><h3>A list with labels makes it a test</h3><p>For each question, someone notes the passage that has the answer. It is slow work, and you do it once. After that the test runs by itself.</p></div><div class="ex">question → right passage</div></li>
-<li><div><h3>Count how often it is near the top</h3><p>Look at the first results only, as many as you send to the model. Nothing below that can help the answer.</p></div><div class="ex">in the first 3: 7 of 8<br>recall at 3 = 88%</div></li>
-<li><div><h3>Change one thing, and run the same list</h3><p>New <a href="../chunking/index.html">chunks</a>, a new <a href="../embeddings/index.html">embedding model</a>, a <a href="../reranking/index.html">reranker</a>: compare each with the score from before, on the same questions.</p></div><div class="ex">baseline → one change → same questions</div></li>
-</ol></div></section>
+<section class="band"><div class="in"><h2>Four words to know</h2>
+<dl class="terms">
+<div><dt>Test set</dt><dd>A fixed list of questions that you run again after every change.</dd></div>
+<div><dt>Label</dt><dd>The right passage for a question, written down by a person.</dd></div>
+<div><dt>Recall at 5</dt><dd>The share of questions with the right passage in the first 5 results. Choose the number of passages you send to the model.</dd></div>
+<div><dt>Baseline</dt><dd>The score of the search you have today. Without it, you can’t say that a change helped.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>Behind the animation</h2>
+<ul class="more">
+<li><b>Labelling is slow, and you do it once.</b> For each question, someone notes the passage that has the answer. After that the test runs by itself.</li>
+<li><b>Count only what you send.</b> If the model gets three passages, look at the first three. In the animation that is 7 of 8 for meaning, a recall at 3 of 88%.</li>
+<li><b>Change one thing, and run the same list.</b> New <a href="../chunking/index.html">chunks</a>, a new <a href="../embeddings/index.html">embedding model</a>, a <a href="../reranking/index.html">reranker</a>: compare each with the score from before.</li>
+</ul></div></section>
 
 <style>
 .pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
@@ -86,17 +86,17 @@
 <p style="color:var(--soft);font-size:15px">Data: SQuAD 2.0. Words is BM25. Meaning is all-MiniLM-L6-v2, a small model. “Both” merges the two lists by place (reciprocal rank fusion), and the reranker read its first 20.</p></div>
 <div><p style="color:var(--soft);margin-bottom:12px">Right passage in the first 5, out of 1,000 questions</p><div class="res" id="res"></div></div></div></section>
 
-<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><div class="odd">
-<div><h3>It worked in the demo</h3><p>A demo is a handful of questions, often ones that already worked. It says little about the questions nobody tried.</p><div class="ex">1 question: words wins<br>8 questions: meaning wins</div></div>
-<div><h3>Two teams test the same change and disagree</h3><p>With 50 questions, the score for one search ranged from 82% to 98%, depending on which 50 were picked.</p><div class="ex">50 questions: 82% to 98%<br>500 questions: 89% to 92%</div></div>
-<div><h3>The search is right and the answer is wrong</h3><p>Finding the passage is only the first half. The model still has to read it, as in <a href="../rag/index.html">the idea of RAG</a>. Score that part on its own.</p><div class="ex">search score ≠ answer score</div></div>
-</div><p style="color:var(--soft);font-size:15px;margin:22px 0 0">Ranges hold the middle 95% of 10,000 draws, for search by meaning, measured with <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/measuring-retrieval/retrieval_test.py">retrieval_test.py</a>.</p></div></section>
+<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><ul class="more">
+<li><b>It worked in the demo.</b> A demo is a handful of questions, often ones that already worked. It says little about the questions nobody tried.</li>
+<li><b>Two teams test the same change and disagree.</b> With 50 questions, the score for one search ranged from 82% to 98%, depending on which 50 were picked. With 500, from 89% to 92%.</li>
+<li><b>The search is right and the answer is wrong.</b> Finding the passage is only the first half. The model still has to read it, as in <a href="../rag/index.html">the idea of RAG</a>. Score that part on its own.</li>
+</ul><p style="color:var(--soft);font-size:15px;margin:22px 0 0">Ranges hold the middle 95% of 10,000 draws, for search by meaning, measured with <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/measuring-retrieval/retrieval_test.py">retrieval_test.py</a>.</p></div></section>
 
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
 <p>This is the table from the animation. The first run downloads the model, about 90 MB. It needs no API key and no GPU.</p>
 <pre>pip install fastembed</pre>
 <p><button id="copy">Copy the code</button></p>
-<details class="code"><summary>Show the code</summary><pre id="py">import os, re
+<details class="code"><summary>Show the code and what it prints</summary><pre id="py">import os, re
 from fastembed import TextEmbedding
 
 passages = [
@@ -141,7 +141,7 @@ for q, w, m in results:
     print(f"{w:5}  {m:7}   {q}")
 for k in (1, 3):
     print(f"In the first {k}: words {sum(w &lt;= k for _, w, _ in results)} of {len(tests)}, "
-          f"meaning {sum(m &lt;= k for _, _, m in results)} of {len(tests)}")</pre></details>
+          f"meaning {sum(m &lt;= k for _, _, m in results)} of {len(tests)}")</pre>
 <h3>What it prints</h3>
 <pre>words  meaning
     1        5   How much does it cost to return a lamp by post?
@@ -153,17 +153,16 @@ for k in (1, 3):
     8        1   How many bulbs does a floor lamp need?
     1        1   When does the money reach my card?
 In the first 1: words 3 of 8, meaning 6 of 8
-In the first 3: words 6 of 8, meaning 7 of 8</pre>
+In the first 3: words 6 of 8, meaning 7 of 8</pre></details>
 <p>Now replace the passages and questions with your own. Ten questions that real people asked are a good start.</p>
 <p>To repeat the test with 1,000 questions, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/measuring-retrieval/retrieval_test.py">retrieval_test.py</a> from the lesson’s folder. It took 12 minutes on 2 CPU cores.</p></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: your questions pick the winner</h2>
 <p class="who">For readers who already build with language models.</p>
-<div class="cols"><div><p>The people who wrote SQuAD’s questions had the passage in front of them, which makes it easy to reuse its words. That helps search by words.</p>
-<p>We took the 250 questions that share the fewest words with their passage and scored those alone. The result turned around: meaning found 219, and words found 205.</p>
+<div class="cols"><div><p>SQuAD’s questions were written with the passage in view, which makes it easy to reuse its words. That helps search by words. For the 250 questions that share the fewest words, the result turned around: meaning 219, words 205.</p>
 <p><b>So take questions from real chats and searches.</b> If you have to write them, don’t look at the document while you do.</p>
 <p><b>Compare the same questions, one by one.</b> List what a change fixed and what it broke. Two totals can be equal and hide both.</p>
-<p><b>Check that the first passage has the answer.</b> Even with the best search here, the first passage had none of the accepted answers for 86 of 1,000 questions. Search by meaning alone: 292.</p>
+<p><b>Check that the first passage has the answer.</b> It had none of the accepted answers for 86 of 1,000 questions with the best search here, and for 292 by meaning alone.</p>
 <p><b>Add questions with no answer.</b> Users ask them, and recall never counts them.</p></div>
 <div><p class="cap">Right passage in the first 5</p>
 <p style="color:var(--mute);font-size:15px;margin:0 0 8px">All 1,000 questions</p>

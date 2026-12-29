@@ -29,16 +29,9 @@
 <p style="font-size:19px;color:#dbe3f8">A customer asks how much a repair costs after two years. The shop’s guide says 25 euros. The search finds the right part of the guide both times, and one answer is still wrong. Only the cut was different.</p>
 <div class="two"><div><h3>Cut after every 110 characters</h3><p class="ck">… We repair lamps for free in the first two years. After that, a repair costs <b>2</b></p><p class="msg bad">A repair costs 2 dollars.</p></div>
 <div><h3>Cut at the headings</h3><p class="ck">… We repair lamps for free in the first two years. After that, a repair costs <b>25 euros</b>. Bring the receipt …</p><p class="msg good">A repair costs 25 euros after two years.</p></div></div>
-<p style="margin:0;color:var(--mute);font-size:15px">Real answers from SmolLM2-135M, a small open model, at temperature 0. We chose 110 because it cuts through the price. The other sizes we tried, from 100 to 250, did not.</p>
+<p style="margin:0;color:var(--mute);font-size:15px">Real answers from SmolLM2-135M, a small open model, at temperature 0. One cut falls after every 110 characters, which we chose because it goes through the price. The other sizes we tried, from 100 to 250, did not.</p>
 </div></header>
 
-<section class="band"><div class="in"><h2>Four words you need first</h2>
-<dl class="terms">
-<div><dt>Chunk</dt><dd>One piece of a document. Each chunk gets its own <a href="../embeddings/index.html">embedding</a>, and the search returns whole chunks.</dd></div>
-<div><dt>Chunk size</dt><dd>The most text allowed in one chunk, counted in characters or tokens.</dd></div>
-<div><dt>Overlap</dt><dd>Text repeated at the end of one chunk and the start of the next, so a cut loses less.</dd></div>
-<div><dt>Splitter</dt><dd>The code that decides where to cut.</dd></div>
-</dl></div></section>
 
 <style>
 .scene{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 44px;align-items:start;max-width:1040px;margin:0 auto 18px}@media(max-width:760px){.scene{grid-template-columns:1fr}}
@@ -48,24 +41,31 @@
 .c0{background:#2a58b8}.c1{background:#6a4bbd}.c2{background:#1b7457}.c3{background:#9a4a1c}.c4{background:#8a3a72}#doc .lap{background:#ffd694;color:#0b1530}#doc .dim{opacity:.35}
 .out2{background:var(--card);border:2px solid #5a6a9c;border-radius:10px;padding:12px 15px;font-size:15.5px;line-height:1.5;white-space:pre-line;min-height:11.4em;margin:0 0 16px;max-width:none}.out2.off{color:var(--mute);border-color:#3a4a7c}
 .ans{border-radius:12px;padding:12px 16px;font-size:17px;font-weight:600;line-height:1.45;min-height:4.5em;margin:0;max-width:none;transition:background .4s}.ans.off{box-shadow:inset 0 0 0 2px #3a4a7c;color:var(--mute);font-weight:400}.ans.good{background:#1c7a46}.ans.bad{background:#a33434}
-@media(max-width:760px){#doc{font-size:14.5px;line-height:1.62;padding:13px 14px}.out2{font-size:14.5px}.say{min-height:12.4em}}
+@media(max-width:760px){#doc{font-size:14px;line-height:1.5;padding:10px 13px}#got,.hg{display:none!important}.scene{gap:12px}.scene>div:last-child{order:-1}.ans{min-height:2.9em;padding:9px 14px;font-size:16px}.say{min-height:12.4em}}
 </style>
-<section class="stage band" aria-label="Animation"><div class="in">
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
 <h2 style="text-align:center">Watch the same page get cut three ways</h2>
 <div class="scene" id="scene"><div><h3><span>The guide</span><b id="n"></b></h3><p id="doc"></p></div>
-<div><h3><span>Closest chunk to “How much does a repair cost after two years?”</span><b id="sc"></b></h3><p class="out2 off" id="got"></p><h3><span>The model reads that chunk and answers</span></h3><p class="ans off" id="ans"></p></div></div>
+<div><h3 class="hg"><span>Closest chunk to “How much does a repair cost after two years?”</span><b id="sc"></b></h3><p class="out2 off" id="got"></p><h3><span>The model reads that chunk and answers</span></h3><p class="ans off" id="ans"></p></div></div>
 <div class="say"><strong id="st"></strong><span id="sd"></span></div>
 <div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
 <p style="color:var(--mute);font-size:15px;margin:18px auto 0;max-width:none;text-align:center">Scores and answers are real. This model is tiny: at some other sizes the price was whole, and it still misread it.</p>
 </div></section>
 
-<section class="band"><div class="in"><h2>What happened, step by step</h2>
-<ol class="steps">
-<li><div><h3>A long document has to be cut</h3><p>One embedding for a whole manual would mix all its topics, and the manual may not fit in a prompt. So each piece gets its own embedding, and only the closest pieces are sent.</p></div><div class="ex">manual → chunks → one embedding each</div></li>
-<li><div><h3>Counting characters ignores the meaning</h3><p>The cut lands wherever the count ends. It can be the middle of a sentence, a table or a number.</p></div><div class="ex">“… a repair costs 2” | “5 euros. Bring …”</div></li>
-<li><div><h3>Overlap repairs some cuts</h3><p>Repeating a little text makes it more likely that a sentence is whole in at least one chunk. It also adds chunks, so there is more to store and search.</p></div><div class="ex">0 overlap: 5 chunks<br>30 characters: 7 chunks</div></li>
-<li><div><h3>The document’s own breaks work better</h3><p>Cut at headings first. If a section is too long, cut it at its paragraphs, then at its sentences. Keep the heading in the chunk, because it says what the text is about.</p></div><div class="ex">heading → paragraph → sentence</div></li>
-</ol></div></section>
+<section class="band"><div class="in"><h2>Four words to know</h2>
+<dl class="terms">
+<div><dt>Chunk</dt><dd>One piece of a document. Each chunk gets its own <a href="../embeddings/index.html">embedding</a>, and the search returns whole chunks.</dd></div>
+<div><dt>Chunk size</dt><dd>The most text allowed in one chunk, counted in characters or tokens.</dd></div>
+<div><dt>Overlap</dt><dd>Text repeated at the end of one chunk and the start of the next, so a cut loses less.</dd></div>
+<div><dt>Splitter</dt><dd>The code that decides where to cut.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>Behind the animation</h2>
+<ul class="more">
+<li><b>Why cut at all?</b> One embedding for a whole manual would mix all its topics, and the manual may not fit in a prompt.</li>
+<li><b>Overlap has a price.</b> It makes more chunks to store and search. Here, 30 characters of overlap turned 5 chunks into 7.</li>
+<li><b>A good order to try:</b> headings first, then paragraphs, then sentences. Keep the heading in the chunk, because it says what the text is about.</li>
+</ul></div></section>
 
 <style>
 .pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
@@ -87,16 +87,16 @@
 <p style="color:var(--soft);font-size:15px">Don’t copy 500 as a rule. These are short factual questions about Wikipedia articles (SQuAD 2.0). The embedding model reads only the first 256 tokens of a chunk, which also hurts the largest size. Test sizes on your own documents.</p></div>
 <div><p style="color:var(--soft);margin-bottom:12px">Answer was in the text sent, out of 1,000 questions, cutting at paragraphs and sentences</p><div class="res" id="res"></div></div></div></section>
 
-<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><div class="odd">
-<div><h3>The answer has half of a rule</h3><p>The rule and its exception landed in two chunks, and only one was sent. The model has no way to know that the other one exists.</p><div class="ex">“Free in the first two years.” | “After that, 25 euros.”</div></div>
-<div><h3>It finds the right words with no context</h3><p>A chunk that says “It costs 9 euros” doesn’t say what “it” is. The heading had that, and the heading is in another chunk.</p><div class="ex">“It costs 9 euros.” What does?</div></div>
-<div><h3>A tiny edit re-embeds a whole page</h3><p>With cuts at fixed positions, one new line near the top moves every cut after it. You can see it in the tool above.</p><div class="ex">1 line added → 5 of 5 chunks changed</div></div>
-</div></div></section>
+<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><ul class="more">
+<li><b>The answer has half of a rule.</b> The rule and its exception landed in two chunks, and only one was sent. The model can’t know that the other one exists.</li>
+<li><b>It finds the right words with no context.</b> A chunk that says “It costs 9 euros” doesn’t say what “it” is. The heading did, and the heading is in another chunk.</li>
+<li><b>A tiny edit changes a whole page.</b> With cuts at fixed positions, one new line near the top moves every cut after it. In the tool above, all 5 chunks change.</li>
+</ul></div></section>
 
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
 <p>This cuts the page in two ways, then adds a line and counts the chunks that changed. It only needs Python.</p>
 <p><button id="copy">Copy the code</button></p>
-<details class="code"><summary>Show the code</summary><pre id="py">import re
+<details class="code"><summary>Show the code and what it prints</summary><pre id="py">import re
 
 page = """# Lamp shop guide
 
@@ -127,7 +127,7 @@ for name, cut in (("every 110 characters", lambda t: every(t, 110)), ("by headin
     print(f"\n{name}: {len(before)} chunks")
     for chunk in before:
         print("  ", repr(chunk[:30]), "...", repr(chunk[-22:]))
-    print(f"   after adding one line at the top: {len(new)} of {len(after)} chunks need a new embedding")</pre></details>
+    print(f"   after adding one line at the top: {len(new)} of {len(after)} chunks need a new embedding")</pre>
 <h3>What it prints</h3>
 <pre>every 110 characters: 5 chunks
    '# Lamp shop guide\n\n## Returns\n' ... ' box. We send the refu'
@@ -143,7 +143,7 @@ by heading: 5 chunks
    '## Repairs\nWe repair lamps for' ... 'ipt, or a photo of it.'
    '## Delivery\nStandard delivery ' ... 'day and costs 9 euros.'
    '## Opening hours\nThe shop is o' ... 'g to 7 in the evening.'
-   after adding one line at the top: 1 of 5 chunks need a new embedding</pre>
+   after adding one line at the top: 1 of 5 chunks need a new embedding</pre></details>
 <p>Now change 110 to 120. Does the cut still go through the price?</p>
 <p>The lesson’s folder also has <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/chunking/size_test.py">size_test.py</a>, which took five and a half minutes on 2 CPU cores, and <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/chunking/edit_test.py">edit_test.py</a>, which takes a few seconds.</p></div></section>
 

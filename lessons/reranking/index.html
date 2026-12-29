@@ -30,13 +30,6 @@
 <p style="margin:0;color:var(--mute);font-size:15px">Real results from two small open models, all-MiniLM-L6-v2 for the search and ms-marco-MiniLM-L-6-v2 for the reranking. We wrote the passages for the lesson.</p>
 </div></header>
 
-<section class="band"><div class="in"><h2>Four words you need first</h2>
-<dl class="terms">
-<div><dt>Candidates</dt><dd>The passages the search returns, for example the closest 20. The rest are out.</dd></div>
-<div><dt>Reranker</dt><dd>A second model that scores each candidate for this question, so they can be sorted again.</dd></div>
-<div><dt>Cross-encoder</dt><dd>A common kind of reranker. It reads the question and one passage together, as one text.</dd></div>
-<div><dt>Recall</dt><dd>How often the right passage is among the results you keep. A reranker can’t add one that the search missed, but it can move one up into the first few.</dd></div>
-</dl></div></section>
 
 <style>
 .scene{max-width:760px;margin:0 auto 14px}.ask{background:#5b3a05;border-radius:10px;padding:11px 16px;font-weight:600;margin:0 0 12px;max-width:none}
@@ -45,27 +38,34 @@
 #cards .right{box-shadow:inset 6px 0 0 var(--green)}#cards .on{border-color:var(--amber)}#cards .out{opacity:.35}#cards .best{border-color:#fff}
 #how{min-height:2.9em;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;margin:12px 0 4px;font-size:15.5px}#how i{font-style:normal;background:var(--track);border-radius:8px;padding:6px 13px}#how u{text-decoration:none;color:var(--mute)}#how .both{background:var(--amber);color:#0b1530;font-weight:700}
 .gk{font-size:15px;color:var(--mute);margin:0 0 10px;max-width:none}.gk i{display:inline-block;width:6px;height:15px;background:var(--green);margin-right:8px;vertical-align:-2px;border-radius:2px}
-@media(max-width:600px){#cards{--h:84px}#cards p{font-size:14.5px}#cards>div{gap:10px;padding:0 12px 0 14px}.say{min-height:10.4em}#how{min-height:5em}}
+@media(max-width:600px){#cards{--h:75px}#cards p{font-size:14.5px}#cards>div{gap:10px;padding:0 12px 0 14px}.say{min-height:10.4em}#how{display:none}.ask{margin-bottom:8px;font-size:15.5px}.gk{margin-bottom:6px}}
 </style>
-<section class="stage band" aria-label="Animation"><div class="in">
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
 <h2 style="text-align:center">Watch the answer move from last to first</h2>
 <div class="scene" id="scene"><p class="ask">How much does it cost to return a lamp by post?</p><p class="gk"><i></i>This passage has the answer</p><div id="cards"></div><div id="how"></div></div>
 <div class="say"><strong id="st"></strong><span id="sd"></span></div>
 <div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
 </div></section>
 
-<section class="band"><div class="in"><h2>What happened, step by step</h2>
-<ol class="steps">
-<li><div><h3>The search is fast because it prepared early</h3><p>Every passage became an <a href="../embeddings/index.html">embedding</a> before the question existed. That one list of numbers has to serve every possible question, so small details get lost.</p></div><div class="ex">passage → 384 numbers, saved once</div></li>
-<li><div><h3>The reranker reads both texts together</h3><p>It can connect “by post” in the question with “by post” in the passage, with the same <a href="../attention/index.html">attention</a> you saw in Foundations. The search never had both texts at once.</p></div><div class="ex">[question] + [passage] → 4.8</div></li>
-<li><div><h3>That costs a full run for each passage</h3><p>Nothing can be prepared early, because the question is part of the input. So the search narrows thousands of passages down to a few, and the reranker sorts those.</p></div><div class="ex">1,204 passages → search → 20<br>20 → reranker → sorted</div></li>
-<li><div><h3>Its score is only for sorting</h3><p>It isn’t a percentage, and it can be negative. Compare scores within one question, not across questions or models.</p></div><div class="ex">4.8 &gt; 1.9 &gt; -0.2 &gt; -1.9 &gt; -7.1</div></li>
-</ol></div></section>
+<section class="band"><div class="in"><h2>Four words to know</h2>
+<dl class="terms">
+<div><dt>Candidates</dt><dd>The passages the search returns, for example the closest 20. The rest are out.</dd></div>
+<div><dt>Reranker</dt><dd>A second model that scores each candidate for this question, so they can be sorted again.</dd></div>
+<div><dt>Cross-encoder</dt><dd>A common kind of reranker. It reads the question and one passage together, as one text.</dd></div>
+<div><dt>Recall</dt><dd>How often the right passage is among the results you keep. A reranker can’t add one that the search missed, but it can move one up into the first few.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>Behind the animation</h2>
+<ul class="more">
+<li><b>Small details get lost in an embedding.</b> It is made before the question exists, so one list of numbers has to serve every possible question.</li>
+<li><b>A reranker can’t prepare early.</b> The question is part of its input, so it needs a full run for each passage. That is why the search first narrows 1,204 passages down to 20.</li>
+<li><b>Its score is only for sorting.</b> It isn’t a percentage, and it can be negative. Compare scores within one question, not across questions or models.</li>
+</ul></div></section>
 
 <style>
 .pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
 .lab{display:block;font-weight:700;margin:0 0 8px}#k{width:100%;max-width:520px;height:44px;accent-color:var(--blue)}
-.ll{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 28px;margin:14px 0 18px}.ll h3{font-size:16px;color:#dbe3f8}.ll ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ll li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border-radius:8px;padding:9px 14px;font-size:15px;line-height:1.4;transition:opacity .3s}.ll .r{box-shadow:inset 6px 0 0 var(--green)}.ll .out{opacity:.38}
+.ll{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 28px;margin:14px 0 18px}.ll h3{font-size:16px;color:#dbe3f8}.ll ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ll li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border-radius:8px;padding:9px 14px;font-size:15px;line-height:1.4;transition:opacity .3s}.ll .r{box-shadow:inset 6px 0 0 var(--green)}.ll .out{opacity:.38}@media(max-width:600px){.ll ol{gap:4px}.ll li{padding:6px 12px;font-size:14.5px;line-height:1.3}#l2 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 </style>
 <section class="stage band"><div class="in"><h2>Choose how many candidates to rerank</h2>
 <p class="lab">The customer asks</p><div class="pick2" id="qs" role="group" aria-label="Question"></div>
@@ -83,17 +83,17 @@
 <p style="color:var(--soft);font-size:15px">Data: SQuAD 2.0. Both models are small. On 2 CPU cores, reranking took about 27 ms per passage, so about half a second for 20. Test on your own questions, because the gain depends on how good your search already is.</p></div>
 <div><p style="color:var(--soft);margin-bottom:12px">Right passage in first place, out of 300 questions</p><div class="res" id="res"></div></div></div></section>
 
-<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><div class="odd">
-<div><h3>You added a reranker and nothing changed</h3><p>If the right passage is not among the candidates, there is nothing to move up. In our test that happened for 9 of 300 questions with 20 candidates, and for 31 with 5.</p><div class="ex">candidates don’t have it → no order helps</div></div>
-<div><h3>It moved the right answer down</h3><p>“Can I return a light bulb?” The search had the right passage first. The reranker preferred the general rule about lamps.</p><div class="ex">5.6 You can return a lamp …<br>4.7 We do not take back light bulbs …</div></div>
-<div><h3>A question with no answer gets a winner</h3><p>Sorting always puts something first. “Do you sell lamps for gardens?” isn’t answered anywhere, and one passage still comes out on top.</p><div class="ex">0.9 Lamps bought on sale …</div></div>
-</div></div></section>
+<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><ul class="more">
+<li><b>You added a reranker and nothing changed.</b> If the right passage is not among the candidates, there is nothing to move up. That happened for 9 of 300 questions with 20 candidates, and for 31 with 5.</li>
+<li><b>It moved the right answer down.</b> For “Can I return a light bulb?”, the search had the right passage first. The reranker preferred the general rule about lamps, 5.6 to 4.7.</li>
+<li><b>A question with no answer gets a winner.</b> “Do you sell lamps for gardens?” isn’t answered anywhere. One passage still comes out on top, because sorting always puts something first.</li>
+</ul></div></section>
 
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
 <p>This is the animation as code. The first run downloads two models of about 90 MB each. It needs no API key and no GPU.</p>
 <pre>pip install fastembed</pre>
 <p><button id="copy">Copy the code</button></p>
-<details class="code"><summary>Show the code</summary><pre id="py">import os
+<details class="code"><summary>Show the code and what it prints</summary><pre id="py">import os
 from fastembed import TextEmbedding
 from fastembed.rerank.cross_encoder import TextCrossEncoder
 
@@ -125,7 +125,7 @@ for score, p in close:
 again = sorted(zip(reranker.rerank(question, [p for _, p in close]), [p for _, p in close]), reverse=True)
 print("After reranking:")
 for score, p in again:
-    print(f"  {score:5.1f}  {p}")</pre></details>
+    print(f"  {score:5.1f}  {p}")</pre>
 <h3>What it prints</h3>
 <pre>Search:
    0.67  You can return a lamp within 45 days of delivery. Keep the box.
@@ -138,16 +138,15 @@ After reranking:
     1.9  We repair lamps for free in the first two years. After that, a repair costs 25 euros.
    -0.2  You can return a lamp within 45 days of delivery. Keep the box.
    -1.9  A lamp that arrives broken can be returned for free. Send us a photo first.
-   -7.1  Lamps bought on sale can be changed for another lamp, but we do not refund them.</pre>
+   -7.1  Lamps bought on sale can be changed for another lamp, but we do not refund them.</pre></details>
 <p>Now set <code>CANDIDATES</code> to 4. What comes first, and why can’t the reranker do better?</p>
 <p>To repeat the test with 300 questions, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/reranking/rerank_test.py">rerank_test.py</a> from the lesson’s folder. It took about 9 minutes on 2 CPU cores.</p></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: check the candidates before you blame the reranker</h2>
 <p class="who">For readers who already build with language models.</p>
-<div class="cols"><div><p>When the wrong passage comes first, look at two positions: where the right passage was after the search, and where it was after reranking.</p>
-<p><b>Not among the candidates?</b> Work on the search: chunks, filters, word search, or more candidates. The reranker had no chance.</p>
-<p><b>Among them, and still not first?</b> This is the reranker’s part. Here it was 31 of 300. You can also send the first three passages to the model instead of one: the right one was in the first three for 288. Check that your model uses the extra text, because the tiny one in <a href="../rag/index.html">the RAG lesson</a> didn’t.</p>
-<p><b>Don’t use its score to decide if there is an answer.</b> We asked 300 more questions that have no answer in the passages. Their top scores were a little lower, and the two groups overlap a lot.</p>
+<div class="cols"><div><p><b>Not among the candidates?</b> The reranker had no chance. Work on the search: chunks, filters, word search, or more candidates.</p>
+<p><b>Among them, and still not first?</b> This was the reranker’s part for 31 of 300. Sending the first three passages would cover 288, if your model makes use of the extra text. The tiny one in <a href="../rag/index.html">the RAG lesson</a> didn’t.</p>
+<p><b>Don’t use its score to decide if there is an answer.</b> We asked 300 more questions that have no answer in the passages. Their top scores overlap a lot with the rest.</p>
 <p><b>Check its languages.</b> We asked this English reranker one question in Arabic, and all eight passages got a score close to -9.</p></div>
 <div><p class="cap">A cut-off at score 3, with 10 candidates</p>
 <div class="kv" style="grid-template-columns:minmax(0,1fr) 3em"><p>Questions with an answer: kept 226 of 300</p><div><i style="width:75.3%;background:var(--green)"></i></div><b>226</b></div>

@@ -31,13 +31,6 @@
 <p style="margin:0;color:var(--mute);font-size:15px">A real result from all-MiniLM-L6-v2, a small open model, choosing from the eight page titles used in this lesson.</p>
 </div></header>
 
-<section class="band"><div class="in"><h2>Four words you need first</h2>
-<dl class="terms">
-<div><dt>Embedding</dt><dd>A list of numbers that stands for the meaning of a text. You will also see it called a vector.</dd></div>
-<div><dt>Embedding model</dt><dd>A model that reads a text and gives back its embedding. It doesn’t write answers.</dd></div>
-<div><dt>Similarity</dt><dd>A score for how close two embeddings are. The usual one, cosine similarity, is 1 when they point the same way.</dd></div>
-<div><dt>Vector search</dt><dd>Comparing the embedding of a question with the stored ones, and taking the closest.</dd></div>
-</dl></div></section>
 
 <style>
 .scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px 48px;align-items:center;max-width:1000px;margin:0 auto 18px}@media(max-width:760px){.scene{grid-template-columns:1fr}}
@@ -46,9 +39,10 @@
 .map{position:relative;aspect-ratio:1.5/1.55;background:var(--card);border-radius:12px;overflow:hidden}.map svg{position:absolute;inset:0;width:100%;height:100%}.map line{stroke:#7384b8;stroke-width:1.5px;vector-effect:non-scaling-stroke;transition:opacity .5s}.map line.win{stroke:var(--green);stroke-width:4px}
 .pt{position:absolute;width:0;height:0;transition:opacity .6s,transform .6s}.pt i{position:absolute;width:16px;height:16px;left:-8px;top:-8px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px var(--card)}.pt.q i{background:var(--amber)}.pt.win i{background:var(--green)}
 .pt b{position:absolute;white-space:nowrap;font-size:14.5px;line-height:1.25;font-weight:600}.pt em{font-style:normal;display:block;font-size:17px;font-weight:800;color:#fff}.pt.off{opacity:0;transform:scale(.4)}.pt.win b{color:#7be5a6}.pt.q b{color:#ffd694}
+@media(max-width:760px){.scene{min-height:400px;align-content:start}.scene.on .rows,.scene:not(.on) .map{display:none}}
 .pt .r{left:14px;top:-9px}.pt .ar{right:-8px;bottom:14px;text-align:right}.pt .dr{right:-8px;top:14px;text-align:right}@media(max-width:600px){.say{min-height:8.2em}.rows>div{font-size:15px}.rows span{font-size:13px}}.pt .a{left:-8px;bottom:14px}.pt .d{left:-8px;top:14px}
 </style>
-<section class="stage band" aria-label="Animation"><div class="in">
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
 <h2 style="text-align:center">Watch the question find its page</h2>
 <div class="scene" id="scene"><div class="rows" id="rows"></div><div class="map" id="map" role="img" aria-label="A map where the question lands closest to Refund policy"></div></div>
 <div class="say"><strong id="st"></strong><span id="sd"></span></div>
@@ -56,13 +50,20 @@
 <p style="color:var(--mute);font-size:15px;margin:18px auto 0;max-width:none;text-align:center">The scores are real. The map squeezes 384 numbers down to 2, so its distances are only approximate.</p>
 </div></section>
 
-<section class="band"><div class="in"><h2>What happened, step by step</h2>
-<ol class="steps">
-<li><div><h3>The model turns a text into one list of numbers</h3><p>The text is cut into <a href="../tokens/index.html">tokens</a>, and the model connects them with <a href="../attention/index.html">attention</a>. Then, instead of writing a next token, it gives back 384 numbers for the whole text. A single number has no clear meaning. The full list does the work.</p></div><div class="ex">“I want my money back”<br>→ -0.06, 0.07, -0.03 … (384 numbers)</div></li>
-<li><div><h3>Training is what puts similar texts close</h3><p>The model was shown more than a billion pairs of texts that belong together, such as a question and its answer. It was adjusted until the two sides of a pair got similar numbers, and other texts got different ones.</p></div><div class="ex">pair: question + its answer<br>→ pull their numbers together</div></li>
-<li><div><h3>The pages are prepared once, before anyone asks</h3><p>Every page goes through the model ahead of time, and its numbers are saved. When a question arrives, only the question has to go through.</p></div><div class="ex">before: 8 pages → 8 saved lists<br>now: 1 question → 1 list</div></li>
-<li><div><h3>The closest page wins</h3><p>The search scores the question against every saved page and takes the highest. A score of 0.52 doesn’t mean 52% sure. All it says is that this page was closer than the others.</p></div><div class="ex">0.52 Refund policy<br>0.38 Contact support<br>0.37 Cancel your subscription</div></li>
-</ol></div></section>
+<section class="band"><div class="in"><h2>Four words to know</h2>
+<dl class="terms">
+<div><dt>Embedding</dt><dd>A list of numbers that stands for the meaning of a text. You will also see it called a vector.</dd></div>
+<div><dt>Embedding model</dt><dd>A model that reads a text and gives back its embedding. It doesn’t write answers.</dd></div>
+<div><dt>Similarity</dt><dd>A score for how close two embeddings are. The usual one, cosine similarity, is 1 when they point the same way.</dd></div>
+<div><dt>Vector search</dt><dd>Comparing the embedding of a question with the stored ones, and taking the closest.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>Behind the animation</h2>
+<ul class="more">
+<li><b>Training puts similar texts close.</b> The model saw more than a billion pairs of texts that belong together, such as a question and its answer. It was adjusted until the two sides of a pair got similar numbers.</li>
+<li><b>The pages are prepared once.</b> Their numbers are saved before anyone asks. When a question arrives, only the question goes through the model.</li>
+<li><b>A score isn’t a percentage.</b> 0.52 doesn’t mean 52% sure. It only says that this page was closer than the others.</li>
+</ul></div></section>
 
 <style>
 .pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px}.pick button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
@@ -87,17 +88,17 @@
 <div><p style="color:var(--soft);margin-bottom:12px">Right topic first, out of 3,080 questions</p><div class="res" id="r1"></div>
 <p style="color:var(--soft);margin-bottom:12px">Same, for the 375 with no shared word</p><div class="res" id="r2"></div></div></div></section>
 
-<section class="band"><div class="in"><h2>Odd search behaviour this explains</h2><div class="odd">
-<div><h3>Opposites come back together</h3><p>“Working” and “not working” talk about the same thing, so they land close. In 100 test sentences, the opposite scored higher than a rewording with the same meaning every time.</p><div class="ex">The card is working.<br>The card is not working.<br>→ 0.81</div></div>
-<div><h3>It always finds something</h3><p>There is always a closest page, even when the right one doesn’t exist. We asked for order numbers that were not in a list of 500. The top score hardly dropped.</p><div class="ex">order in the list: 0.77<br>order not in the list: 0.72</div></div>
-<div><h3>The same score means different things</h3><p>Each model has its own scale. For pairs of unrelated news sentences, the middle score is 0.05 with one model and 0.76 with another.</p><div class="ex">all-MiniLM-L6-v2: 0.05<br>multilingual-e5-small: 0.76</div></div>
-</div><p style="color:var(--soft);font-size:15px;margin:22px 0 0">Order scores are middle values too. All three were measured with <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/embeddings/limits_test.py">limits_test.py</a>.</p></div></section>
+<section class="band"><div class="in"><h2>Odd search behaviour this explains</h2><ul class="more">
+<li><b>Opposites come back together.</b> “The card is working” and “The card is not working” score 0.81. In 100 test sentences, the opposite scored higher than a rewording with the same meaning every time.</li>
+<li><b>It always finds something.</b> There is always a closest page, even when the right one doesn’t exist. We asked for order numbers that were not in a list of 500, and the typical top score only fell from 0.77 to 0.72.</li>
+<li><b>The same score means different things.</b> Each model has its own scale. For pairs of unrelated news sentences, the middle score is 0.05 with all-MiniLM-L6-v2 and 0.76 with multilingual-e5-small.</li>
+</ul><p style="color:var(--soft);font-size:15px;margin:22px 0 0">Order scores are middle values too. All three were measured with <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/embeddings/limits_test.py">limits_test.py</a>.</p></div></section>
 
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
 <p>This is the search from the animation, with all eight pages. The first run downloads the model, about 90 MB. It needs no API key and no GPU.</p>
 <pre>pip install fastembed</pre>
 <p><button id="copy">Copy the code</button></p>
-<details class="code"><summary>Show the code</summary><pre id="py">import os
+<details class="code"><summary>Show the code and what it prints</summary><pre id="py">import os
 from fastembed import TextEmbedding
 
 pages = ["Refund policy", "Track your delivery", "Reset your password", "Cancel your subscription",
@@ -115,7 +116,7 @@ def shared_words(a, b):
 
 scores = [float(question_vector @ v) for v in page_vectors]   # cosine similarity: each vector has length 1
 for score, page in sorted(zip(scores, pages), reverse=True):
-    print(f"{score:.2f}  shared words: {shared_words(question, page)}  {page}")</pre></details>
+    print(f"{score:.2f}  shared words: {shared_words(question, page)}  {page}")</pre>
 <h3>What it prints</h3>
 <pre>384 numbers, starting with [-0.059, 0.072, -0.03, -0.013]
 0.52  shared words: 0  Refund policy
@@ -125,7 +126,7 @@ for score, page in sorted(zip(scores, pages), reverse=True):
 0.27  shared words: 0  Change your address
 0.20  shared words: 0  Report a damaged item
 0.06  shared words: 0  Track your delivery
--0.01  shared words: 0  Opening hours</pre>
+-0.01  shared words: 0  Opening hours</pre></details>
 <p>Now change the question to something none of these pages can answer, such as “Do you sell gift cards?”. A page still comes first. Look at its score, and decide if you would show it to the customer.</p>
 <p>To repeat the test with bank questions, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/embeddings/search_test.py">search_test.py</a> from the lesson’s folder. It took about a minute on 2 CPU cores.</p></div></section>
 

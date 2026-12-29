@@ -30,13 +30,6 @@
 <p style="margin:0;color:var(--mute);font-size:15px">Real probabilities from SmolLM2-135M, a small open model.</p>
 </div></header>
 
-<section class="band"><div class="in"><h2>Four words you need first</h2>
-<dl class="terms">
-<div><dt>Attention</dt><dd>The step where a token looks back at the text and pulls in information from the tokens that matter to it.</dd></div>
-<div><dt>Attention weight</dt><dd>How much a token pulls from each earlier token, as a percentage. The weights add up to 100%.</dd></div>
-<div><dt>Head</dt><dd>One attention unit with its own way of choosing where to look. Many heads work side by side.</dd></div>
-<div><dt>Layer</dt><dd>One round of processing. The text goes through many rounds, and each has its own heads. This model has 30 layers of 9 heads, so 270 heads.</dd></div>
-</dl></div></section>
 
 <style>
 .sent{position:relative;display:flex;flex-wrap:wrap;gap:44px 6px;justify-content:center;padding-top:84px;max-width:940px;margin:0 auto}
@@ -45,7 +38,7 @@
 .w small{font-size:14px;font-weight:600;min-height:1.2em;color:#dbe3f8}.w.me{box-shadow:0 0 0 3px var(--amber)}.w.chg{background:#a8660a}.w.off{opacity:.45;text-decoration:line-through}
 .pred{max-width:520px;margin:30px auto 18px;display:grid;gap:8px;transition:opacity .4s}.pred p{margin:0 0 2px;text-align:center;color:var(--mute);font-size:15px;max-width:none}.pred div{display:grid;grid-template-columns:3.4em minmax(0,1fr) 3.8em;gap:12px;align-items:center;font-weight:700}.pred b{text-align:right}.pred s{display:block;height:28px;border-radius:4px;background:var(--card);text-decoration:none}.pred s i{display:block;height:100%;width:0;border-radius:4px;background:var(--green);transition:width .7s ease}
 </style>
-<section class="stage band" aria-label="Animation"><div class="in">
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
 <h2 style="text-align:center">Watch the last word look back</h2>
 <div id="scene"><div class="sent" id="sent"></div><div class="pred" id="pred"></div></div>
 <div class="say"><strong id="st"></strong><span id="sd"></span></div>
@@ -53,13 +46,19 @@
 <p style="color:var(--mute);font-size:15px;margin:18px auto 0;text-align:center">The weights shown come from one head out of 270: layer 24, head 1. We picked it because it shows the idea clearly.</p>
 </div></section>
 
-<section class="band"><div class="in"><h2>What happened, step by step</h2>
-<ol class="steps">
-<li><div><h3>Every token asks a question</h3><p>The token “to” has to be followed by something, so it needs to know who is in the sentence. The model turns that need into a list of numbers called a query.</p></div><div class="ex">query of “to” ≈ which name fits here?</div></li>
-<li><div><h3>Every earlier token offers a label</h3><p>The label is also a list of numbers, called a key. The model compares the query with each key. A good match gets a high score, and the scores are turned into weights that add up to 100%.</p></div><div class="ex">Sara 73%, Omar 14% + 5%, When 5%, the rest about 2%</div></li>
-<li><div><h3>Information is copied, in those shares</h3><p>Each token also holds content to hand over, called a value. “to” takes a mix of the values, most of it from “Sara”. Now the position of “to” carries information about Sara.</p></div><div class="ex">new “to” = “to” + mostly Sara’s value</div></li>
-<li><div><h3>All heads do this, in every layer</h3><p>Each head asks a different kind of question, and later layers use what earlier ones found. After the last layer, the model scores the <a href="../next-token/index.html">next token</a> as in lesson 2.</p></div><div class="ex">30 layers × 9 heads = 270 looks back</div></li>
-</ol>
+<section class="band"><div class="in"><h2>Four words to know</h2>
+<dl class="terms">
+<div><dt>Attention</dt><dd>The step where a token looks back at the text and pulls in information from the tokens that matter to it.</dd></div>
+<div><dt>Attention weight</dt><dd>How much a token pulls from each earlier token, as a percentage. The weights add up to 100%.</dd></div>
+<div><dt>Head</dt><dd>One attention unit with its own way of choosing where to look. Many heads work side by side.</dd></div>
+<div><dt>Layer</dt><dd>One round of processing. The text goes through many rounds, and each has its own heads. This model has 30 layers of 9 heads, so 270 heads.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>Behind the animation</h2>
+<ul class="more">
+<li><b>Query, key and value.</b> These are the three lists of numbers behind the animation. “to” asks with its query, and every earlier token answers with its key. A good match gets a high weight. The weights decide how much of each token’s value is copied into “to”.</li>
+<li><b>Many heads, in every layer.</b> Each head asks a different kind of question, and later layers use what earlier ones found. This model has 30 layers with 9 heads, so it looks back 270 times. Then it scores the <a href="../next-token/index.html">next token</a>.</li>
+</ul>
 <p style="margin-top:26px;color:var(--soft)">The questions and labels in words are our reading of the numbers. Nobody wrote them into the model. It learned them from text.</p></div></section>
 
 <style>.pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}.pick button{background:transparent;border-color:#5a6a9c;color:#fff}.pick button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
@@ -79,10 +78,10 @@
 <tr><td>Top word in the heatmap, the average of all 270 heads</td><td><b>0</b> of 200</td></tr>
 <tr><td>The same heatmap, ignoring the first word. It picked “the” every time.</td><td><b>0</b> of 200</td></tr>
 <tr><td>Block one word at a time and take the biggest drop</td><td><b>184</b> of 200</td></tr></tbody></table></div>
-<p>The third way costs one extra run for each word, 13 for these sentences. Its 16 misses all had the verb “passed”, where blocking the object hurt the answer slightly more than blocking the name did.</p>
-<p>One head, layer 24 head 1, did point at the right name in 199 of 200. But its weights look like those of many other heads, so without the blocking test you couldn’t know which head to trust.</p>
-<p>In every sentence the top word of the heatmap was the first one. That isn’t about “When”. We put “Today,” in front of 100 of the sentences, and “Today” took the attention every time, while “when” fell to about 1%. Models often put spare attention on the first token of a text, even when it carries little meaning. A 2023 paper calls these tokens <a href="https://arxiv.org/abs/2309.17453">attention sinks</a>.</p>
 <p>So use a weight as a hint about where to look. To learn what an answer depends on, block or remove the word and measure again.</p>
+<details class="code"><summary>More detail: the misses, one good head, and why the first word wins</summary><p>The third way costs one extra run for each word, 13 for these sentences. Its 16 misses all had the verb “passed”, where blocking the object hurt the answer slightly more than blocking the name did.</p>
+<p>One head, layer 24 head 1, did point at the right name in 199 of 200. But its weights look like those of many other heads, so without the blocking test you couldn’t know which head to trust.</p>
+<p>In every sentence the top word of the heatmap was the first one. That isn’t about “When”. We put “Today,” in front of 100 of the sentences, and “Today” took the attention every time, while “when” fell to about 1%. Models often put spare attention on the first token of a text, even when it carries little meaning. A 2023 paper calls these tokens <a href="https://arxiv.org/abs/2309.17453">attention sinks</a>.</p></details>
 <p style="color:var(--soft);font-size:15px">Limits: one small model, SmolLM2-135M, and one sentence pattern. We blocked only the last word’s view, so the other words could still use the blocked one. We skipped 24 sentences that the model got wrong at the start. Measured on 28 December 2026.</p></div></section>
 <style>.cmp.ways td{white-space:normal}.cmp.ways td:last-child{white-space:nowrap}.ways b{font-size:22px}.cmp{border-collapse:collapse;margin:4px 0 20px;font-size:17px}.cmp td{white-space:nowrap}.cmp th,.cmp td{text-align:left;padding:10px 28px 10px 0;border-bottom:1px solid var(--line)}.cmp th{color:var(--soft);font-size:15px;font-weight:600}</style>
 
@@ -92,16 +91,16 @@
 <div class="tap" id="headw"></div>
 <p id="headn" role="status" style="min-height:4.9em;color:#dbe3f8"></p></div></section>
 
-<section class="band"><div class="in"><h2>Odd model behaviour this explains</h2><div class="odd">
-<div><h3>It mixes up similar things</h3><p>Two names in two matching sentences offer almost the same label, so the model can pull from the wrong one. This small model was split evenly.</p><div class="ex">The lamp is for Sara. The chair is for Omar. The lamp is for → Omar 17%, Sara 17%</div></div>
-<div><h3>A word can’t look ahead</h3><p>In models that write text, a token can only pull from itself and what came before. The first “Omar” is processed without knowing that Sara comes next.</p><div class="ex">Omar ← When<br>Omar ✕ Sara</div></div>
-<div><h3>Long texts take a lot of work</h3><p>Each token is compared with every token before it. Twice the text means about four times the comparisons, in each head.</p><div class="ex">14 tokens → 105 pairs<br>10,000 tokens → 50 million pairs</div></div>
-</div></div></section>
+<section class="band"><div class="in"><h2>Odd model behaviour this explains</h2><ul class="more">
+<li><b>It mixes up similar things.</b> Two names in two matching sentences offer almost the same label. After “The lamp is for Sara. The chair is for Omar. The lamp is for”, this small model gave Omar 17% and Sara 17%.</li>
+<li><b>A word can’t look ahead.</b> In models that write text, a token can only pull from itself and what came before. The first “Omar” is processed without knowing that Sara comes next.</li>
+<li><b>Long texts take a lot of work.</b> Each token is compared with every token before it, so twice the text means about four times the comparisons. 10,000 tokens make about 50 million pairs in each head.</li>
+</ul></div></section>
 
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
 <p>This is attention in a few lines, with numbers made by hand. It needs only Python. The question is “find a name, but not a repeated one”.</p>
 <p><button id="copy">Copy the code</button></p>
-<details class="code"><summary>Show the code</summary><pre id="py">import math
+<details class="code"><summary>Show the code and what it prints</summary><pre id="py">import math
 
 def softmax(scores):
     weights = [math.exp(s) for s in scores]
@@ -122,7 +121,7 @@ for giver in ["Omar", "Sara"]:
 
     print("... shop", giver, "gave a lamp to")
     for word, weight in zip(words, weights):
-        print(f"  {word:5} {weight:4.0%} " + "#" * round(weight * 30))</pre></details>
+        print(f"  {word:5} {weight:4.0%} " + "#" * round(weight * 30))</pre>
 <h3>What it prints</h3>
 <pre>... shop Omar gave a lamp to
   When    2% 
@@ -149,7 +148,7 @@ for giver in ["Omar", "Sara"]:
   Sara    2% 
   gave    2% 
   a       2% 
-  lamp    2%</pre>
+  lamp    2%</pre></details>
 <p>Try changing the question to <code>[4, 0]</code>, so repeated names are fine too, and see how the weights spread out.</p>
 <p>To run the real model and get the numbers on this page, use <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/attention/real_attention.py">real_attention.py</a>. It is under 80 lines of Python, with no API key, no GPU and no compiler.</p>
 <p>To repeat the 200-sentence test, use <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/attention/blocking_test.py">blocking_test.py</a>. It takes a minute or two.</p></div></section>

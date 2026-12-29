@@ -22,6 +22,7 @@ $('map').innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" ar
 const rows = [...$('rows').children], lines = [...$('map').querySelectorAll('line')], pts = [...$('map').querySelectorAll('.pt')];
 function draw(at) {
   const s = steps[at];
+  $('scene').classList.toggle('on', !!s.map);
   rows[0].children[0].textContent = s.q ? QN : '';
   pages.forEach((p, i) => {
     const win = s.win && i === 0;
