@@ -29,7 +29,8 @@
 <header class="stage band"><div class="in hero"><div>
 <h1>How language models work, one animation at a time</h1>
 <p style="font-size:19px;color:#dbe3f8">Each lesson takes one idea and explains it from zero: the problem, an animation you can step through, code to run, and two questions to check yourself. You only need a little Python.</p>
-<a class="go" href="lessons/tokens/index.html">Start with tokens</a></div>
+<p style="color:#dbe3f8">The results come from real runs, with their limits written next to them and the code included.</p>
+<a class="go" href="lessons/tokens/index.html">Start with tokens</a><a class="go alt" href="#rag">Go to RAG</a></div>
 <div class="flow" role="img" aria-label="The question Where is my order is cut into five tokens, and each token becomes a number">
 <span>What you type</span><div class="s">Where is my order?</div>
 <span>Cut into tokens</span><div class="w" id="w"><b style="--i:0">Where</b><b style="--i:1">is</b><b style="--i:2">my</b><b style="--i:3">order</b><b style="--i:4">?</b></div>
@@ -37,23 +38,23 @@
 
 <style>.tr{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:14px 48px;padding:34px 0;border-top:1px solid var(--line)}.tr:first-child{border:0;padding-top:0}.tr>div>p{color:var(--soft);font-size:16px}
 .ls{list-style:none;margin:0;padding:0}.ls li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}.ls li:first-child{padding-top:0}.ls li:last-child{border:0}
-.ls b{font-size:19px;display:block}.ls span{color:var(--soft)}.ls em{font-style:normal;font-size:15px;color:var(--soft)}.ls a{font-size:19px;font-weight:700}.ls .on em{color:#fff;background:#1d55d6;border-radius:6px;padding:5px 11px;font-weight:600}
+.ls b{font-size:19px;display:block}.ls span{color:var(--soft)}.ls em{font-style:normal;font-size:15px;color:var(--soft)}.ls a{font-size:19px;font-weight:700}.go.alt{background:none;color:#fff!important;box-shadow:inset 0 0 0 1px #5a6a9c;margin-left:8px}@media(max-width:380px){.go.alt{margin-left:0}}
 @media(max-width:640px){.tr{grid-template-columns:1fr}}</style>
 <main class="band"><div class="in" id="tracks">
 <section class="tr"><div><h2>Foundations</h2><p>What happens between your question and the answer.</p></div><ol class="ls">
-  <li class="on"><div><a href="lessons/tokens/index.html">Tokens</a><span style="display:block">How does a model read text?</span></div><em>Ready</em></li>
-  <li class="on"><div><a href="lessons/next-token/index.html">Next token</a><span style="display:block">How does it write an answer?</span></div><em>Ready</em></li>
-  <li class="on"><div><a href="lessons/context/index.html">Context and memory</a><span style="display:block">Why does it forget, and why do long chats cost more?</span></div><em>Ready</em></li>
-  <li class="on"><div><a href="lessons/attention/index.html">Attention</a><span style="display:block">How does it connect words to each other?</span></div><em>Ready</em></li></ol></section>
-<section class="tr"><div><h2>RAG</h2><p>Retrieval-augmented generation: answering from your own documents.</p></div><ol class="ls">
-  <li class="on"><div><a href="lessons/embeddings/index.html">Embeddings</a><span style="display:block">How can meaning become numbers?</span></div><em>Ready</em></li>
-  <li class="on"><div><a href="lessons/rag/index.html">The idea of RAG</a><span style="display:block">How does a model answer from a document it never saw?</span></div><em>Ready</em></li>
-  <li class="on"><div><a href="lessons/chunking/index.html">Chunking</a><span style="display:block">How do you cut a document into pieces?</span></div><em>Ready</em></li>
-  <li class="on"><div><a href="lessons/filtered-search/index.html">Filtered search</a><span style="display:block">Why can a search with a filter come back almost empty?</span></div><em>Ready</em></li>
-  <li class="on"><div><a href="lessons/reranking/index.html">Reranking</a><span style="display:block">When does a second look at the results help?</span></div><em>Ready</em></li>
-  <li class="on"><div><a href="lessons/measuring-retrieval/index.html">Measuring retrieval</a><span style="display:block">How do you know it found the right piece?</span></div><em>Ready</em></li>
-  <li class="on"><div><a href="lessons/trace/index.html">Trace a wrong answer</a><span style="display:block">Which chunk caused it?</span></div><em>Ready</em></li></ol></section>
-<section class="tr"><div><h2>Later</h2><p>Two more tracks, once these are done.</p></div><ol class="ls">
+  <li class="on"><div><a href="lessons/tokens/index.html">Tokens</a><span style="display:block">How does a model read text?</span></div><em>6 min</em></li>
+  <li class="on"><div><a href="lessons/next-token/index.html">Next token</a><span style="display:block">How does it write an answer?</span></div><em>6 min</em></li>
+  <li class="on"><div><a href="lessons/context/index.html">Context and memory</a><span style="display:block">Why does it forget, and why do long chats cost more?</span></div><em>7 min</em></li>
+  <li class="on"><div><a href="lessons/attention/index.html">Attention</a><span style="display:block">How does it connect words to each other?</span></div><em>8 min</em></li></ol></section>
+<section class="tr" id="rag"><div><h2>RAG</h2><p>Retrieval-augmented generation: answering from your own documents.</p></div><ol class="ls">
+  <li class="on"><div><a href="lessons/embeddings/index.html">Embeddings</a><span style="display:block">How can meaning become numbers?</span></div><em>7 min</em></li>
+  <li class="on"><div><a href="lessons/rag/index.html">The idea of RAG</a><span style="display:block">How does a model answer from a document it never saw?</span></div><em>7 min</em></li>
+  <li class="on"><div><a href="lessons/chunking/index.html">Chunking</a><span style="display:block">How do you cut a document into pieces?</span></div><em>7 min</em></li>
+  <li class="on"><div><a href="lessons/filtered-search/index.html">Filtered search</a><span style="display:block">Why can a search with a filter come back almost empty?</span></div><em>7 min</em></li>
+  <li class="on"><div><a href="lessons/reranking/index.html">Reranking</a><span style="display:block">When does a second look at the results help?</span></div><em>7 min</em></li>
+  <li class="on"><div><a href="lessons/measuring-retrieval/index.html">Measuring retrieval</a><span style="display:block">How do you know it found the right piece?</span></div><em>7 min</em></li>
+  <li class="on"><div><a href="lessons/trace/index.html">Trace a wrong answer</a><span style="display:block">Which chunk caused it?</span></div><em>5 min</em></li></ol></section>
+<section class="tr"><div><h2>Next</h2><p>Two more tracks are planned.</p></div><ol class="ls">
   <li class=""><div><b>Agents</b><span style="display:block">Models that call tools and work in steps</span></div><em>Planned</em></li>
   <li class=""><div><b>Fine-tuning</b><span style="display:block">Teaching a model a new behaviour</span></div><em>Planned</em></li></ol></section>
 </div></main>
