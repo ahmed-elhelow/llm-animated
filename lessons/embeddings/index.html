@@ -89,7 +89,7 @@
 <p style="color:var(--soft);margin-bottom:12px">Same, for the 375 with no shared word</p><div class="res" id="r2"></div></div></div></section>
 
 <section class="band"><div class="in"><h2>Odd search behaviour this explains</h2><ul class="more">
-<li><b>Opposites come back together.</b> “The card is working” and “The card is not working” score 0.81. In 100 test sentences, the opposite scored higher than a rewording with the same meaning every time.</li>
+<li><b>Opposites come back together.</b> “The card is working” and “The card is not working” score 0.81. In 100 test sentences built from 4 patterns, the opposite scored higher than a rewording with the same meaning every time.</li>
 <li><b>It always finds something.</b> There is always a closest page, even when the right one doesn’t exist. We asked for order numbers that were not in a list of 500, and the typical top score only fell from 0.77 to 0.72.</li>
 <li><b>The same score means different things.</b> Each model has its own scale. For pairs of unrelated news sentences, the middle score is 0.05 with all-MiniLM-L6-v2 and 0.76 with multilingual-e5-small.</li>
 </ul><p style="color:var(--soft);font-size:15px;margin:22px 0 0">Order scores are middle values too. All three were measured with <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/embeddings/limits_test.py">limits_test.py</a>.</p></div></section>

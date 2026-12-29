@@ -60,6 +60,7 @@ if __name__ == "__main__":
             remove, alone = trace(question, number, chunks)
             for name, found in (("remove one", remove), ("ask alone", alone)):
                 result[name + ": exactly the right chunks"] += found == source
+                result[name + ": every right chunk is in the list"] += source <= found
                 result[name + ": found nothing"] += not found
                 result[name + ": blamed a wrong chunk"] += bool(found - source)
         print(f"\nThe fact is in {copies} of 5 chunks. {COUNT} answers traced, from {tried} questions asked.")

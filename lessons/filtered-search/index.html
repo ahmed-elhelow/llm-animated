@@ -136,7 +136,7 @@ for share in (0.5, 0.1, 0.01, 0.001):
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: pick the plan by how rare the filter is</h2>
 <p class="who">For readers who already build with language models.</p>
-<div class="cols"><div><p><b>Check your version first.</b> Run <code>SELECT extversion FROM pg_extension WHERE extname = 'vector'</code>. Before 1.0, the search stops at its candidates unless you turn on <a href="https://github.com/pgvector/pgvector/tree/v0.8.7#iterative-index-scans">iterative index scans</a>:</p>
+<div class="cols"><div><p><b>Check your version first.</b> Run <code>SELECT extversion FROM pg_extension WHERE extname = 'vector'</code>. Before 1.0, the search stops at its candidates. From 0.8.0 on, you can turn on <a href="https://github.com/pgvector/pgvector/tree/v0.8.7#iterative-index-scans">iterative index scans</a>:</p>
 <pre>SET hnsw.iterative_scan = strict_order;</pre>
 <p style="margin-top:18px"><b>Put a B-tree index on columns with rare values</b>, such as a customer ID. For 1 row in 1,000, Postgres then chose it by itself, and the search was faster and exact. For 1 in 100 it still used the vector index here, and had already switched in our earlier run on other data. Run <code>EXPLAIN</code> to see which one your query uses.</p>
 <p><b>1.0 can still come back short.</b> It gives up after about 20,000 rows (<code>hnsw.max_scan_tuples</code>). With a filter on an article about another topic and no B-tree index, 23% of searches had fewer than 10 results.</p>

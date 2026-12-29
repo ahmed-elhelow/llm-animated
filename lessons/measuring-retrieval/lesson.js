@@ -31,8 +31,8 @@ const sizes = [10, 20, 50, 100, 200, 500]; let pair = 0, log = [];
 $('pr').innerHTML = pairs.map((p, i) => `<button id="p${i}">${p[2]}</button>`).join('');
 const total = k => hits[k].reduce((a, b) => a + b, 0) / 10;
 function drawSample() {
-  const n = sizes[$('n').value], [a, b] = pairs[pair], pool = Array.from({ length: 1000 }, (_, i) => i); let x = 0, y = 0;
-  for (let i = 0; i < n; i++) { const j = i + Math.floor(Math.random() * (1000 - i)), q = pool[j]; pool[j] = pool[i]; x += hits[a][q]; y += hits[b][q]; }
+  const n = sizes[$('n').value], [a, b] = pairs[pair], pick = () => Math.floor(Math.random() * 1000); let x = 0, y = 0;
+  for (let i = 0; i < n; i++) { const q = pick(); x += hits[a][q]; y += hits[b][q]; }
   log.push([x / n * 100, y / n * 100]);
 }
 function report() {

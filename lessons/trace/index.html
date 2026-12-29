@@ -57,10 +57,10 @@
 <p id="tn" role="status" style="min-height:3.4em;margin:12px 0 0;color:#dbe3f8"></p></div></section>
 
 <style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
-<section class="band field"><div class="in why"><div><h2>Asking with one alone found more</h2>
+<section class="band field"><div class="in why"><div><h2>When a fact is repeated, ask with one chunk alone</h2>
 <p>We traced 100 answers with the fact in one chunk, and 100 with a copy in a second chunk. A method scored only if it named exactly the right chunks.</p>
 <p>With a copy, removing one chunk almost never worked. For 57 of 100 answers it found nothing at all, because the other copy kept the answer alive.</p>
-<p>It also blamed an innocent chunk 30 times when the fact was in one chunk, and 17 times when it was in two. Asking with one alone never did. When it failed, it missed a source.</p>
+<p>With the fact in one chunk, removing caught the source every time, but also blamed an innocent chunk in 30 answers. Asking with one alone blamed none, and missed the source in 10. If one way finds nothing, try the other.</p>
 <p style="color:var(--soft);font-size:15px">SmolLM2-135M, five short chunks for each question, one-sentence facts. We traced only answers that repeated the fact from the chunks. A larger model with longer chunks may give other numbers.</p></div>
 <div><p style="color:var(--soft);margin-bottom:12px">Named exactly the right chunks, fact in one chunk</p><div class="res" id="r1"></div>
 <p style="color:var(--soft);margin-bottom:12px">Same, fact in two chunks</p><div class="res" id="r2"></div></div></div></section>
@@ -118,7 +118,7 @@ Ask with one chunk alone
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: keep what you need to replay the answer</h2>
 <p class="who">For readers who already build with language models.</p>
 <div class="cols"><div><p><b>Save the exact chunks, prompt and model version with every answer.</b> Without them you can’t ask the same question again.</p>
-<p><b>Replay at temperature 0, with each chunk alone.</b> With five chunks that is five short calls, and you can run them at the same time.</p>
+<p><b>Replay at temperature 0, with each chunk alone.</b> With five chunks that is five short calls.</p>
 <p><b>Fix the document, not the chunk.</b> Search all the documents for the same wrong fact, then cut and embed those pages again.</p></div>
 <div><p><b>No chunk gives the answer alone?</b> Then it may come from two chunks read together, or from what the model learned in training. Asking with no chunks at all tests the second case.</p>
 <p>We didn’t measure answers that need two chunks. Removing chunks in pairs is the natural next try there, and it takes more calls.</p></div></div>

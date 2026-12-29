@@ -56,8 +56,8 @@
 
 <section class="band"><div class="in"><h2>Behind the animation</h2>
 <ul class="more">
-<li><b>Query, key and value.</b> These are the three lists of numbers behind the animation. “to” asks with its query, and every earlier token answers with its key. A good match gets a high weight. The weights decide how much of each token’s value is copied into “to”.</li>
-<li><b>Many heads, in every layer.</b> Each head asks a different kind of question, and later layers use what earlier ones found. This model has 30 layers with 9 heads, so it looks back 270 times. Then it scores the <a href="../next-token/index.html">next token</a>.</li>
+<li><b>Query, key and value.</b> These are the three lists of numbers behind the animation. “to” asks with its query, and every earlier token answers with its key, a kind of label. A good match gets a high weight. The weights decide how much of each token’s value is copied into “to”.</li>
+<li><b>Many heads, in every layer.</b> Each head asks a different kind of question, and later layers use what earlier ones found. At the end, the model scores the <a href="../next-token/index.html">next token</a>.</li>
 </ul>
 <p style="margin-top:26px;color:var(--soft)">The questions and labels in words are our reading of the numbers. Nobody wrote them into the model. It learned them from text.</p></div></section>
 

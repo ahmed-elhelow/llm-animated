@@ -69,8 +69,8 @@ print("   " + ", ".join(f"{name} {(rank[name][low] <= 5).sum()}" for name in ran
 rng = np.random.default_rng(0)
 hit = {name: rank[name] <= 5 for name in rank}
 print("Share found in the first 5, if you had asked fewer questions (middle 95% of 10,000 draws)")
-for n in (20, 50, 100, 200, 500):
-    pick = np.array([rng.choice(N, n, replace=False) for _ in range(10_000)])
+for n in (20, 50, 100, 200, 500):                        # a question can be drawn twice, as if the pool were much larger
+    pick = np.array([rng.choice(N, n, replace=True) for _ in range(10_000)])
     got = {name: hit[name][pick].mean(1) for name in rank}
     low_, high = np.percentile(got["meaning"], [2.5, 97.5])
     wrong = {pair: (got[pair[0]] >= got[pair[1]]).mean() for pair in (("words", "both"), ("meaning", "words"), ("meaning", "both"))}
