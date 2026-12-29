@@ -30,13 +30,13 @@ function draw(at) {
     if (i === 4) row.children[1].children[1].style.width = s.drop ? 0 : 15 / full * 100 + '%';
     row.children[2].textContent = on ? sum(calls[i]) - (i === 4 && s.drop ? 15 : 0) : '';
   });
-  $('lim').style.opacity = s.lim ? 1 : 0; $('limt').textContent = s.drop ? 'Fits: 127 of 130 tokens' : s.lim ? 'Window: 130 tokens' : '';
+  $('lim').style.opacity = s.lim ? 1 : 0; $('limt').textContent = tr(s.drop ? 'Fits: 127 of 130 tokens' : s.lim ? 'Window: 130 tokens' : '');
   $('tot').textContent = sum(calls.slice(0, s.c + (s.mark ? 0 : 1)).map(sum)) - (s.drop ? 15 : 0);
   $('talk').textContent = '';
   const say = (who, text, cls = '') => { const p = document.createElement('p'); p.className = `msg ${who} ${cls}`; p.textContent = text; $('talk').append(p); };
   say('u', chat[s.c * 2][2]);
   if (s.a) s.c === 4 ? say('a', 'It’s 12345, it’s a new one. You can return it to the address you gave me.', 'bad') : say('a', chat[1][2]);
-  $('st').textContent = s.t; $('sd').textContent = s.d;
+  $('st').textContent = tr(s.t); $('sd').textContent = tr(s.d);
 }
 makePlayer(steps.length, draw, n => n > 4 ? 5200 : 4200, $('scene'));
 
@@ -47,20 +47,20 @@ const ways = [
   { n: 'Only the last messages', f: k => INSTR + 30 * Math.min(k - 1, KEEP) + 12, yes: () => false, d: () => 'The app sends the last five messages. The cost of each call stops growing, but the order number was in message 1, so it is gone.' },
   { n: 'A note + the last messages', f: k => INSTR + NOTE + 30 * Math.min(k - 1, KEEP) + 12, yes: () => true, d: () => 'The same as before, with a note of 20 tokens that holds the key facts. A little more text per call, and the order number is always there. Anything you left out of the note is still lost.' }];
 let way = 0;
-$('pick').innerHTML = ways.map((w, i) => `<button id="w${i}">${w.n}</button>`).join('');
+$('pick').innerHTML = ways.map((w, i) => `<button id="w${i}">${tr(w.n)}</button>`).join('');
 $('g').innerHTML = '<i></i>'.repeat(60);
 function plan() {
   const n = Number($('n').value), w = ways[way], v = Array.from({ length: n }, (_, i) => w.f(i + 1)), top = ways[0].f(n);
   $('nv').textContent = n; [...$('g').children].forEach((e, i) => { e.hidden = i >= n; e.style.display = i >= n ? 'none' : ''; if (i < n) { const all = ways[0].f(i + 1), h = Math.max(all, v[i]), c = v[i] / h * 100; e.style.height = h / top * 100 + '%'; e.style.background = `linear-gradient(to top, #4f8bff ${c}%, #24336a ${c}%)`; } });
-  $('o1').textContent = sum(v).toLocaleString('en'); $('o2').textContent = v[n - 1].toLocaleString('en'); $('o3').textContent = w.yes() ? 'Yes' : 'No'; $('o3').style.color = w.yes() ? '#7be5a6' : '#ff9d9d';
-  $('on').textContent = w.d(); ways.forEach((_, i) => $('w' + i).setAttribute('aria-pressed', i === way));
+  $('o1').textContent = sum(v).toLocaleString('en'); $('o2').textContent = v[n - 1].toLocaleString('en'); $('o3').textContent = tr(w.yes() ? 'Yes' : 'No'); $('o3').style.color = w.yes() ? '#7be5a6' : '#ff9d9d';
+  $('on').textContent = tr(w.d()); ways.forEach((_, i) => $('w' + i).setAttribute('aria-pressed', i === way));
 }
 ways.forEach((_, i) => $('w' + i).onclick = () => { way = i; plan(); });
 $('n').oninput = plan; plan();
 
 // 3. Measured: 30 runs of the small model in each setup
 $('res').innerHTML = [['The whole chat', 16, 142], ['First message left out', 0, 127], ['A note + the last five messages', 16, 100]].map(([t, n, k]) =>
-  `<div class="${n ? '' : 'z'}"><p>${t} <em>(${k} tokens read)</em></p><span><i style="width:${n / 30 * 100}%"></i><b>${n}</b></span></div>`).join('');
+  `<div class="${n ? '' : 'z'}"><p>${tr(t)} <em>${tr('({0} tokens read)', k)}</em></p><span><i style="width:${n / 30 * 100}%"></i><b>${n}</b></span></div>`).join('');
 
 // 4. Questions
 makeQuiz([
