@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The agent loop: one question, many steps | LLMs, animated</title>
+<meta name="claude:search" content="A short lesson on the agent loop: the model asks for a tool, the code runs it, the result goes back, and this repeats until the model can answer. It has a step-by-step animation, a tool with real runs of two models, a test with 60 questions, Python code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="How an agent answers a question that needs several tools: a step-by-step animation, real runs of two models, the loop in 15 lines of Python and two check questions.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/lessons/agent-loop/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/agent-loop/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/agent-loop/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/agent-loop/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="The agent loop: one question, many steps | LLMs, animated">
+<meta property="og:description" content="How an agent answers a question that needs several tools: a step-by-step animation, real runs of two models, the loop in 15 lines of Python and two check questions.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/lessons/agent-loop/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/agent-loop.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Agents, lesson 2 of 7<a class="lang" href="../../ar/lessons/agent-loop/index.html" lang="ar" hreflang="ar">العربية</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:88%;font-size:17px;line-height:1.45}.msg.u{background:#284a94;margin-left:auto;border-bottom-right-radius:3px}.msg.a{border-bottom-left-radius:3px}
+.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+</style>
+<header class="stage band"><div class="in">
+<h1>The agent loop: one question, many steps</h1>
+<p style="font-size:19px;color:#dbe3f8">A customer wants to buy the lamp from an old order today, and asks how late they can come. No single table knows. The order gives the lamp, the lamp gives the shop, and the shop gives the hours. How does a model get through all three?</p>
+<div class="two"><div><h3>One tool, then answer</h3><p class="msg u">I want to buy the lamp from order 48213 again today. Until what time can I come?</p><p class="msg a bad">The Luna desk lamp from order 48213 is available until 8:00 PM today.</p></div>
+<div><h3>The same model, in a loop</h3><p class="msg u">I want to buy the lamp from order 48213 again today. Until what time can I come?</p><p class="msg a good">You can come until 18:00 today.</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">Real answers from Qwen3-4B, a small open model, at temperature 0. With one tool only, it made up opening hours for all 20 questions of this kind. We made up the shop.</p>
+</div></header>
+
+
+<style>
+.scene{max-width:1000px;margin:0 auto 18px}.ask{background:#284a94;border-radius:10px;padding:10px 16px;font-weight:600;margin:0 0 14px;max-width:none}
+#tb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}#tb>div{background:var(--card);border:2px solid transparent;border-radius:10px;padding:11px 14px;transition:border-color .4s,opacity .4s}#tb b{font-size:15px;color:var(--mute)}#tb p{margin:5px 0 0;padding:2px 7px;border-radius:5px;font-size:14.5px;line-height:1.4;display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;transition:background .4s}#tb .on{border-color:var(--amber)}#tb .no{border-color:var(--red)}#tb .hit{background:#1c5f3c}
+#log{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px}#log li{background:var(--track);border-radius:8px;padding:8px 14px;min-height:42px;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:15.5px;line-height:1.6}#log .off{background:none;box-shadow:inset 0 0 0 2px #2c3a69}#log .bad span{color:#ffb3b3}#log code{font-size:14.5px}#log mark{background:#ffd694;color:#0b1530;border-radius:3px;padding:0 3px;font-weight:700}
+.end{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}#cnt{margin:0;font-weight:700;color:#a9c4ff}.ans{border-radius:10px;padding:10px 16px;font-size:17px;font-weight:600;line-height:1.4;min-height:46px;margin:0;max-width:none;transition:background .4s}.ans.off{box-shadow:inset 0 0 0 2px #2c3a69;color:var(--mute);font-weight:400}.ans.good{background:#1c7a46}.ans.bad{background:#a33434}
+@media(max-width:760px){.ask{font-size:15.5px;padding:8px 13px;margin-bottom:8px;line-height:1.4}#tb{grid-template-columns:1fr;gap:5px;margin-bottom:8px}#tb>div{padding:5px 11px;display:grid;grid-template-columns:4.2em minmax(0,1fr);align-items:center}#tb b{font-size:14px}#tb p{margin:0;font-size:14px;padding:2px 6px}#tb p:last-child{display:none}#log{gap:5px;margin-bottom:8px}#log li{min-height:58px;padding:5px 12px;font-size:14.5px;align-content:center}#log code{font-size:13.5px}#log li code,#log li span{width:100%}.end{grid-template-columns:1fr;gap:5px}.ans{font-size:16px;padding:8px 13px}}
+</style>
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">Watch the loop go round</h2>
+<div class="scene" id="scene"><p class="ask" id="ask"></p><div id="tb"></div><ol id="log"></ol><div class="end"><p class="ans off" id="ans"></p><p id="cnt"></p></div></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>Four words to know</h2>
+<dl class="terms">
+<div><dt>Agent</dt><dd>A program that lets a model choose the next step, again and again, until the task is done.</dd></div>
+<div><dt>Agent loop</dt><dd>The part that repeats: the model asks for a tool, the code runs it, and the result goes back to the model.</dd></div>
+<div><dt>Step</dt><dd>One round of the loop: one model call and one tool.</dd></div>
+<div><dt>Stop condition</dt><dd>What ends the loop. The model says it can answer, or your code says it has had enough steps.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>Behind the animation</h2>
+<ul class="more">
+<li><b>The loop is ordinary code.</b> A <code>for</code> loop calls the model, runs one <a href="../tool-calling/index.html">tool call</a>, and adds the result to the chat. The model never sees the loop.</li>
+<li><b>Nobody wrote the order of the steps.</b> The model picks each one from what it has read so far. That is the difference between an agent and a fixed script.</li>
+<li><b>Every step reads everything again.</b> The model remembers nothing between calls, as in the <a href="../context/index.html">Context lesson</a>. So the chat has to hold every result.</li>
+</ul></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.lab{font-weight:700;margin:0 0 8px}.got{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px 28px;margin:8px 0 16px}.got>div{background:var(--card);border-radius:12px;padding:16px 20px;min-height:8em}.got h3{font-size:15px;color:var(--mute);font-weight:600}.got p{margin:0;font-size:18px;line-height:1.45}
+</style>
+<style>#tr{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:7px;min-height:12em;align-content:start}#tr li{background:var(--card);border-radius:8px;padding:9px 15px;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:16px}#tr code{font-size:14.5px}#tr .good{background:#1c7a46;font-weight:600}#tr .bad{background:#a33434;font-weight:600}</style>
+<section class="stage band"><div class="in"><h2>Give the loop a question</h2>
+<p class="lab">Question</p><div class="pick2" id="qs" role="group" aria-label="Question"></div>
+<p class="lab">Model</p><div class="pick2" id="ps" role="group" aria-label="Model"></div>
+<ol id="tr"></ol>
+<p id="sn" role="status" style="min-height:3.4em;color:#dbe3f8"></p>
+<p style="color:var(--mute);font-size:15px;margin:0">All 6 runs are real, at temperature 0, saved ahead of time. Both models saw the same prompt, with one worked example for each kind of question.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>Every extra step is another chance to go wrong</h2>
+<p>We asked both models 60 questions: 20 that need one tool, 20 that need two, and 20 that need three. The larger model got all 60.</p>
+<p>The smaller one looked just as good with one tool. With two, it got 7. With three, none.</p>
+<p>It didn’t fail at random. With two tools, all 13 misses stopped one step early. With three, 14 of 20 started with the last tool, as in the animation.</p>
+<p style="color:var(--soft);font-size:15px">A small and tidy test: ten orders, two wordings for each kind of question, and one worked example of each kind in the prompt. Without those examples, Qwen3-4B got 59 of 60. In the one it missed, it searched for “Vega” and not “Vega ceiling lamp”. So 20 of 20 doesn’t mean it never fails.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">Right answers, out of 20 questions each</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><ul class="more">
+<li><b>It answers before it is finished.</b> “Where can I buy the lamp from order 48213 again?” got “The lamp from order 48213 is the Luna desk lamp.” That is true, and it isn’t an answer.</li>
+<li><b>A failed step becomes a sure answer.</b> The tool said “not found”. The model told the customer “The lamp from order 77120 is not in stock.” No tool ever said that.</li>
+<li><b>The demo works, and the real task doesn’t.</b> With one tool, both models got 20 of 20. The difference only showed up on longer questions.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>Run it yourself</h2>
+<p>This is the animation as code. The first run downloads the model, about 2.5 GB, and needs about 6 GB of memory. It needs no API key and no GPU. The install takes a few minutes and needs a C++ compiler, because it builds <code>llama-cpp-python</code>.</p>
+<pre>pip install llama-cpp-python huggingface_hub</pre>
+<p><button id="copy">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="py">import json
+from llama_cpp import Llama
+
+model = Llama.from_pretrained("Qwen/Qwen3-4B-GGUF", "Qwen3-4B-Q4_K_M.gguf", n_ctx=4096, verbose=False)
+
+# The shop's data. Each tool can look in one table only
+tools = {
+    "get_order": {"48213": "Luna desk lamp", "77120": "Oslo floor lamp"},
+    "find_shop": {"Luna desk lamp": "Harbour Street", "Oslo floor lamp": "Station Road"},
+    "opening_hours": {"Harbour Street": "10:00 to 18:00", "Station Road": "9:00 to 17:30"},
+}
+system = """You help customers of a lamp shop. Use one tool at a time, and wait for its result.
+- get_order: Get the lamp in an order. Input: order_id
+- find_shop: Find the shop that has a lamp in stock. Input: lamp
+- opening_hours: Get the opening hours of a shop. Input: shop
+When you know the answer, use the tool "answer" with a short sentence.
+Reply only with JSON: {"tool": "...", "input": "..."}
+/no_think"""
+question = "I want to buy the lamp from order 48213 again today. Until what time can I come?"
+chat = [{"role": "system", "content": system}, {"role": "user", "content": question}]
+
+for step in range(1, 9):                       # never more than 8 steps
+    out = model.create_chat_completion(chat, temperature=0, max_tokens=80, repeat_penalty=1.0)
+    reply = out["choices"][0]["message"]["content"]
+    reply = reply[reply.find("{"):]            # drop the empty "thinking" tags in front
+    request = json.loads(reply)
+    if request["tool"] == "answer":            # the model decides that it has enough
+        print("Answer:", request["input"])
+        break
+    result = tools.get(request["tool"], {}).get(str(request["input"]), "not found")
+    print(f"Step {step}: {request['tool']}({request['input']}) = {result}")
+    chat += [{"role": "assistant", "content": reply}, {"role": "user", "content": "Result: " + result}]</pre>
+<h3>What it prints</h3>
+<pre>Step 1: get_order(48213) = Luna desk lamp
+Step 2: find_shop(Luna desk lamp) = Harbour Street
+Step 3: opening_hours(Harbour Street) = 10:00 to 18:00
+Answer: You can come until 18:00 today.</pre></details>
+<p>Now ask about order 77120. Then ask only “Which lamp is in order 77120?”, and count the steps.</p>
+<p>To repeat the test with 60 questions, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/agent-loop/loop_test.py">loop_test.py</a> from the lesson’s folder. It takes about 30 minutes for Qwen3-4B and 11 for SmolLM2-1.7B on 2 CPU cores.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: count steps, not questions</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p><b>The cost grows with every step.</b> A question with three tools read 2,208 tokens over four calls. Its last chat was only 605 tokens long. The rest is the same text, read again. A <a href="../context/index.html#in-production">prompt cache</a> makes that part cheaper.</p>
+<p><b>How you show the results matters.</b> We gave SmolLM2-1.7B the same results as short notes under the question, not as a growing chat. With two tools it went from 7 to 20 of 20. With three it stayed at 0.</p>
+<p><b>Don’t give the model a choice it doesn’t need.</b> If the lookups always come in the same order, put them in one tool. Three steps become one.</p>
+<p><b>Log each step</b>: the request, the result and the tokens. “Wrong answer” tells you little. “It asked for the opening hours first” tells you where to look.</p></div>
+<div><p class="cap">Tokens read for one question, all calls together, Qwen3-4B</p>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3.6em"><p>One tool, two calls</p><div><i style="width:46.1%;background:var(--blue)"></i></div><b>1,018</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3.6em"><p>Two tools, three calls</p><div><i style="width:71.5%;background:var(--blue)"></i></div><b>1,579</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3.6em"><p>Three tools, four calls</p><div><i style="width:100.0%;background:var(--blue)"></i></div><b>2,208</b></div>
+<p class="cap" style="margin-top:26px">SmolLM2-1.7B with two tools, right answers of 20</p>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>Results as a growing chat</p><div><i style="width:35.0%;background:var(--amber)"></i></div><b>7</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>Results as notes under the question</p><div><i style="width:100.0%;background:var(--green)"></i></div><b>20</b></div></div></div>
+<p class="note">Measured on 29 December 2026 with 4-bit versions of both models, at temperature 0. About 475 of the tokens in each Qwen3-4B call are the instructions and the worked examples. Tokens are for one question of each kind.</p></div></section>
+
+<section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in Agents:</b> what ends the loop, and what happens if nothing does. Not ready yet.</p>
+<p style="margin:0">Measured on 29 December 2026 with <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a> and <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF">SmolLM2-1.7B-Instruct</a>. <a href="../tool-calling/index.html">Previous lesson: Tool calling</a>. <a href="../../index.html">All lessons</a></p></div></footer>
+<script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>

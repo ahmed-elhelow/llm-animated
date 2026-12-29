@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The agent loop: سؤال واحد، وخطوات كثيرة | LLMs, animated</title>
+<meta name="claude:search" content="Arabic version of a short lesson on the agent loop: the model asks for a tool, the code runs it, the result goes back, and this repeats until the model can answer. It has a step-by-step animation, a tool with real runs of two models, a test with 60 questions, code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="كيف يجيب الـ agent عن سؤال يحتاج إلى عدة أدوات: رسم متحرك خطوة بخطوة، وتجارب حقيقية لنموذجين، والـ loop في 15 سطرًا من Python، وسؤالان للمراجعة.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/agent-loop/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/agent-loop/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/agent-loop/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/agent-loop/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="The agent loop: سؤال واحد، وخطوات كثيرة | LLMs, animated">
+<meta property="og:description" content="كيف يجيب الـ agent عن سؤال يحتاج إلى عدة أدوات: رسم متحرك خطوة بخطوة، وتجارب حقيقية لنموذجين، والـ loop في 15 سطرًا من Python، وسؤالان للمراجعة.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/agent-loop/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/agent-loop.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span>Agents، الدرس 2 من 7<a class="lang" href="../../../lessons/agent-loop/index.html" lang="en" hreflang="en">English</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:88%;font-size:17px;line-height:1.45}.msg.u{background:#284a94;margin-left:auto;border-bottom-right-radius:3px}.msg.a{border-bottom-left-radius:3px}
+.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+</style>
+<header class="stage band"><div class="in">
+<h1>The agent loop: سؤال واحد، وخطوات كثيرة</h1>
+<p style="font-size:19px;color:#dbe3f8">يريد عميل أن يشتري اليوم المصباح الذي كان في طلبية قديمة، ويسأل حتى أي ساعة يستطيع الحضور. لا يوجد جدول واحد فيه الإجابة. الطلبية تدل على المصباح، والمصباح يدل على الفرع، والفرع يدل على المواعيد. كيف يمر النموذج بالثلاثة؟</p>
+<div class="two"><div><h3>أداة واحدة، ثم الإجابة</h3><p class="msg u" dir="ltr" lang="en">I want to buy the lamp from order 48213 again today. Until what time can I come?</p><p class="msg a bad" dir="ltr" lang="en">The Luna desk lamp from order 48213 is available until 8:00 PM today.</p></div>
+<div><h3>النموذج نفسه، داخل loop</h3><p class="msg u" dir="ltr" lang="en">I want to buy the lamp from order 48213 again today. Until what time can I come?</p><p class="msg a good" dir="ltr" lang="en">You can come until 18:00 today.</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">إجابات حقيقية من <bdi class="nw" dir="ltr">Qwen3-4B</bdi>، وهو نموذج صغير مفتوح، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. مع أداة واحدة فقط، اخترع مواعيد في الأسئلة الـ 20 كلها من هذا النوع. المتجر من تأليفنا.</p>
+</div></header>
+
+
+<style>
+.scene{max-width:1000px;margin:0 auto 18px}.ask{background:#284a94;border-radius:10px;padding:10px 16px;font-weight:600;margin:0 0 14px;max-width:none}
+#tb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}#tb>div{background:var(--card);border:2px solid transparent;border-radius:10px;padding:11px 14px;transition:border-color .4s,opacity .4s}#tb b{font-size:15px;color:var(--mute)}#tb p{margin:5px 0 0;padding:2px 7px;border-radius:5px;font-size:14.5px;line-height:1.4;display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;transition:background .4s}#tb .on{border-color:var(--amber)}#tb .no{border-color:var(--red)}#tb .hit{background:#1c5f3c}
+#log{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px}#log li{background:var(--track);border-radius:8px;padding:8px 14px;min-height:42px;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:15.5px;line-height:1.6}#log .off{background:none;box-shadow:inset 0 0 0 2px #2c3a69}#log .bad span{color:#ffb3b3}#log code{font-size:14.5px}#log mark{background:#ffd694;color:#0b1530;border-radius:3px;padding:0 3px;font-weight:700}
+.end{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}#cnt{margin:0;font-weight:700;color:#a9c4ff}.ans{border-radius:10px;padding:10px 16px;font-size:17px;font-weight:600;line-height:1.4;min-height:46px;margin:0;max-width:none;transition:background .4s}.ans.off{box-shadow:inset 0 0 0 2px #2c3a69;color:var(--mute);font-weight:400}.ans.good{background:#1c7a46}.ans.bad{background:#a33434}
+@media(max-width:760px){.ask{font-size:15.5px;padding:8px 13px;margin-bottom:8px;line-height:1.4}#tb{grid-template-columns:1fr;gap:5px;margin-bottom:8px}#tb>div{padding:5px 11px;display:grid;grid-template-columns:4.2em minmax(0,1fr);align-items:center}#tb b{font-size:14px}#tb p{margin:0;font-size:14px;padding:2px 6px}#tb p:last-child{display:none}#log{gap:5px;margin-bottom:8px}#log li{min-height:58px;padding:5px 12px;font-size:14.5px;align-content:center}#log code{font-size:13.5px}#log li code,#log li span{width:100%}.end{grid-template-columns:1fr;gap:5px}.ans{font-size:16px;padding:8px 13px}}
+</style>
+<section class="stage band anim" aria-label="الرسم المتحرك" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">شاهد الـ loop وهو يدور</h2>
+<div class="scene" id="scene"><p class="ask" id="ask" dir="ltr" lang="en"></p><div id="tb" dir="ltr" lang="en"></div><ol id="log" dir="ltr" lang="en"></ol><div class="end"><p class="ans off" id="ans" dir="auto"></p><p id="cnt"></p></div></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">السابق</button><button id="play">تشغيل</button><button class="ghost" id="next">التالي</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="خطوة الرسم المتحرك"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>أربعة مصطلحات تحتاج إليها</h2>
+<dl class="terms">
+<div><dt>Agent</dt><dd>برنامج يترك للنموذج اختيار الخطوة التالية، مرة بعد مرة، حتى تنتهي المهمة.</dd></div>
+<div><dt>Agent loop</dt><dd>الجزء الذي يتكرر: النموذج يطلب أداة، والكود ينفّذها، والنتيجة تعود إلى النموذج.</dd></div>
+<div><dt>Step</dt><dd>خطوة: دورة واحدة من الـ loop، فيها استدعاء واحد للنموذج وأداة واحدة.</dd></div>
+<div><dt>Stop condition</dt><dd>شرط التوقف: ما ينهي الـ loop. يقول النموذج إنه يستطيع الإجابة، أو يقول الكود إن الخطوات كافية.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>ما وراء الرسم</h2>
+<ul class="more">
+<li><b>الـ loop كود عادي.</b> جملة <code>for</code> تستدعي النموذج، وتنفّذ <a href="../tool-calling/index.html">tool call</a> واحدًا، وتضيف النتيجة إلى المحادثة. النموذج لا يرى الـ loop أبدًا.</li>
+<li><b>لم يكتب أحد ترتيب الخطوات.</b> يختار النموذج كل خطوة مما قرأه حتى الآن. هذا هو الفرق بين الـ agent وبرنامج ثابت الخطوات.</li>
+<li><b>كل خطوة تقرأ كل شيء من جديد.</b> النموذج لا يتذكر شيئًا بين الاستدعاءات، كما في <a href="../context/index.html">درس Context</a>. لذلك يجب أن تحمل المحادثة كل النتائج.</li>
+</ul></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.lab{font-weight:700;margin:0 0 8px}.got{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px 28px;margin:8px 0 16px}.got>div{background:var(--card);border-radius:12px;padding:16px 20px;min-height:8em}.got h3{font-size:15px;color:var(--mute);font-weight:600}.got p{margin:0;font-size:18px;line-height:1.45}
+</style>
+<style>#tr{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:7px;min-height:12em;align-content:start}#tr li{background:var(--card);border-radius:8px;padding:9px 15px;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:16px}#tr code{font-size:14.5px}#tr .good{background:#1c7a46;font-weight:600}#tr .bad{background:#a33434;font-weight:600}</style>
+<section class="stage band"><div class="in"><h2>أعطِ الـ loop سؤالًا</h2>
+<p class="lab">السؤال</p><div class="pick2" id="qs" role="group" aria-label="السؤال"></div>
+<p class="lab">النموذج</p><div class="pick2" id="ps" role="group" aria-label="النموذج"></div>
+<ol id="tr" dir="ltr" lang="en"></ol>
+<p id="sn" role="status" style="min-height:3.4em;color:#dbe3f8"></p>
+<p style="color:var(--mute);font-size:15px;margin:0">التجارب الـ 6 كلها حقيقية، عند <bdi class="nw" dir="ltr">temperature 0</bdi>، ومحفوظة مسبقًا. رأى النموذجان الـ prompt نفسه، وفيه مثال محلول لكل نوع من الأسئلة.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>كل خطوة إضافية فرصة جديدة للخطأ</h2>
+<p>سألنا النموذجين 60 سؤالًا: 20 تحتاج إلى أداة واحدة، و20 إلى أداتين، و20 إلى ثلاث. أجاب النموذج الأكبر عن الـ 60 كلها.</p>
+<p>بدا الأصغر بنفس الجودة مع أداة واحدة. مع أداتين أجاب عن 7. ومع ثلاث لم يجب عن أي سؤال.</p>
+<p>لم يفشل بشكل عشوائي. مع أداتين، توقفت الإجابات الخاطئة الـ 13 كلها قبل النهاية بخطوة واحدة. ومع ثلاث، بدأ 14 من 20 بالأداة الأخيرة، كما في الرسم.</p>
+<p style="color:var(--soft);font-size:15px">اختبار صغير ومرتب: عشر طلبيات، وصيغتان لكل نوع من الأسئلة، ومثال محلول من كل نوع في الـ prompt. من دون هذه الأمثلة، أجاب <bdi class="nw" dir="ltr">Qwen3-4B</bdi> عن 59 من 60. وفي السؤال الذي أخطأ فيه، بحث عن <bdi class="nw" dir="ltr">“Vega”</bdi> بدلًا من <bdi class="nw" dir="ltr">“Vega ceiling lamp”</bdi>. لذلك 20 من 20 لا تعني أنه لا يخطئ أبدًا.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">الإجابات الصحيحة، من 20 سؤالًا في كل صف</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
+<li><b>يجيب قبل أن ينتهي.</b> سؤال <bdi dir="ltr">“Where can I buy the lamp from order 48213 again?”</bdi> (أين أشتريه مرة أخرى؟) كانت إجابته <bdi dir="ltr">“The lamp from order 48213 is the Luna desk lamp.”</bdi>. الجملة صحيحة، لكنها ليست إجابة.</li>
+<li><b>خطوة فاشلة تصبح إجابة واثقة.</b> قالت الأداة <bdi class="nw" dir="ltr">“not found”</bdi>. فقال النموذج للعميل <bdi dir="ltr">“The lamp from order 77120 is not in stock.”</bdi>، أي إن المصباح غير متوفر. لم تقل أي أداة ذلك.</li>
+<li><b>الـ demo يعمل، والمهمة الحقيقية لا تعمل.</b> مع أداة واحدة، حصل النموذجان على 20 من 20. لم يظهر الفرق إلا في الأسئلة الأطول.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<p>هذا هو الرسم في صورة كود. في أول تشغيل يُحمَّل النموذج، وحجمه نحو 2.5 جيجابايت، ويحتاج إلى نحو 6 جيجابايت من الذاكرة. لا يحتاج إلى API key ولا إلى GPU. يستغرق التثبيت بضع دقائق ويحتاج إلى <bdi class="nw" dir="ltr">C++ compiler</bdi>، لأنه يبني <code>llama-cpp-python</code>.</p>
+<pre>pip install llama-cpp-python huggingface_hub</pre>
+<p><button id="copy">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py">import json
+from llama_cpp import Llama
+
+model = Llama.from_pretrained("Qwen/Qwen3-4B-GGUF", "Qwen3-4B-Q4_K_M.gguf", n_ctx=4096, verbose=False)
+
+# The shop's data. Each tool can look in one table only
+tools = {
+    "get_order": {"48213": "Luna desk lamp", "77120": "Oslo floor lamp"},
+    "find_shop": {"Luna desk lamp": "Harbour Street", "Oslo floor lamp": "Station Road"},
+    "opening_hours": {"Harbour Street": "10:00 to 18:00", "Station Road": "9:00 to 17:30"},
+}
+system = """You help customers of a lamp shop. Use one tool at a time, and wait for its result.
+- get_order: Get the lamp in an order. Input: order_id
+- find_shop: Find the shop that has a lamp in stock. Input: lamp
+- opening_hours: Get the opening hours of a shop. Input: shop
+When you know the answer, use the tool "answer" with a short sentence.
+Reply only with JSON: {"tool": "...", "input": "..."}
+/no_think"""
+question = "I want to buy the lamp from order 48213 again today. Until what time can I come?"
+chat = [{"role": "system", "content": system}, {"role": "user", "content": question}]
+
+for step in range(1, 9):                       # never more than 8 steps
+    out = model.create_chat_completion(chat, temperature=0, max_tokens=80, repeat_penalty=1.0)
+    reply = out["choices"][0]["message"]["content"]
+    reply = reply[reply.find("{"):]            # drop the empty "thinking" tags in front
+    request = json.loads(reply)
+    if request["tool"] == "answer":            # the model decides that it has enough
+        print("Answer:", request["input"])
+        break
+    result = tools.get(request["tool"], {}).get(str(request["input"]), "not found")
+    print(f"Step {step}: {request['tool']}({request['input']}) = {result}")
+    chat += [{"role": "assistant", "content": reply}, {"role": "user", "content": "Result: " + result}]</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>Step 1: get_order(48213) = Luna desk lamp
+Step 2: find_shop(Luna desk lamp) = Harbour Street
+Step 3: opening_hours(Harbour Street) = 10:00 to 18:00
+Answer: You can come until 18:00 today.</pre></details>
+<p>الآن اسأل عن الطلبية 77120. ثم اسأل فقط <bdi class="nw" dir="ltr">“Which lamp is in order 77120?”</bdi>، وعُدّ الخطوات.</p>
+<p>لتكرار اختبار الـ 60 سؤالًا، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/agent-loop/loop_test.py">loop_test.py</a> من مجلد الدرس. يستغرق نحو 30 دقيقة مع <bdi class="nw" dir="ltr">Qwen3-4B</bdi> و11 مع <bdi class="nw" dir="ltr">SmolLM2-1.7B</bdi> على معالج بنواتين.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: عُدّ الخطوات، لا الأسئلة</h2>
+<p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
+<div class="cols"><div><p><b>التكلفة تزيد مع كل خطوة.</b> سؤال يحتاج إلى ثلاث أدوات قرأ 2,208 من الـ tokens في أربعة استدعاءات. كان طول المحادثة الأخيرة 605 فقط. والباقي هو النص نفسه، يُقرأ من جديد. والـ <a href="../context/index.html#in-production">prompt cache</a> يجعل هذا الجزء أرخص.</p>
+<p><b>طريقة عرض النتائج مهمة.</b> أعطينا <bdi class="nw" dir="ltr">SmolLM2-1.7B</bdi> النتائج نفسها كملاحظات قصيرة تحت السؤال، لا كمحادثة تطول. مع أداتين انتقل من 7 إلى 20 من 20. ومع ثلاث بقي عند 0.</p>
+<p><b>لا تعطِ النموذج اختيارًا لا يحتاج إليه.</b> إذا كانت عمليات البحث تأتي دائمًا بالترتيب نفسه، فضعها في أداة واحدة. تصبح ثلاث خطوات خطوة واحدة.</p>
+<p><b>سجّل كل خطوة</b>: الطلب والنتيجة والـ tokens. عبارة “إجابة خاطئة” لا تخبرك بالكثير. أما “طلب المواعيد أولًا” فتدلك على مكان المشكلة.</p></div>
+<div><p class="cap">الـ tokens المقروءة لسؤال واحد، في كل الاستدعاءات معًا، <bdi class="nw" dir="ltr">Qwen3-4B</bdi></p>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3.6em"><p>أداة واحدة، استدعاءان</p><div><i style="width:46.1%;background:var(--blue)"></i></div><b>1,018</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3.6em"><p>أداتان، ثلاثة استدعاءات</p><div><i style="width:71.5%;background:var(--blue)"></i></div><b>1,579</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3.6em"><p>ثلاث أدوات، أربعة استدعاءات</p><div><i style="width:100.0%;background:var(--blue)"></i></div><b>2,208</b></div>
+<p class="cap" style="margin-top:26px"><bdi class="nw" dir="ltr">SmolLM2-1.7B</bdi> مع أداتين، الإجابات الصحيحة من 20</p>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>النتائج كمحادثة تطول</p><div><i style="width:35.0%;background:var(--amber)"></i></div><b>7</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>النتائج كملاحظات تحت السؤال</p><div><i style="width:100.0%;background:var(--green)"></i></div><b>20</b></div></div></div>
+<p class="note">القياس في 29 ديسمبر 2026 بنسختي <bdi class="nw" dir="ltr">4-bit</bdi> من النموذجين، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. نحو 475 من الـ tokens في كل استدعاء لنموذج <bdi class="nw" dir="ltr">Qwen3-4B</bdi> هي التعليمات والأمثلة المحلولة. والـ tokens محسوبة لسؤال واحد من كل نوع.</p></div></section>
+
+<section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">التالي في Agents:</b> ما الذي ينهي الـ loop، وماذا يحدث لو لم يُنهِه شيء. لم يجهز بعد.</p>
+<p style="margin:0">القياس في 29 ديسمبر 2026 باستخدام <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a> و<a href="https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF">SmolLM2-1.7B-Instruct</a>. <a href="../tool-calling/index.html">الدرس السابق: Tool calling</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/agent-loop/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>
