@@ -70,7 +70,7 @@
 <p style="color:var(--soft);margin-bottom:12px">الشيء نفسه، والمعلومة في اثنين</p><div class="res" id="r2"></div></div></div></section>
 
 <section class="band"><div class="in"><h2>شغّله بنفسك</h2>
-<p>يسأل هذا الكود عن بطاقة الهدايا بالطريقتين، ويطبع كل إجابة. يستغرق التثبيت بضع دقائق ويحتاج إلى مترجم <bdi class="nw" dir="ltr">C++</bdi>.</p>
+<p>يسأل هذا الكود عن بطاقة الهدايا بالطريقتين، ويطبع كل إجابة. يستغرق التثبيت بضع دقائق ويحتاج إلى <bdi class="nw" dir="ltr">C++ compiler</bdi>.</p>
 <pre>pip install llm-smollm2</pre>
 <p><button id="copy">انسخ الكود</button></p>
 <details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py">import glob, importlib.util, os
@@ -119,7 +119,7 @@ Ask with one chunk alone
   only 5:    A gift card is valid for 30 months.</pre></details>
 <p>بعد ذلك احذف المعلومة من chunk 2 وشغّله مرة أخرى. ولتكرار اختبار الـ 200 إجابة، استخدم <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/trace/trace_test.py">trace_test.py</a>، واستغرق 15 دقيقة على معالج بنواتين.</p></div></section>
 
-<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: احتفظ بما تحتاج إليه لإعادة الإجابة</h2>
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: احتفظ بما تحتاج إليه لتكرار التجربة</h2>
 <p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
 <div class="cols"><div><p><b>احفظ مع كل إجابة الـ chunks والـ prompt وإصدار النموذج بالضبط.</b> من دونها لا يمكنك طرح السؤال نفسه مرة أخرى.</p>
 <p><b>أعد السؤال عند temperature 0، بكل chunk وحده.</b> مع خمسة chunks، هذه خمسة calls قصيرة.</p>

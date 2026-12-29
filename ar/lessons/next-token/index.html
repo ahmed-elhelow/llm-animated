@@ -75,7 +75,7 @@
 #picks{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0;min-height:112px;align-content:flex-start}#picks i{font-style:normal;background:var(--track);border-radius:6px;padding:5px 10px;font-size:16px}#picks i.best{background:#1c7a46}#picks i.oth{background:none;box-shadow:inset 0 0 0 1px #5a6a9c;color:var(--mute)}
 </style>
 <section class="stage band"><div class="in"><h2>غيّر الـ temperature</h2>
-<div class="temp"><div><label for="t">الـ temperature: <span id="tv">0.7</span></label><input type="range" id="t" min="0" max="2" step="0.1" value="0.7">
+<div class="temp"><div><label for="t">الـ <bdi class="nw" dir="ltr">temperature</bdi>: <span id="tv">0.7</span></label><input type="range" id="t" min="0" max="2" step="0.1" value="0.7">
 <p id="tn" role="status" style="color:#dbe3f8;min-height:5em"></p></div>
 <div><div class="bars" id="tb" dir="ltr"></div></div></div>
 <p style="margin:22px 0 0"><button id="roll">اختر الكلمة التالية 20 مرة</button></p><div id="picks" dir="ltr" role="status"></div>
@@ -128,7 +128,7 @@ temperature 1.5
   chances: {' product': '23%', ' item': '20%', ' customer': '16%', ' seller': '15%', ' original': '15%', ' company': '11%'}
   8 picks: [' item', ' company', ' company', ' product', ' product', ' customer', ' company', ' item']</pre></details>
 <p>احذف السطر <code>random.seed(1)</code> وشغّله مرتين. النسب تبقى كما هي، والاختيارات تتغير.</p>
-<p>لتشغيل النموذج الكامل على جهازك، استخدم <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/next-token/real_model.py">real_model.py</a>. لا يحتاج إلى API key، لكن التثبيت يستغرق بضع دقائق ويحتاج إلى مترجم <bdi class="nw" dir="ltr">C++</bdi>.</p></div></section>
+<p>لتشغيل النموذج الكامل على جهازك، استخدم <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/next-token/real_model.py">real_model.py</a>. لا يحتاج إلى API key، لكن التثبيت يستغرق بضع دقائق ويحتاج إلى <bdi class="nw" dir="ltr">C++ compiler</bdi>.</p></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: إعداد top-p، والتحقق مما يخرج</h2>
 <p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>

@@ -89,13 +89,13 @@
 <div><p style="color:var(--soft);margin-bottom:12px">الإجابات الصحيحة، من 300</p><div class="res" id="res"></div></div></div></section>
 
 <section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
-<li><b>يجيب عن سؤال لا تجيب عنه أي صفحة.</b> لا توجد في المتجر صفحة عن المصابيح الكهربائية (bulbs). ومع ذلك أعاد البحث أقرب صفحة، وهي Repairs، فكتب النموذج <bdi class="nw" dir="ltr">“A new lamp is 25 euros.”</bdi></li>
+<li><b>يجيب عن سؤال لا تجيب عنه أي صفحة.</b> لا توجد في المتجر صفحة عن اللمبات (bulbs). ومع ذلك أعاد البحث أقرب صفحة، وهي Repairs، فكتب النموذج <bdi class="nw" dir="ltr">“A new lamp is 25 euros.”</bdi></li>
 <li><b>عدّل الصفحة، تتغير الإجابة.</b> غيّرنا 25 إلى 40 في الصفحة وسألنا مرة أخرى. أجاب النموذج نفسه 40 يورو. لم يدرّبه أحد من جديد.</li>
 <li><b>يخطئ، ويبدو واثقًا.</b> مع صفحة Delivery كتب <bdi class="nw" dir="ltr">“A repair can cost 20 euros”</bdi>، ولم تظهر أي إشارة إلى أن شيئًا ناقص.</li>
 </ul></div></section>
 
 <section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
-<p>هذا هو الرسم في صورة كود: ابحث، ألصق، اسأل. لا يحتاج إلى API key ولا إلى GPU. يستغرق التثبيت بضع دقائق ويحتاج إلى مترجم <bdi class="nw" dir="ltr">C++</bdi>، لأنه يبني <code>llama-cpp-python</code>.</p>
+<p>هذا هو الرسم في صورة كود: ابحث، ألصق، اسأل. لا يحتاج إلى API key ولا إلى GPU. يستغرق التثبيت بضع دقائق ويحتاج إلى <bdi class="nw" dir="ltr">C++ compiler</bdi>، لأنه يبني <code>llama-cpp-python</code>.</p>
 <pre>pip install fastembed llm-smollm2</pre>
 <p><button id="copy">انسخ الكود</button></p>
 <details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py">import glob, importlib.util, os

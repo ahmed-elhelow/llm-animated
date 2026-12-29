@@ -136,7 +136,7 @@ call 3: new message 13, model reads 91, total read 185
 call 4: new message 11, model reads 119, total read 304
 call 5: new message 8, model reads 142, total read 446</pre></details>
 <p>جرّب الآن طريقة أرخص. غيّر <code>chat[:i + 1]</code> إلى <code>chat[max(0, i - 4):i + 1]</code>، فتُرسَل آخر خمس رسائل فقط، وانظر عند أي call يتوقف النمو.</p>
-<p>لترى نموذجًا حقيقيًّا ينسى، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/context/forgetting.py">forgetting.py</a> من مجلد الدرس. لا يحتاج إلى API key، لكن التثبيت يستغرق بضع دقائق ويحتاج إلى مترجم <bdi class="nw" dir="ltr">C++</bdi>.</p>
+<p>لترى نموذجًا حقيقيًّا ينسى، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/context/forgetting.py">forgetting.py</a> من مجلد الدرس. لا يحتاج إلى API key، لكن التثبيت يستغرق بضع دقائق ويحتاج إلى <bdi class="nw" dir="ltr">C++ compiler</bdi>.</p>
 <p style="color:var(--soft);font-size:15px">هذه الأعداد لنص الرسائل فقط. المحادثة الحقيقية تضيف بضعة tokens حول كل رسالة. وكثير من مقدمي الخدمة يخفضون سعر البداية التي قُرئت منذ قليل، ويسمى ذلك prompt caching. هذا يقلل السعر، لكن تلك الـ tokens ما زالت تشغل مكانًا في الـ window.</p></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: ضع ما يتغير في النهاية</h2>

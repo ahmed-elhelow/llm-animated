@@ -18,7 +18,7 @@ window.lessonWords = {
   "Is that link really what matters?": "هل هذا الرابط هو المهم فعلًا؟",
   "Back to the first sentence. We cut the link from “to” to “Sara” in all heads, and Sara falls from 84% to 0.1%.": "نعود إلى الجملة الأولى. قطعنا الرابط بين \u2066“to”\u2069 و\u2066“Sara”\u2069 في كل الـ \u2066heads\u2069، فنزلت \u2066Sara\u2069 من 84% إلى 0.1%.",
   "Cutting “shop” changes almost nothing": "قطع الرابط مع \u2066“shop”\u2069 لا يغير شيئًا تقريبًا",
-  "Sara stays at 85%. So the prediction depends on the link to “Sara”, and not on just any link.": "تبقى \u2066Sara\u2069 عند 85%. أي أن التوقع يعتمد على الرابط مع \u2066“Sara”\u2069، لا على أي رابط آخر.",
+  "Sara stays at 85%. So the prediction depends on the link to “Sara”, and not on just any link.": "تبقى \u2066Sara\u2069 عند 85%. أي أن المهم هنا هو الرابط مع \u2066“Sara”\u2069، وليس كل رابط مثله.",
   "No link is cut.": "لا يوجد رابط مقطوع.",
   "Without the link to “{0}”, {1} goes from {2} to {3}. ": "من دون الرابط مع \u2066“{0}”\u2069، تنتقل نسبة \u2066{1}\u2069 من {2} إلى {3}. ",
   "It hardly matters here.": "لا أثر له تقريبًا هنا.",
