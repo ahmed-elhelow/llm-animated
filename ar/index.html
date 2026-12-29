@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLMs, animated: كيف تعمل نماذج اللغة</title>
+<meta name="claude:search" content="Home page of a free set of short animated lessons on how language models work. It lists the lessons by track and links to each one, plus animated posts about RAG problems. White page with a navy opening panel.">
+<meta name="description" content="دروس قصيرة متحركة تشرح كيف تعمل نماذج اللغة: الـ tokens والـ attention والـ embeddings والـ RAG. مجانية، ومعها كود تشغّله بنفسك.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/ar/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="LLMs, animated: كيف تعمل نماذج اللغة">
+<meta property="og:description" content="دروس قصيرة متحركة تشرح كيف تعمل نماذج اللغة: الـ tokens والـ attention والـ embeddings والـ RAG. مجانية، ومعها كود تشغّله بنفسك.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css"></head><body>
+<nav class="top"><a href="index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span><a href="https://github.com/ahmed-elhelow/llm-animated">GitHub</a><a class="lang" href="../index.html" lang="en" hreflang="en">English</a></span></nav>
+<style>
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px 64px;align-items:center}
+.go{display:inline-block;background:#fff;color:#0b1530!important;font-weight:700;text-decoration:none;padding:13px 20px;border-radius:8px;margin-top:6px}
+.flow{font-weight:700;font-size:clamp(17px,2.4vw,22px)}.flow span{display:block;font-size:15px;font-weight:400;color:var(--mute);margin:0 0 6px}
+.flow div{display:grid;grid-template-columns:.8fr .8fr 1.2fr .9fr 1fr;gap:6px;margin-bottom:20px}.flow b{padding:14px 2px;text-align:center;border-radius:8px;background:#284a94}.flow b:nth-child(even){background:#5b46ad}
+.flow .n b{background:none;box-shadow:inset 0 0 0 2px var(--green);color:var(--green)}.flow .s{display:block;background:var(--track);border-radius:8px;padding:14px;text-align:center}
+.flow .w b,.flow .n b{animation:pop 7s infinite both;animation-delay:calc(var(--i)*.22s)}.flow .n b{animation-delay:calc(1.6s + var(--i)*.22s)}
+@keyframes pop{0%{opacity:.12;transform:translateY(-10px)}7%,90%{opacity:1;transform:none}100%{opacity:.12}}
+</style>
+<header class="stage band"><div class="in hero"><div>
+<h1>كيف تعمل نماذج اللغة، فكرة واحدة في كل رسم متحرك</h1>
+<p style="font-size:19px;color:#dbe3f8">كل درس يأخذ فكرة واحدة ويشرحها من الصفر: المشكلة، ورسم متحرك تتابعه خطوة بخطوة، وكود تشغّله، وسؤالان تختبر بهما نفسك. تحتاج فقط إلى القليل من Python.</p>
+<p style="color:#dbe3f8">النتائج من تجارب حقيقية، وحدودها مكتوبة بجانبها، والكود متاح. درسان متاحان بالعربية حتى الآن، والبقية بالإنجليزية.</p>
+<a class="go" href="lessons/tokens/index.html">ابدأ بدرس Tokens</a><a class="go alt" href="#rag">اذهب إلى RAG</a></div>
+<div class="flow" role="img" aria-label="السؤال أين طلبي يُقطَّع إلى خمسة tokens، وكل token يصبح رقمًا">
+<span>ما تكتبه</span><div class="s">أين طلبي؟</div>
+<span>بعد التقطيع إلى tokens</span><div class="w" id="w"><b style="--i:0">أ</b><b style="--i:1">ين</b><b style="--i:2">طل</b><b style="--i:3">بي</b><b style="--i:4">؟</b></div>
+<span>ما يصل إلى النموذج</span><div class="n" id="n" style="margin:0"><b style="--i:0">1668</b><b style="--i:1">2365</b><b style="--i:2">175249</b><b style="--i:3">6534</b><b style="--i:4">11388</b></div></div></div></header>
+
+<style>.tr{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:14px 48px;padding:34px 0;border-top:1px solid var(--line)}.tr:first-child{border:0;padding-top:0}.tr>div>p{color:var(--soft);font-size:16px}
+.ls{list-style:none;margin:0;padding:0}.ls li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}.ls li:first-child{padding-top:0}.ls li:last-child{border:0}
+.ls b{font-size:19px;display:block}.ls span{color:var(--soft)}.ls em{font-style:normal;font-size:15px;color:var(--soft)}.ls a{font-size:19px;font-weight:700}.go.alt{background:none;color:#fff!important;box-shadow:inset 0 0 0 1px #5a6a9c;margin-inline-start:8px}@media(max-width:380px){.go.alt{margin-inline-start:0}}
+@media(max-width:640px){.tr{grid-template-columns:1fr}}</style>
+<main class="band"><div class="in" id="tracks">
+<section class="tr"><div><h2>الأساسيات</h2><p>ما يحدث بين سؤالك والإجابة.</p></div><ol class="ls">
+  <li class="on"><div><a href="lessons/tokens/index.html"><bdi>Tokens</bdi></a><span style="display:block">كيف يقرأ النموذج النص؟</span></div><em>6 دقائق</em></li>
+  <li class="on"><div><a href="../lessons/next-token/index.html" hreflang="en"><bdi>Next token</bdi></a><span style="display:block">كيف يكتب إجابته؟</span></div><em>6 دقائق<br>بالإنجليزية</em></li>
+  <li class="on"><div><a href="../lessons/context/index.html" hreflang="en"><bdi>Context and memory</bdi></a><span style="display:block">لماذا ينسى، ولماذا تكلّف المحادثات الطويلة أكثر؟</span></div><em>7 دقائق<br>بالإنجليزية</em></li>
+  <li class="on"><div><a href="../lessons/attention/index.html" hreflang="en"><bdi>Attention</bdi></a><span style="display:block">كيف يربط الكلمات بعضها ببعض؟</span></div><em>8 دقائق<br>بالإنجليزية</em></li></ol></section>
+<section class="tr" id="rag"><div><h2>RAG</h2><p><bdi>Retrieval-augmented generation</bdi>: أن يجيب النموذج من مستنداتك أنت.</p></div><ol class="ls">
+  <li class="on"><div><a href="lessons/embeddings/index.html"><bdi>Embeddings</bdi></a><span style="display:block">كيف يتحول المعنى إلى أرقام؟</span></div><em>7 دقائق</em></li>
+  <li class="on"><div><a href="../lessons/rag/index.html" hreflang="en"><bdi>The idea of RAG</bdi></a><span style="display:block">كيف يجيب النموذج من مستند لم يره من قبل؟</span></div><em>7 دقائق<br>بالإنجليزية</em></li>
+  <li class="on"><div><a href="../lessons/chunking/index.html" hreflang="en"><bdi>Chunking</bdi></a><span style="display:block">كيف تقسّم مستندًا إلى قطع؟</span></div><em>7 دقائق<br>بالإنجليزية</em></li>
+  <li class="on"><div><a href="../lessons/filtered-search/index.html" hreflang="en"><bdi>Filtered search</bdi></a><span style="display:block">لماذا قد يعود البحث شبه فارغ عند إضافة فلتر؟</span></div><em>7 دقائق<br>بالإنجليزية</em></li>
+  <li class="on"><div><a href="../lessons/reranking/index.html" hreflang="en"><bdi>Reranking</bdi></a><span style="display:block">متى تفيد نظرة ثانية على النتائج؟</span></div><em>7 دقائق<br>بالإنجليزية</em></li>
+  <li class="on"><div><a href="../lessons/measuring-retrieval/index.html" hreflang="en"><bdi>Measuring retrieval</bdi></a><span style="display:block">كيف تعرف أن البحث وجد القطعة الصحيحة؟</span></div><em>7 دقائق<br>بالإنجليزية</em></li>
+  <li class="on"><div><a href="../lessons/trace/index.html" hreflang="en"><bdi>Trace a wrong answer</bdi></a><span style="display:block">أي قطعة تسببت فيها؟</span></div><em>5 دقائق<br>بالإنجليزية</em></li></ol></section>
+<section class="tr"><div><h2>القادم</h2><p>مساران آخران مخطط لهما.</p></div><ol class="ls">
+  <li class=""><div><b>Agents</b><span style="display:block">نماذج تستخدم أدوات وتعمل على خطوات</span></div><em>مخطط له</em></li>
+  <li class=""><div><b>Fine-tuning</b><span style="display:block">تعليم النموذج سلوكًا جديدًا</span></div><em>مخطط له</em></li></ol></section>
+</div></main>
+
+<style>.posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 48px;margin:18px 0 0;padding:0;list-style:none}.posts li{padding:14px 0;border-top:1px solid var(--line)}.posts a{font-weight:700;font-size:18px}.posts span{display:block;color:var(--soft);font-size:16px}.field{background:var(--field)}</style>
+<section class="band field"><div class="in"><h2>تعرف الأساسيات بالفعل؟</h2><p>كل منشور من هذه المنشورات المتحركة على LinkedIn، وهي بالإنجليزية، يوضح طريقة واحدة يخطئ بها نظام RAG. ودروس RAG في الأعلى تشرح الأفكار التي وراءها.</p><ul class="posts" id="posts">
+  <li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7542215798463811585/"><bdi>One added line re-embeds every chunk</bdi></a><span>القطع ثابتة الحجم تتحرك كلها عندما يتغير النص الذي قبلها.</span></li>
+  <li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7542869400542941184/"><bdi>You asked for 10 results and got 4</bdi></a><span>الفلتر يعمل بعد أن يختار البحث مرشحيه.</span></li>
+  <li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7540887049889845248/"><bdi>Is it your reranker?</bdi></a><span>فحصان قبل أن تلوم الـ reranker.</span></li>
+  <li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7540480584939139072/"><bdi>Ranking is not answerability</bdi></a><span>أقرب قطعة قد لا تحتوي على الإجابة.</span></li>
+  <li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7533465894862389249/"><bdi>Grounded is not the same as correct</bdi></a><span>قد تنقل الإجابة بأمانة من مستند قديم.</span></li>
+</ul></div></section>
+<footer class="band"><div class="in"><p style="margin:0">متاح مجانًا للقراءة وإعادة الاستخدام مع ذكر المصدر (<a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/LICENSE-CONTENT.md" class="nw">CC BY 4.0</a>). إعداد <bdi>Ahmed Elhelow</bdi> <span class="nw">(<a href="https://www.linkedin.com/in/ahmed-elhelow-489b99197/">LinkedIn</a>، <a href="https://github.com/ahmed-elhelow">GitHub</a>)</span>. وجدت خطأ؟ <a href="https://github.com/ahmed-elhelow/llm-animated/issues">اكتب لنا على GitHub</a>. تُحسب الزيارات من دون cookies، باستخدام <a href="https://www.goatcounter.com/">GoatCounter</a>.</p></div></footer>
+<script src="../assets/visits.js"></script></body></html>
