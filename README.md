@@ -17,8 +17,21 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | [Reranking](lessons/reranking/) | When does a second look at the results help? | Ready |
 | [Measuring retrieval](lessons/measuring-retrieval/) | How do you know it found the right piece? | Ready |
 | [Trace a wrong answer](lessons/trace/) | Which chunk caused it? | Ready |
+| Tool calling | How does a model use a tool it can’t run itself? | Planned |
+| The agent loop | How does one question become many steps? | Planned |
+| When to stop | What ends the loop, and what if nothing does? | Planned |
+| Agent memory | What does it keep after the chat ends? | Planned |
+| Human approval | Which actions should wait for a person? | Planned |
+| Prompt injection | What if a document gives the agent orders? | Planned |
+| Testing agents | The result is wrong. Which step went wrong? | Planned |
+| Do you need it? | A better prompt, RAG, or fine-tuning? | Planned |
+| Training data | What makes a good example, and how many do you need? | Planned |
+| LoRA | How do you train a big model by changing a small part? | Planned |
+| QLoRA | How does the training fit on one GPU? | Planned |
+| When to stop training | When does it start memorizing the examples? | Planned |
+| Before and after | What got better, and what got worse? | Planned |
 
-The first four are the Foundations track. The other seven are the RAG track. Agents and fine-tuning come next.
+The first four are the Foundations track, and the next seven are the RAG track. Agents (seven lessons) and fine-tuning (six) are planned, and their lists may change.
 
 ## Run it locally
 
