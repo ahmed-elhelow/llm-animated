@@ -1,5 +1,26 @@
 {
 const here = document.currentScript.src;
+// The words. The Arabic page loads its own from ar/lessons/tokens/text.js
+const T = window.lessonText || {
+  start: ['You type one word', 'To you, “overbooked” is a single word.'],
+  letters: ['It starts as ten letters', 'The tokenizer begins with the smallest pieces and looks at every pair of neighbours.'],
+  merge: (a, b) => `${a} + ${b} becomes ${a + b}`,
+  first: r => `Of all the pairs here, this one is highest on the ranked list, at number ${r}.`,
+  later: (n, r) => `Merge ${n} of 7. Number ${r} on the list is the best pair left.`,
+  stop: ['No listed pair is left, so it stops', 'One word is now three tokens: over, book and ed.'],
+  number: ['Each token gets its number', 'The number is the token’s place in the vocabulary.'],
+  gone: ['The model sees only the numbers', 'From here on, the letters are gone.'],
+  count: n => n + (n === 1 ? ' token' : ' tokens'),
+  loading: 'Loading the vocabulary, 2.3 MB…',
+  failed: 'The vocabulary did not load. Check your connection and try again.',
+  quiz: [
+    { q: 'You send the same text to a model that has a different tokenizer. What can change?',
+      o: ['The meaning of the text', 'The number of tokens, and so the cost', 'Nothing, because a token is always one word'],
+      y: 'Each tokenizer has its own vocabulary, so the same text can be cut into fewer or more pieces. The Arabic message above went from 37 tokens to 20.' },
+    { q: 'Why can a model get the number of r’s in “ strawberry” wrong?',
+      o: ['It gets one number for the whole word, not its letters', 'It reads the letters but skips the repeated ones', 'The word is not in its vocabulary'],
+      y: 'The word is in the vocabulary, as a single token. The model never receives the letters, so it has to have learned the spelling.' }] };
+
 // 1. The two messages, cut exactly as the tokenizer cuts them
 chips($('en'), ['I',' was',' charged',' twice',' for',' my',' order','.',' Please',' send',' me',' a',' refund','.']);
 chips($('ar'), ['تم',' خص','م',' الم','بلغ',' مرت','ين',' على',' طل','بي','.',' من',' فض','لك',' أ','عد',' لي',' الم','بلغ','.']);
@@ -11,13 +32,12 @@ const merges = [
   ['o','k',525,'o ver b o ok ed'], ['o','ok',762,'o ver b ook ed'], ['o','ver',2898,'over b ook ed'], ['b','ook',3092,'over book ed']];
 const word = 'overbooked', ids = { over: 2898, book: 3092, ed: 295 };
 const steps = [
-  { g: word, t: 'You type one word', d: 'To you, “overbooked” is a single word.' },
-  { g: [...word].join(' '), t: 'It starts as ten letters', d: 'The tokenizer begins with the smallest pieces and looks at every pair of neighbours.' },
-  ...merges.map(([a, b, r, g], n) => ({ g, hot: a + b, t: `${a} + ${b} becomes ${a + b}`,
-    d: n === 0 ? `Of all the pairs here, this one is highest on the ranked list, at number ${r}.` : `Merge ${n + 1} of 7. Number ${r} on the list is the best pair left.` })),
-  { g: 'over book ed', done: 1, t: 'No listed pair is left, so it stops', d: 'One word is now three tokens: over, book and ed.' },
-  { g: 'over book ed', done: 1, num: 1, t: 'Each token gets its number', d: 'The number is the token’s place in the vocabulary.' },
-  { g: 'over book ed', done: 1, num: 1, gone: 1, t: 'The model sees only the numbers', d: 'From here on, the letters are gone.' }];
+  { g: word, say: T.start },
+  { g: [...word].join(' '), say: T.letters },
+  ...merges.map(([a, b, r, g], n) => ({ g, hot: a + b, say: [T.merge(a, b), n === 0 ? T.first(r) : T.later(n + 1, r)] })),
+  { g: 'over book ed', done: 1, say: T.stop },
+  { g: 'over book ed', done: 1, num: 1, say: T.number },
+  { g: 'over book ed', done: 1, num: 1, gone: 1, say: T.gone }];
 
 const fig = $('fig'), W = 44, GAP = 14, svg = (n, a, p) => { const e = document.createElementNS('http://www.w3.org/2000/svg', n); for (const k in a) e.setAttribute(k, a[k]); p.append(e); return e; };
 const boxes = [...word].map(() => svg('rect', { y: 40, height: 72, rx: 10, width: W, x: 0 }, fig));
@@ -40,7 +60,7 @@ function draw(at) {
     });
     x += g.length * W + GAP; k += g.length;
   });
-  $('st').textContent = s.t; $('sd').textContent = s.d;
+  [$('st').textContent, $('sd').textContent] = s.say;
 }
 makePlayer(steps.length, draw, n => n < 2 || n > 8 ? 3200 : 2600, fig);
 
@@ -49,20 +69,14 @@ let encode;
 const show = () => {
   const t = encode($('mine').value); $('out').textContent = '';
   chips($('out'), t.slice(0, 2000).map(x => x.text)); $('ids').textContent = t.slice(0, 2000).map(x => x.id).join(' ');
-  $('cnt').textContent = t.length + (t.length === 1 ? ' token' : ' tokens');
+  $('cnt').textContent = T.count(t.length);
 };
 $('load').onclick = async () => {
-  $('load').disabled = true; $('cnt').textContent = 'Loading the vocabulary, 2.3 MB…';
+  $('load').disabled = true; $('cnt').textContent = T.loading;
   try { encode = await (await import(new URL('../../assets/bpe.js', here))).loadTokenizer(); $('load').hidden = true; show(); $('mine').addEventListener('input', show); }
-  catch { $('cnt').textContent = 'The vocabulary did not load. Check your connection and try again.'; $('load').disabled = false; }
+  catch { $('cnt').textContent = T.failed; $('load').disabled = false; }
 };
 
 // 4. Questions
-makeQuiz([
-  { q: 'You send the same text to a model that has a different tokenizer. What can change?', a: 1,
-    o: ['The meaning of the text', 'The number of tokens, and so the cost', 'Nothing, because a token is always one word'],
-    y: 'Each tokenizer has its own vocabulary, so the same text can be cut into fewer or more pieces. The Arabic message above went from 37 tokens to 20.' },
-  { q: 'Why can a model get the number of r’s in “ strawberry” wrong?', a: 0,
-    o: ['It gets one number for the whole word, not its letters', 'It reads the letters but skips the repeated ones', 'The word is not in its vocabulary'],
-    y: 'The word is in the vocabulary, as a single token. The model never receives the letters, so it has to have learned the spelling.' }]);
+makeQuiz(T.quiz.map((z, i) => ({ ...z, a: [1, 0][i] })));
 }

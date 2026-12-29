@@ -6,15 +6,16 @@ if (location.hostname === 'ahmed-elhelow.github.io') (() => {
   const s = document.createElement('script'); s.src = new URL('vendor/goatcounter.js', base); s.async = true; document.head.append(s);
 
   // Four signs that a lesson was used, not only opened. Each is sent once per page load.
-  const lesson = (location.pathname.match(/\/lessons\/([^/]+)/) || [])[1];
-  if (!lesson) return;
+  const [, arabic, name] = location.pathname.match(/\/(ar\/)?lessons\/([^/]+)/) || [];
+  if (!name) return;
+  const lesson = arabic ? `${name} in Arabic` : name;
   const sent = new Set(), $ = id => document.getElementById(id);
   const mark = what => {
     if (sent.has(what) || !window.goatcounter.count) return;
     sent.add(what); window.goatcounter.count({ path: `${lesson}: ${what}`, title: document.title, event: true });
   };
-  // The play button says Replay when the animation is on its last step
-  new MutationObserver(() => { if ($('play').textContent === 'Replay') mark('animation finished'); }).observe($('play'), { childList: true });
+  // The play button changes to UI.replay when the animation is on its last step
+  new MutationObserver(() => { if ($('play').textContent === UI.replay) mark('animation finished'); }).observe($('play'), { childList: true });
   $('copy').addEventListener('click', () => mark('code copied'));
   $('quiz').addEventListener('click', e => { if (e.target.closest('.opt')) mark('question answered'); });
   // Reached the questions after at least 30 seconds, so a quick scroll to the bottom does not count

@@ -25,7 +25,7 @@ footer{color:var(--soft);font-size:15px;border-top:1px solid var(--line)}
 .steps{display:grid;gap:26px;padding:0;margin:0;list-style:none}.steps li{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 40px;align-items:start}.steps p{margin:0}.ex{background:var(--field);border-radius:10px;padding:14px 18px;font-family:"JetBrains Mono",monospace;font-size:15px;line-height:1.8;overflow-wrap:anywhere}
 .odd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:26px 40px}.odd p{margin:0 0 8px}
 fieldset{border:0;padding:0;margin:0 0 30px}legend{font-weight:700;font-size:19px;padding:0;margin-bottom:12px}
-.opt{display:block;width:100%;max-width:680px;text-align:left;margin:0 0 8px;padding:13px 16px;line-height:1.4;background:var(--bg);color:var(--ink);border-color:var(--line);font-weight:400}
+.opt{display:block;width:100%;max-width:680px;text-align:start;margin:0 0 8px;padding:13px 16px;line-height:1.4;background:var(--bg);color:var(--ink);border-color:var(--line);font-weight:400}
 .opt.ok{border-color:#1f9d57;box-shadow:inset 0 0 0 1px #1f9d57;font-weight:600}.opt.no{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}.fb{min-height:1.6em;max-width:68ch;margin:6px 0 0}
 .field{background:var(--field)}
 .say{min-height:6.4em;max-width:640px;margin:0 auto;text-align:center;font-size:18px}.say strong{display:block;font-size:23px;line-height:1.3;margin-bottom:4px}
@@ -51,6 +51,12 @@ details.code{margin:0 0 20px}details.code summary{cursor:pointer;font-weight:700
   /* The animation right below shows the same comparison */
   header .two{display:none}
   /* On a phone the caption comes first and the buttons stay in view */
-  section[aria-label=Animation]>.in{display:flex;flex-direction:column}section[aria-label=Animation]>.in>*{width:100%;order:1}section[aria-label=Animation]>.in>h2{order:-2}section[aria-label=Animation]>.in>.say{order:-1;margin-bottom:12px;min-height:7.6em;font-size:17px}section[aria-label=Animation] .say strong{font-size:20px}
-  section[aria-label=Animation] .ctl{position:sticky;bottom:0;z-index:3;background:var(--navy);padding:8px 0}section[aria-label=Animation] .ctl input{display:none}
+  :is(section[aria-label=Animation],.anim)>.in{display:flex;flex-direction:column}:is(section[aria-label=Animation],.anim)>.in>*{width:100%;order:1}:is(section[aria-label=Animation],.anim)>.in>h2{order:-2}:is(section[aria-label=Animation],.anim)>.in>.say{order:-1;margin-bottom:12px;min-height:7.6em;font-size:17px}:is(section[aria-label=Animation],.anim) .say strong{font-size:20px}
+  :is(section[aria-label=Animation],.anim) .ctl{position:sticky;bottom:0;z-index:3;background:var(--navy);padding:8px 0}:is(section[aria-label=Animation],.anim) .ctl input{display:none}
 }
+
+/* Language switch, and what Arabic pages need */
+.top .lang{display:inline-block;margin-inline-start:14px;padding:6px 12px;border:1px solid #5a6a9c;border-radius:8px;font-size:15px}
+html[lang=ar] :is(body,button,textarea){font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif}
+html[lang=ar] body{line-height:1.8}html[lang=ar] :is(h1,h2,h3,b,strong,.bar b){letter-spacing:0}html[lang=ar] h1{line-height:1.3}html[lang=ar] :is(h2,h3,.say strong,.more b){line-height:1.45}
+html[lang=ar] :is(pre,code){direction:ltr;text-align:left;unicode-bidi:isolate}html[lang=ar] .rng b{margin:0 0 0 4px}html[lang=ar] .rng u{margin:0 -2px 0 0}

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tokens: كيف يقرأ النموذج ما تكتبه؟ | LLMs, animated</title>
+<meta name="claude:search" content="Arabic version of a short lesson on how a language model reads text as tokens. It has a step-by-step animation of a word being merged into tokens, a live tokenizer to type into, a small Python example and two check questions. White page with a navy animation panel.">
+<meta name="description" content="كيف يقرأ نموذج اللغة النص: رسم متحرك خطوة بخطوة، وأداة تجرّب فيها نصّك، ومثال قصير بلغة Python، وسؤالان للمراجعة.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/tokens/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/tokens/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/tokens/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/tokens/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="Tokens: كيف يقرأ النموذج ما تكتبه؟ | LLMs, animated">
+<meta property="og:description" content="كيف يقرأ نموذج اللغة النص: رسم متحرك خطوة بخطوة، وأداة تجرّب فيها نصّك، ومثال قصير بلغة Python، وسؤالان للمراجعة.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/tokens/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/tokens.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css"></head><body>
+<nav class="top"><a href="../../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span>الأساسيات، الدرس 1 من 4<a class="lang" href="../../../lessons/tokens/index.html" lang="en" hreflang="en">English</a></span></nav>
+
+<style>
+.row{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:4px 24px;padding:18px 0;border-top:1px solid #33427a;align-items:center}
+.row b{direction:ltr;text-align:right;font-size:clamp(40px,7vw,68px);line-height:1;font-weight:800;letter-spacing:-.03em}.row b small{font-size:16px;font-weight:600;color:var(--mute);letter-spacing:0;margin-left:8px}
+.txt{font-size:clamp(18px,2.4vw,24px);line-height:1.75}.txt i{font-style:normal;background:#284a94;padding:3px 0}.txt i:nth-child(even){background:#5b46ad}
+.row span{color:var(--mute);font-size:15px}.cells{display:flex;gap:3px;margin:4px 0 8px}.cells u{flex:1;height:26px;background:var(--red);border-radius:2px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+</style>
+<header class="stage band"><div class="in">
+<h1>Tokens: كيف يقرأ النموذج ما تكتبه؟</h1>
+<p style="font-size:19px;color:#dbe3f8">عميل يرسل الشكوى نفسها مرة بالإنجليزية ومرة بالعربية. المعنى واحد، لكن ما يقرؤه النموذج في العربية أكثر، وأنت تدفع عند استخدام الـ API بحسب ما يقرؤه. لماذا؟</p>
+<div class="row"><b>14<small>tokens</small></b><div><div class="txt" id="en" dir="ltr" lang="en" style="text-align:right"></div><span>الإنجليزية، بالـ tokenizer الذي يستخدمه <bdi class="nw">GPT-4o</bdi> و<bdi class="nw">GPT-5</bdi></span></div></div>
+<div class="row"><b>20<small>tokens</small></b><div><div class="txt" id="ar" dir="rtl" lang="ar"></div><span>العربية، بالـ tokenizer نفسه. كل مربع ملوّن هو token واحد.</span></div></div>
+<div class="row"><b>37<small>tokens</small></b><div><div class="cells" id="old"></div><span>النص العربي نفسه، بالـ tokenizer الأقدم الذي يستخدمه <bdi class="nw">GPT-4</bdi></span></div></div>
+</div></header>
+
+
+<style>
+#fig{display:block;width:100%;max-width:820px;margin:0 auto}#fig text{font-family:Inter,sans-serif;font-weight:700;text-anchor:middle;fill:#fff}
+#fig g,#fig rect{transition:transform .6s ease,opacity .5s,fill .4s,width .6s ease,x .6s ease}
+</style>
+<section class="stage band anim" aria-label="الرسم المتحرك" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">شاهد كلمة واحدة تصبح ثلاثة tokens</h2>
+<svg id="fig" direction="ltr" viewBox="0 0 640 210" role="img" aria-label="كلمة overbooked تُدمج من عشرة حروف إلى ثلاثة tokens هي over وbook وed، ثم تصبح الأرقام 2898 و3092 و295"></svg>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">السابق</button><button id="play">إيقاف مؤقت</button><button class="ghost" id="next">التالي</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="خطوة الرسم المتحرك"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>أربعة مصطلحات تحتاج إليها</h2>
+<dl class="terms">
+<div><dt>Token</dt><dd>قطعة من النص يتعامل معها النموذج كوحدة واحدة. قد تكون كلمة، أو جزءًا من كلمة، أو علامة ترقيم.</dd></div>
+<div><dt>Tokenizer</dt><dd>البرنامج الذي يقطّع النص إلى tokens قبل أن يصل إلى النموذج، ثم يعيد جمعها نصًّا في النهاية.</dd></div>
+<div><dt>Vocabulary</dt><dd>القائمة الثابتة لكل الـ tokens التي يعرفها النموذج. في هذه القائمة نحو 200,000.</dd></div>
+<div><dt>Token ID</dt><dd>رقم الـ token في تلك القائمة. النموذج يعمل بهذه الأرقام، لا بالحروف.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>ما وراء الرسم</h2>
+<ul class="more">
+<li><b>المسافة محسوبة.</b> تبقى المسافة مع الكلمة التي بعدها. لذلك فإن كلمة “كتاب” في أول النص، والكلمة نفسها بعد مسافة، لكل منهما token برقم مختلف.</li>
+<li><b>قائمة الدمج جاءت من النصوص.</b> عند بناء الـ tokenizer، كان يدمج في كل مرة الزوج الأكثر تكرارًا. نتجت من ذلك قائمة مرتبة، ونصّك يُقطَّع بالقائمة نفسها.</li>
+<li><b>أصغر القطع في الحقيقة هي الـ bytes،</b> أي الوحدات التي يخزّن بها الكمبيوتر النص. الحرف العربي يأخذ اثنين منها، فيبدأ النص العربي من قطع أكثر.</li>
+</ul></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:center}.bar{margin:0 0 18px}.bar b{display:block;font-size:34px;line-height:1.1;letter-spacing:-.02em}.bar i{display:block;height:24px;background:#1d55d6;border-radius:3px;margin-top:6px;min-width:3px}.bar.o i{background:var(--red)}.bar span{color:var(--soft);font-size:15px}</style>
+<section class="band field"><div class="in why"><div><h2>لماذا كلّفت العربية أكثر؟</h2>
+<p>تحصل اللغة على tokens طويلة إذا دخلت كلماتها الشائعة في الـ vocabulary. معظم كلمات الإنجليزية الشائعة دخلت. كثير من كلمات العربية لم يدخل، فبقي مقطّعًا إلى قطع أصغر، وكل قطعة token.</p>
+<p>في الـ vocabulary الأحدث قطع عربية أكثر بكثير من القديمة. ومع وجود قطع أطول، نزلت الرسالة نفسها من 37 إلى 20.</p>
+<p style="color:var(--soft);font-size:15px">هذه رسالة واحدة وليست متوسطًا. النصوص الأخرى والنماذج الأخرى ستعطي أعدادًا مختلفة.</p></div>
+<div><div class="bar o"><span>الـ vocabulary الأقدم، في <bdi class="nw">GPT-4</bdi></span><b>104</b><i style="width:1.3%"></i></div>
+<div class="bar"><span>الـ vocabulary الأحدث، في <bdi class="nw">GPT-4o</bdi> و<bdi class="nw">GPT-5</bdi></span><b>8,044</b><i style="width:100%"></i></div>
+<span style="color:var(--soft);font-size:15px">عدد الـ tokens التي فيها حروف عربية في كل vocabulary</span></div></div></section>
+
+<section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
+<li><b>قد يخطئ في عدّ الحروف.</b> كلمة strawberry في وسط الجملة token واحد، رقمه 101830. يصل إلى النموذج هذا الرقم، لا عشرة حروف.</li>
+<li><b>التشكيل يغيّر التقطيع.</b> “كتاب” token واحد، و“كِتَاب” خمسة. القارئ يرى الكلمة نفسها، والنموذج يستقبل أرقامًا أخرى.</li>
+<li><b>الأرقام الطويلة تُقطَّع.</b> الرقم 1234567 يصبح ثلاثة tokens: <bdi dir="ltr">123 456 7</bdi>. وإذا كُتب ١٢٣٤٥٦٧ أصبح سبعة، واحدًا لكل رقم. تذكّر ذلك مع أرقام الطلبات والـ IBAN.</li>
+</ul></div></section>
+
+<style>textarea{width:100%;min-height:96px;font:18px/1.6 Inter,sans-serif;padding:14px;border-radius:8px;border:1px solid #5a6a9c;background:var(--card);color:#fff;resize:vertical}
+#out{font-size:20px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0;min-height:2em}#out i{font-style:normal;background:#284a94;padding:4px 0}#out i:nth-child(even){background:#5b46ad}#ids{color:var(--mute);font-family:"JetBrains Mono",monospace;font-size:14.5px;overflow-wrap:anywhere}#cnt{font-size:22px;font-weight:800}</style>
+<section class="stage band"><div class="in"><h2>جرّب نصّك</h2>
+<label for="mine" style="display:block;margin-bottom:8px;color:#dbe3f8">اكتب بأي لغة. كل شيء يعمل داخل المتصفح، ولا يُرسَل نصّك إلى أي مكان.</label>
+<textarea id="mine" dir="auto">هل يمكنني نقل الحجز إلى يوم الأحد؟</textarea>
+<p style="margin:12px 0"><button id="load">أظهر الـ tokens</button> <span id="cnt" role="status"></span></p>
+<div id="out" dir="auto"></div><div id="ids" dir="ltr" style="text-align:right"></div></div></section>
+
+<section class="band"><div class="in"><h2>شغّله بنفسك</h2>
+<p>تحتاج إلى Python وحزمة <code>tiktoken</code>. لا تحتاج إلى API key ولا إلى GPU. في أول تشغيل يُحمَّل ملف الـ vocabulary.</p>
+<pre>pip install tiktoken</pre>
+<p><button id="copy">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py">import tiktoken
+
+enc = tiktoken.get_encoding("o200k_base")   # used by GPT-4o and GPT-5
+
+for text in ["overbooked", "I was charged twice for my order. Please send me a refund."]:
+    ids = enc.encode(text)
+    pieces = [enc.decode([i]) for i in ids]
+    print(len(ids), "tokens")
+    print(pieces)
+    print(ids)</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>3 tokens
+['over', 'book', 'ed']
+[2898, 3092, 295]
+14 tokens
+['I', ' was', ' charged', ' twice', ' for', ' my', ' order', '.', ' Please', ' send', ' me', ' a', ' refund', '.']
+[40, 673, 19577, 18370, 395, 922, 2569, 13, 6048, 4952, 668, 261, 18376, 13]</pre></details>
+<p>الآن ضع نصًّا عربيًّا من عملك، واعرف عدده قبل أن تدفع ثمنه. استخدم الـ tokenizer الخاص بنموذجك، فلكل من Claude وGemini وLlama واحد مختلف.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: خطّط لعدد tokens أكبر في العربية</h2>
+<p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
+<div class="cols"><div><p>رسالة واحدة لا تثبت الكثير. لذلك عددنا 1,997 جملة من الأخبار، ترجمها مترجمون من الإنجليزية إلى العربية. مع الـ tokenizer الأحدث، تحتاج الجملة الوسيطة (median) في العربية إلى <b>1.42 ضعف</b> عدد الـ tokens في الإنجليزية.</p>
+<p>مع الأقدم، كانت النسبة 3.14 ضعف. أي أن النص العربي نفسه يحتاج في <bdi class="nw">GPT-4o</bdi> و<bdi class="nw">GPT-5</bdi> إلى أقل من نصف ما كان يحتاج إليه في <bdi class="nw">GPT-4</bdi>.</p>
+<p>استخدم هذه النسبة عند تحديد الحد الأقصى للـ tokens، وحجم الـ chunks (قطع المستندات)، والميزانية. الحد المضبوط على نص إنجليزي يقطع النص العربي مبكرًا.</p></div>
+<div><p class="cap">عدد tokens العربية مقابل كل token في الإنجليزية</p><div class="rng"><p>الـ tokenizer الأحدث، <bdi class="nw">GPT-4o</bdi> و<bdi class="nw">GPT-5</bdi></p><div><i style="right:25.5%;width:15.7%"></i><u style="right:32.3%"></u></div><span><b><bdi dir="ltr">1.42×</bdi></b> القيمة الوسيطة، ومن <bdi dir="ltr">1.12×</bdi> إلى <bdi dir="ltr">1.81×</bdi> لـ 80% من الجمل</span></div><div class="rng"><p>الـ tokenizer الأقدم، <bdi class="nw">GPT-4</bdi></p><div><i style="right:54.5%;width:36.4%"></i><u style="right:71.4%"></u></div><span><b><bdi dir="ltr">3.14×</bdi></b> القيمة الوسيطة، ومن <bdi dir="ltr">2.40×</bdi> إلى <bdi dir="ltr">4.00×</bdi> لـ 80% من الجمل</span></div></div></div>
+<p class="note">قيس في 28 ديسمبر 2026 باستخدام tiktoken 0.14.0 على بيانات <a href="https://github.com/MicrosoftTranslator/NTREX">NTREX-128</a> <bdi class="nw" dir="ltr">(Microsoft, CC BY-SA 4.0)</bdi>. هذه أخبار بالعربية الفصحى. اللهجات ومحادثات العملاء ستختلف، فاحسب نصوصك أنت بالملف <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/tokens/arabic_ratio.py">arabic_ratio.py</a>.</p></div></section>
+
+<section class="band field"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">الدرس التالي:</b> <a href="../../../lessons/next-token/index.html" hreflang="en">كيف يختار النموذج الـ token التالي</a> (بالإنجليزية حتى الآن)</p>
+<p style="margin:0">حُسبت الأعداد باستخدام tiktoken 0.14.0 مع o200k_base وcl100k_base في 28 ديسمبر 2026. أمثلة التشكيل والأرقام العربية حُسبت بالأداة الموجودة في هذه الصفحة في 29 ديسمبر 2026. <a href="../../../index.html">كل الدروس (بالإنجليزية)</a></p></div></footer>
+<script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/tokens/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>
