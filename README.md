@@ -17,7 +17,7 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | [Reranking](lessons/reranking/) | When does a second look at the results help? | Ready |
 | [Measuring retrieval](lessons/measuring-retrieval/) | How do you know it found the right piece? | Ready |
 | [Trace a wrong answer](lessons/trace/) | Which chunk caused it? | Ready |
-| Tool calling | How does a model use a tool it can’t run itself? | Planned |
+| [Tool calling](lessons/tool-calling/) | How does a model use a tool it can’t run itself? | Ready |
 | The agent loop | How does one question become many steps? | Planned |
 | When to stop | What ends the loop, and what if nothing does? | Planned |
 | Agent memory | What does it keep after the chat ends? | Planned |
@@ -31,7 +31,7 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | When to stop training | When does it start memorizing the examples? | Planned |
 | Before and after | What got better, and what got worse? | Planned |
 
-The first four are the Foundations track, and the next seven are the RAG track. Agents (seven lessons) and fine-tuning (six) are planned, and their lists may change.
+The first four are the Foundations track, and the next seven are the RAG track. Tool calling opens the Agents track. The other six agent lessons and fine-tuning (six) are planned, and their lists may change.
 
 ## Run it locally
 
@@ -46,7 +46,7 @@ python3 -m http.server 8000
 
 - `index.html`: the home page and the list of lessons
 - `lessons/<name>/`: one folder per lesson, with its page, its script and its Python example
-- `ar/lessons/<name>/`: the Arabic version of a lesson: its page and its words. It uses the same script as the English one. All 11 lessons and the home page have one
+- `ar/lessons/<name>/`: the Arabic version of a lesson: its page and its words. It uses the same script as the English one. All 12 lessons and the home page have one
 - `assets/`: the shared look, the animation player and the in-browser tokenizer
 
 ## Credits
@@ -55,7 +55,7 @@ python3 -m http.server 8000
 
 `assets/vendor/goatcounter.js` is the visit counter from [GoatCounter](https://github.com/arp242/goatcounter) (ISC). `assets/visits.js` loads it on the public site only, so a fork or a local copy counts nothing. It sets no cookies.
 
-The model outputs in the Next token, Context, Attention, RAG, Chunking and Trace lessons come from [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) (Apache 2.0), in the 4-bit version packaged by [llm-smollm2](https://pypi.org/project/llm-smollm2/) 0.1.2.
+The model outputs in the Next token, Context, Attention, RAG, Chunking and Trace lessons come from [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) (Apache 2.0), in the 4-bit version packaged by [llm-smollm2](https://pypi.org/project/llm-smollm2/) 0.1.2. The Tool calling lesson uses the larger [SmolLM2-1.7B-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF) (Apache 2.0), in the 4-bit version from its authors. Its scripts download it, and it is not stored here.
 
 The Arabic ratio in the Tokens lesson was measured on [NTREX-128](https://github.com/MicrosoftTranslator/NTREX) (CC BY-SA 4.0). The data is not stored here.
 
