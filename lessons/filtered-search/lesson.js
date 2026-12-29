@@ -14,7 +14,7 @@ const steps = [
   { read: 0, filter: 1, t: 'Now add a filter: only pages in Arabic', d: 'The green dots match. There are 30 of them, so finding 10 should be no problem.' },
   { read: 40, filter: 1, t: 'The index takes the closest 40 first', d: 'It works with distance only, and knows nothing about language. These 40 are the candidates.' },
   { read: 40, filter: 1, got: 4, cut: 1, t: 'The filter comes after', d: 'It removes 36 of the 40. You asked for 10 and got 4, and 26 matching pages were never looked at.' },
-  { read: last, filter: 1, got: 10, cut: 1, t: 'One fix: keep reading', d: `The search goes on to the next closest dots until it has 10 matches. Here that takes ${last} dots instead of 40.` },
+  { read: last, filter: 1, got: 10, cut: 1, t: 'One fix: keep reading', d: tr('The search goes on to the next closest dots until it has 10 matches. Here that takes {0} dots instead of 40.', last) },
   { read: 0, filter: 1, only: 1, got: 10, t: 'Another fix: filter first', d: 'If few pages match, take only those, compare every one of them with the question, and keep the closest 10.' }];
 $('map').innerHTML = `<svg viewBox="0 0 100 80" aria-hidden="true"><circle id="ring" cx="${CX}" cy="${CY}" r="0"/>${dots.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="1.05"/>`).join('')}<circle class="q" cx="${CX}" cy="${CY}" r="1.9"/></svg>`;
 const marks = [...$('map').querySelectorAll('svg circle')].slice(1, -1);
@@ -29,7 +29,7 @@ function draw(at) {
   });
   [...$('slots').children].forEach((e, i) => e.className = s.got && i < s.got ? 'on' : s.got ? 'miss' : '');
   $('nr').textContent = s.only ? 30 : s.read; $('ng').textContent = s.got || 0; $('ng').style.color = s.got && s.got < 10 ? '#ff9d9d' : '#fff';
-  $('st').textContent = s.t; $('sd').textContent = s.d;
+  $('st').textContent = tr(s.t); $('sd').textContent = tr(s.d);
 }
 makePlayer(steps.length, draw, n => n > 3 ? 6400 : 4800, $('scene'));
 
@@ -39,17 +39,17 @@ const chance = (n, k, p) => { let c = 1; for (let i = 0; i < k; i++) c = c * (n 
 $('forty').innerHTML = '<i></i>'.repeat(40);
 function plan() {
   const p = shares[$('n').value], left = 40 * p; let mean = 0; for (let k = 0; k <= 40; k++) mean += Math.min(k, 10) * chance(40, k, p);
-  $('nv').textContent = p >= .01 ? `${Math.round(p * 100)}% of the pages` : `${+(p * 100).toFixed(1)}% of the pages`;
+  $('nv').textContent = tr('{0}% of the pages', p >= .01 ? Math.round(p * 100) : +(p * 100).toFixed(1));
   [...$('forty').children].forEach((e, i) => e.style.setProperty('--f', Math.max(0, Math.min(1, left - i)) * 100 + '%'));
   $('o1').textContent = mean.toFixed(1); $('o2').textContent = Math.round((1 - p) ** 40 * 100) + '%'; $('o3').textContent = Math.round(10 / p).toLocaleString('en');
-  $('on').textContent = `With ${ROWS.toLocaleString('en')} pages, about ${Math.round(ROWS * p).toLocaleString('en')} match this filter. ` +
-    (p >= .3 ? 'Enough of the 40 candidates match, so nothing looks wrong.' : p >= .05 ? 'You ask for 10 and get fewer, although plenty of pages match.' : p >= .01 ? 'Most searches now return one result or none.' : 'Almost every search comes back empty. This is where filtering first makes sense.');
+  $('on').textContent = tr('With {0} pages, about {1} match this filter. ', ROWS.toLocaleString('en'), Math.round(ROWS * p).toLocaleString('en')) +
+    tr(p >= .3 ? 'Enough of the 40 candidates match, so nothing looks wrong.' : p >= .05 ? 'You ask for 10 and get fewer, although plenty of pages match.' : p >= .01 ? 'Most searches now return one result or none.' : 'Almost every search comes back empty. This is where filtering first makes sense.');
 }
 $('n').oninput = plan; plan();
 
 // 3. Measured with filter_test.py on pgvector 0.8.7 and 1.0.0
 $('res').innerHTML = [['1 page in 2', 10, 10], ['1 page in 10', 4, 10], ['1 page in 100', .4, 10], ['1 page in 1,000', 0, 10]].map(([t, a, b]) =>
-  `<div><p>Filter keeps ${t}</p><span class="w"><i style="width:${a * 10}%"></i><b>${a.toFixed(1)}</b></span><span><i style="width:${b * 10}%"></i><b>${b.toFixed(1)}</b></span></div>`).join('');
+  `<div><p>${tr('Filter keeps ' + t)}</p><span class="w"><i style="width:${a * 10}%"></i><b>${a.toFixed(1)}</b></span><span><i style="width:${b * 10}%"></i><b>${b.toFixed(1)}</b></span></div>`).join('');
 
 // 4. Questions
 makeQuiz([

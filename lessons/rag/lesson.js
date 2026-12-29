@@ -20,9 +20,9 @@ function draw(at) {
   cards.forEach((c, i) => { c.className = s.pick === i ? (s.bad ? 'pick wrong' : 'pick') : s.pick !== undefined ? 'dim' : ''; c.children[1].textContent = s.score ? pages[i].s.toFixed(2) : ''; });
   $('put').className = 'part page' + (s.put === undefined ? ' off' : '') + (s.bad && s.put !== undefined ? ' wrong' : '');
   $('rule').textContent = 'You work for a lamp shop. Answer the question in one short sentence.' + (s.put === undefined ? '' : ' Use only the page.');
-  $('put').innerHTML = s.put === undefined ? 'No page yet' : pages[s.put].x.replace('25 euros', s.mark ? '<mark>25 euros</mark>' : '25 euros');
-  $('ans').className = 'ans' + (s.a ? s.bad ? ' bad' : ' good' : ' off'); $('ans').textContent = s.a || 'Not asked yet';
-  $('st').textContent = s.t; $('sd').textContent = s.d;
+  $('put').innerHTML = s.put === undefined ? tr('No page yet') : pages[s.put].x.replace('25 euros', s.mark ? '<mark>25 euros</mark>' : '25 euros');
+  $('ans').className = 'ans' + (s.a ? s.bad ? ' bad' : ' good' : ' off'); $('ans').textContent = s.a || tr('Not asked yet');
+  $('st').textContent = tr(s.t); $('sd').textContent = tr(s.d);
 }
 makePlayer(steps.length, draw, n => n > 3 ? 6000 : 4600, $('scene'));
 
@@ -34,18 +34,18 @@ const asks = [
   { q: 'Is the shop open on Sunday?', s: [.13, .20, .03, .81], r: 3, a: ['The lamp shop is open on Sunday, but I’m not sure if I can find the exact date.', 'The shop is open on Sunday.', 'No, the shop is not open on Sunday.', 'No, the shop is not open on Sunday.', 'No, the shop is not open on Sunday.'], lucky: [1, 2] },
   { q: 'How much does a new bulb cost?', s: [.31, .16, .60, .04], r: -1, a: ['A new bulb is a luxury item, but a new bulb is a luxury item, and a new bulb is a luxury item, …', 'You can return a lamp within 45 days of delivery. Keep the box. We send the refund to the same card.', 'A new bulb costs 9 euros.', 'A new lamp is 25 euros.', 'A new bulb costs 1.00 dollars.'] }];
 let ask = 0, sent = 3;
-$('qs').innerHTML = asks.map((a, i) => `<button id="a${i}">${a.q}</button>`).join('');
+$('qs').innerHTML = asks.map((a, i) => `<button id="a${i}" dir="auto">${a.q}</button>`).join('');
 $('ps').innerHTML = ['No page', ...pages.map(p => p.n)].map((n, i) => `<button id="p${i}"></button>`).join('');
 function show() {
   const a = asks[ask], best = a.s.indexOf(Math.max(...a.s)), ok = sent - 1 === a.r;
   asks.forEach((_, i) => $('a' + i).setAttribute('aria-pressed', i === ask));
-  ['No page', ...pages.map(p => p.n)].forEach((n, i) => { $('p' + i).textContent = i ? `${n} ${a.s[i - 1].toFixed(2)}` : n; $('p' + i).setAttribute('aria-pressed', i === sent); });
-  $('sp').textContent = sent ? pages[sent - 1].x : 'Nothing. The model only gets the question.';
+  ['No page', ...pages.map(p => p.n)].forEach((n, i) => { $('p' + i).textContent = i ? `${n} ${a.s[i - 1].toFixed(2)}` : tr(n); $('p' + i).setAttribute('aria-pressed', i === sent); });
+  $('sp').textContent = sent ? pages[sent - 1].x : tr('Nothing. The model only gets the question.');
   $('sa').textContent = a.a[sent];
-  $('sn').textContent = a.r < 0 ? (sent - 1 === best ? 'No page has this price, but the search still picks the closest one, and the model takes a number from it.' : 'No page has this price. The model should say so, and it doesn’t.')
+  $('sn').textContent = tr(a.r < 0 ? (sent - 1 === best ? 'No page has this price, but the search still picks the closest one, and the model takes a number from it.' : 'No page has this price. The model should say so, and it doesn’t.')
     : ok ? 'This page has the answer, and the model used it. The search picks this page too.'
     : (a.lucky || []).includes(sent - 1) ? 'The right answer, by luck. Nothing in this page says when the shop is open.'
-    : sent ? 'This page doesn’t have the answer. The model gives no sign that anything is missing.' : 'The model has nothing to read about this shop.';
+    : sent ? 'This page doesn’t have the answer. The model gives no sign that anything is missing.' : 'The model has nothing to read about this shop.');
 }
 asks.forEach((_, i) => $('a' + i).onclick = () => { ask = i; sent = asks[i].s.indexOf(Math.max(...asks[i].s)) + 1; show(); });
 [0, 1, 2, 3, 4].forEach(i => $('p' + i).onclick = () => { sent = i; show(); });
@@ -53,7 +53,7 @@ show();
 
 // 3. Measured on SQuAD 2.0 with rag_test.py
 $('res').innerHTML = [['No passage', 15, 'w'], ['A passage from another article', 9, 'w'], ['The closest passage, found by search', 86, ''], ['The right passage', 116, '']].map(([t, n, c]) =>
-  `<div class="${c}"><p>${t}</p><span><i style="width:${n / 300 * 100}%"></i><b>${n}</b></span></div>`).join('');
+  `<div class="${c}"><p>${tr(t)}</p><span><i style="width:${n / 300 * 100}%"></i><b>${n}</b></span></div>`).join('');
 
 // 4. Questions
 makeQuiz([

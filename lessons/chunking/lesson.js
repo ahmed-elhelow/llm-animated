@@ -40,11 +40,11 @@ function paint(el, t, chunks, pick) {
 function draw(at) {
   const s = steps[at];
   paint($('doc'), DOC, s.c, s.pick);
-  $('n').textContent = s.c.length === 1 ? 'Not cut yet' : `${s.c.length} chunks`;
-  $('got').className = 'out2' + (s.pick === undefined ? ' off' : ''); $('got').textContent = s.pick === undefined ? 'Not searched yet' : text(DOC, s.c[s.pick]);
+  $('n').textContent = s.c.length === 1 ? tr('Not cut yet') : tr('{0} chunks', s.c.length);
+  $('got').className = 'out2' + (s.pick === undefined ? ' off' : ''); $('got').textContent = s.pick === undefined ? tr('Not searched yet') : text(DOC, s.c[s.pick]);
   $('sc').textContent = s.pick === undefined ? '' : s.s.toFixed(2);
-  $('ans').className = 'ans' + (s.a ? s.bad ? ' bad' : ' good' : ' off'); $('ans').textContent = s.a || 'Not asked yet';
-  $('st').textContent = s.t; $('sd').textContent = s.d;
+  $('ans').className = 'ans' + (s.a ? s.bad ? ' bad' : ' good' : ' off'); $('ans').textContent = s.a || tr('Not asked yet');
+  $('st').textContent = tr(s.t); $('sd').textContent = tr(s.d);
 }
 makePlayer(steps.length, draw, n => n === 4 ? 8000 : 5400, $('scene'));
 
@@ -53,12 +53,12 @@ const LINE = 'We reviewed this page in December 2026.';
 const ways = [{ n: 'Every 110 characters', f: t => every(t, 110) }, { n: 'By paragraph, up to 200', f: t => byParagraph(t, 200) }, { n: 'By heading', f: byHeading }];
 const spots = [{ n: 'At the top', i: DOC.indexOf('\n\n## Returns') }, { n: 'In the middle', i: DOC.indexOf('\n\n## Delivery') }, { n: 'At the end', i: DOC.length }];
 let way = 0, spot = 0;
-$('ws').innerHTML = ways.map((w, i) => `<button id="w${i}">${w.n}</button>`).join(''); $('ls').innerHTML = spots.map((s, i) => `<button id="l${i}">${s.n}</button>`).join('');
+$('ws').innerHTML = ways.map((w, i) => `<button id="w${i}">${tr(w.n)}</button>`).join(''); $('ls').innerHTML = spots.map((s, i) => `<button id="l${i}">${tr(s.n)}</button>`).join('');
 function edit() {
   const old = new Set(ways[way].f(DOC).map(c => text(DOC, c))), i = spots[spot].i, t = DOC.slice(0, i) + '\n\n' + LINE + DOC.slice(i), now = ways[way].f(t);
-  $('ed').innerHTML = now.map(() => '<div><b></b><p></p></div>').join(''); let fresh = 0;
-  now.forEach((c, k) => { const s = text(t, c), isNew = !old.has(s), d = $('ed').children[k]; fresh += isNew; d.className = isNew ? 'new' : ''; d.children[0].textContent = isNew ? 'Changed' : 'Same'; d.children[1].textContent = s; });
-  $('en').textContent = `${fresh} of ${now.length} chunks changed, so ${fresh === 1 ? 'it needs' : fresh + ' need'} a new embedding.` + (way === 0 && spot === 0 ? ' Every cut after the new line moved.' : '');
+  $('ed').innerHTML = now.map(() => '<div><b></b><p dir="ltr"></p></div>').join(''); let fresh = 0;
+  now.forEach((c, k) => { const s = text(t, c), isNew = !old.has(s), d = $('ed').children[k]; fresh += isNew; d.className = isNew ? 'new' : ''; d.children[0].textContent = tr(isNew ? 'Changed' : 'Same'); d.children[1].textContent = s; });
+  $('en').textContent = tr(fresh === 1 ? '{0} of {1} chunks changed, so it needs a new embedding.' : '{0} of {1} chunks changed, so {0} need a new embedding.', fresh, now.length) + (way === 0 && spot === 0 ? tr(' Every cut after the new line moved.') : '');
   ways.forEach((_, k) => $('w' + k).setAttribute('aria-pressed', k === way)); spots.forEach((_, k) => $('l' + k).setAttribute('aria-pressed', k === spot));
 }
 ways.forEach((_, k) => $('w' + k).onclick = () => { way = k; edit(); }); spots.forEach((_, k) => $('l' + k).onclick = () => { spot = k; edit(); });
@@ -66,7 +66,7 @@ edit();
 
 // 3. Measured on SQuAD 2.0 with size_test.py
 $('res').innerHTML = [[100, 654], [250, 818], [500, 822], [1000, 779], [2000, 504]].map(([s, n]) =>
-  `<div class="${n > 800 ? '' : 'w'}"><p>Up to ${s.toLocaleString('en')} characters</p><span><i style="width:${n / 10}%"></i><b>${n}</b></span></div>`).join('');
+  `<div class="${n > 800 ? '' : 'w'}"><p>${tr('Up to {0} characters', s.toLocaleString('en'))}</p><span><i style="width:${n / 10}%"></i><b>${n}</b></span></div>`).join('');
 
 // 4. Questions
 makeQuiz([

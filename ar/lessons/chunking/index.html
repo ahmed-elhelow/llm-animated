@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chunking: كيف تقسّم مستندًا إلى قطع؟ | LLMs, animated</title>
+<meta name="claude:search" content="Arabic version of a short lesson on chunking: how to cut a document into pieces for RAG. It has a step-by-step animation, a tool that shows which chunks change after an edit, tests on size, code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="كيف تقسّم مستندًا إلى قطع من أجل RAG: رسم متحرك لقطع يمر في وسط السعر، وأداة تُظهر أي chunks تتغير بعد التعديل، وكود تشغّله، وسؤالان للمراجعة.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/chunking/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/chunking/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/chunking/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/chunking/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="Chunking: كيف تقسّم مستندًا إلى قطع؟ | LLMs, animated">
+<meta property="og:description" content="كيف تقسّم مستندًا إلى قطع من أجل RAG: رسم متحرك لقطع يمر في وسط السعر، وأداة تُظهر أي chunks تتغير بعد التعديل، وكود تشغّله، وسؤالان للمراجعة.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/chunking/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/chunking.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span>RAG، الدرس 3 من 7<a class="lang" href="../../../lessons/chunking/index.html" lang="en" hreflang="en">English</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.ck{background:var(--track);border-radius:9px;padding:12px 15px;font-size:16px;line-height:1.5;margin:0 0 12px;white-space:pre-line}.ck b{color:#ffd694}
+.msg{border-radius:12px 12px 12px 3px;padding:10px 15px;margin:0;width:fit-content;font-size:17px;line-height:1.45;font-weight:600}.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+</style>
+<header class="stage band"><div class="in">
+<h1>Chunking: كيف تقسّم مستندًا إلى قطع؟</h1>
+<p style="font-size:19px;color:#dbe3f8">يسأل عميل عن تكلفة الإصلاح بعد عامين. دليل المتجر يقول 25 يورو. البحث وجد الجزء الصحيح من الدليل في المرتين، ومع ذلك فإحدى الإجابتين خاطئة. الفرق الوحيد هو مكان القطع.</p>
+<div class="two"><div><h3>اقطع كل 110 أحرف</h3><p class="ck" dir="ltr" lang="en">… We repair lamps for free in the first two years. After that, a repair costs <b>2</b></p><p class="msg bad" dir="ltr" lang="en">A repair costs 2 dollars.</p></div>
+<div><h3>اقطع عند العناوين</h3><p class="ck" dir="ltr" lang="en">… We repair lamps for free in the first two years. After that, a repair costs <b>25 euros</b>. Bring the receipt …</p><p class="msg good" dir="ltr" lang="en">A repair costs 25 euros after two years.</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">إجابات حقيقية من <bdi class="nw" dir="ltr">SmolLM2-135M</bdi>، وهو نموذج صغير مفتوح، عند temperature 0. أحد القطعين بعد كل 110 أحرف، واخترنا هذا الرقم لأنه يمر في وسط السعر. الأحجام الأخرى التي جرّبناها، من 100 إلى 250، لم تفعل ذلك.</p>
+</div></header>
+
+
+<style>
+.scene{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 44px;align-items:start;max-width:1040px;margin:0 auto 18px}@media(max-width:760px){.scene{grid-template-columns:1fr}}
+.scene h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 10px;display:flex;gap:14px;justify-content:space-between}.scene h3 b{color:#fff;flex:none}
+#doc{background:var(--card);border-radius:12px;padding:16px 18px;white-space:pre-wrap;font-size:15.5px;line-height:1.72;margin:0;max-width:none}
+#doc span{border-radius:3px;padding:2px 0;transition:opacity .4s,background .4s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.c0{background:#2a58b8}.c1{background:#6a4bbd}.c2{background:#1b7457}.c3{background:#9a4a1c}.c4{background:#8a3a72}#doc .lap{background:#ffd694;color:#0b1530}#doc .dim{opacity:.35}
+.out2{background:var(--card);border:2px solid #5a6a9c;border-radius:10px;padding:12px 15px;font-size:15.5px;line-height:1.5;white-space:pre-line;min-height:11.4em;margin:0 0 16px;max-width:none}.out2.off{color:var(--mute);border-color:#3a4a7c}
+.ans{border-radius:12px;padding:12px 16px;font-size:17px;font-weight:600;line-height:1.45;min-height:4.5em;margin:0;max-width:none;transition:background .4s}.ans.off{box-shadow:inset 0 0 0 2px #3a4a7c;color:var(--mute);font-weight:400}.ans.good{background:#1c7a46}.ans.bad{background:#a33434}
+@media(max-width:760px){#doc{font-size:14px;line-height:1.5;padding:10px 13px}#got,.hg{display:none!important}.scene{gap:12px}.scene>div:last-child{order:-1}.ans{min-height:2.9em;padding:9px 14px;font-size:16px}.say{min-height:12.4em}}
+</style>
+<section class="stage band anim" aria-label="الرسم المتحرك" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">شاهد الصفحة نفسها تُقطع بثلاث طرق</h2>
+<div class="scene" id="scene"><div><h3><span>الدليل</span><b id="n"></b></h3><p id="doc" dir="ltr"></p></div>
+<div><h3 class="hg"><span>أقرب chunk إلى سؤال <bdi dir="ltr">How much does a repair cost after two years?</bdi></span><b id="sc"></b></h3><p class="out2 off" id="got" dir="auto"></p><h3><span>يقرأ النموذج هذا الـ chunk ويجيب</span></h3><p class="ans off" id="ans" dir="auto"></p></div></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">السابق</button><button id="play">تشغيل</button><button class="ghost" id="next">التالي</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="خطوة الرسم المتحرك"></div>
+<p style="color:var(--mute);font-size:15px;margin:18px auto 0;max-width:none;text-align:center">الدرجات والإجابات حقيقية. هذا النموذج صغير جدًّا: مع بعض الأحجام الأخرى كان السعر كاملًا، وأخطأ في قراءته رغم ذلك.</p>
+</div></section>
+
+<section class="band"><div class="in"><h2>أربعة مصطلحات تحتاج إليها</h2>
+<dl class="terms">
+<div><dt>Chunk</dt><dd>قطعة واحدة من مستند. لكل chunk <a href="../embeddings/index.html">embedding</a> خاص به، والبحث يعيد chunks كاملة.</dd></div>
+<div><dt>Chunk size</dt><dd>أكبر قدر من النص في الـ chunk الواحد، ويُحسب بالأحرف أو بالـ tokens.</dd></div>
+<div><dt>Overlap</dt><dd>نص مكرر في نهاية chunk وبداية الذي يليه، حتى يضيع أقل عند القطع.</dd></div>
+<div><dt>Splitter</dt><dd>الكود الذي يقرر مكان القطع.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>ما وراء الرسم</h2>
+<ul class="more">
+<li><b>لماذا نقطع أصلًا؟</b> embedding واحد لدليل كامل سيخلط كل موضوعاته، وقد لا يتسع الـ prompt للدليل.</li>
+<li><b>الـ overlap له ثمن.</b> ينتج عنه عدد أكبر من الـ chunks للتخزين والبحث. هنا، 30 حرفًا من الـ overlap حوّلت 5 chunks إلى 7.</li>
+<li><b>ترتيب جيد للتجربة:</b> العناوين أولًا، ثم الفقرات، ثم الجمل. وأبقِ العنوان داخل الـ chunk، لأنه يقول عمّ يتحدث النص.</li>
+</ul></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.lab{font-weight:700;margin:0 0 8px}
+#ed{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:6px 0 0;align-items:start}#ed>div{background:var(--card);border-radius:10px;border-left:6px solid var(--green);padding:12px 15px}#ed .new{border-color:var(--red)}#ed b{font-size:14.5px;color:#7be5a6}#ed .new b{color:#ff9d9d}#ed p{margin:4px 0 0;font-size:14.5px;line-height:1.5;white-space:pre-line;color:#dbe3f8}
+</style>
+<section class="stage band"><div class="in"><h2>الآن عدّل الصفحة</h2>
+<p>المستندات تتغير. أضف سطرًا واحدًا، <bdi dir="ltr">“We reviewed this page in December 2026.”</bdi> (راجعنا هذه الصفحة في ديسمبر 2026)، وانظر كم chunk لم يعد كما كان. كل chunk تغيّر يحتاج إلى embedding جديد.</p>
+<p class="lab">طريقة قطع الصفحة</p><div class="pick2" id="ws" role="group" aria-label="طريقة قطع الصفحة"></div>
+<p class="lab">مكان السطر الجديد</p><div class="pick2" id="ls" role="group" aria-label="مكان السطر الجديد"></div>
+<p id="en" role="status" style="font-size:20px;font-weight:700;min-height:3em;margin:18px 0 10px"></p>
+<div id="ed"></div></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>الصغير جدًّا يفوته الكثير، والكبير جدًّا يفوته أكثر</h2>
+<p>قطعنا 35 مقالًا طويلًا بخمسة أحجام، وسألنا 1,000 سؤال. في كل مرة كان البحث يرسل نحو 2,000 حرف: chunks صغيرة كثيرة، أو واحدًا كبيرًا. كم مرة كانت الإجابة ضمن ما أرسله؟</p>
+<p>الأفضل هنا كان بين 250 و500 حرف. عند 2,000 لا يتسع المكان إلا لـ chunk واحد، فاختيار خاطئ واحد يضيع الإجابة. وعند 100، كثير من الـ chunks أقصر على الأرجح من أن تقول عمّ تتحدث.</p>
+<p>مكان القطع مهم أيضًا. عند 500 حرف، القطع عند الفقرات والجمل وجد 822 إجابة، والقطع بالعدّ وحده وجد 740. ومع overlap قدره 100 ارتفعا إلى 845 و793.</p>
+<p style="color:var(--soft);font-size:15px">لا تعتبر 500 قاعدة. هذه أسئلة قصيرة عن حقائق في مقالات Wikipedia (<bdi class="nw" dir="ltr">SQuAD 2.0</bdi>). والـ embedding model يقرأ أول 256 token فقط من كل chunk، وهذا يضر الحجم الأكبر أيضًا. جرّب الأحجام على مستنداتك.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">كانت الإجابة ضمن النص المرسل، من 1,000 سؤال، مع القطع عند الفقرات والجمل</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
+<li><b>الإجابة فيها نصف القاعدة.</b> وقعت القاعدة في chunk واستثناؤها في chunk آخر، وأُرسل واحد فقط. ولا يمكن للنموذج أن يعرف أن الآخر موجود.</li>
+<li><b>يجد الكلمات الصحيحة بلا سياق.</b> chunk يقول <bdi class="nw" dir="ltr">“It costs 9 euros”</bdi> (سعره 9 يورو) لا يقول ما هو هذا الشيء. العنوان كان يقول ذلك، والعنوان في chunk آخر.</li>
+<li><b>تعديل صغير يغيّر الصفحة كلها.</b> مع القطع في مواضع ثابتة، سطر جديد قرب البداية يحرّك كل قطع بعده. في أداة هذا الدرس، تتغير الـ 5 chunks كلها.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<p>يقطع هذا الكود الصفحة بطريقتين، ثم يضيف سطرًا ويعُدّ الـ chunks التي تغيرت. يحتاج إلى Python فقط.</p>
+<p><button id="copy">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py">import re
+
+page = """# Lamp shop guide
+
+## Returns
+You can return a lamp within 45 days of delivery. Keep the box. We send the refund to the same card.
+
+## Repairs
+We repair lamps for free in the first two years. After that, a repair costs 25 euros. Bring the receipt, or a photo of it.
+
+## Delivery
+Standard delivery takes three working days. Express delivery takes one working day and costs 9 euros.
+
+## Opening hours
+The shop is open from Monday to Saturday, from 10 in the morning to 7 in the evening."""
+
+def every(text, size):                          # cut after a fixed number of characters
+    return [text[i:i + size] for i in range(0, len(text), size)]
+
+def by_heading(text):                           # cut before each heading that starts with ##
+    return re.split(r"\n\n(?=## )", text)
+
+line = "We reviewed this page in December 2026."
+edited = page.replace("guide\n", "guide\n\n" + line + "\n", 1)      # one new line under the title
+
+for name, cut in (("every 110 characters", lambda t: every(t, 110)), ("by heading", by_heading)):
+    before, after = cut(page), cut(edited)
+    new = [c for c in after if c not in before]
+    print(f"\n{name}: {len(before)} chunks")
+    for chunk in before:
+        print("  ", repr(chunk[:30]), "...", repr(chunk[-22:]))
+    print(f"   after adding one line at the top: {len(new)} of {len(after)} chunks need a new embedding")</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>every 110 characters: 5 chunks
+   '# Lamp shop guide\n\n## Returns\n' ... ' box. We send the refu'
+   'nd to the same card.\n\n## Repai' ... 'that, a repair costs 2'
+   '5 euros. Bring the receipt, or' ... ' working days. Express'
+   ' delivery takes one working da' ... 'om Monday to Saturday,'
+   ' from 10 in the morning to 7 i' ... 'g to 7 in the evening.'
+   after adding one line at the top: 5 of 5 chunks need a new embedding
+
+by heading: 5 chunks
+   '# Lamp shop guide' ... '# Lamp shop guide'
+   '## Returns\nYou can return a la' ... 'fund to the same card.'
+   '## Repairs\nWe repair lamps for' ... 'ipt, or a photo of it.'
+   '## Delivery\nStandard delivery ' ... 'day and costs 9 euros.'
+   '## Opening hours\nThe shop is o' ... 'g to 7 in the evening.'
+   after adding one line at the top: 1 of 5 chunks need a new embedding</pre></details>
+<p>الآن غيّر 110 إلى 120. هل ما زال القطع يمر في وسط السعر؟</p>
+<p>في مجلد الدرس أيضًا <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/chunking/size_test.py">size_test.py</a>، واستغرق خمس دقائق ونصفًا على معالج بنواتين، و<a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/chunking/edit_test.py">edit_test.py</a>، ويستغرق بضع ثوانٍ.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: اجعل التعديلات رخيصة</h2>
+<p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
+<div class="cols"><div><p>المستندات تتغير كل أسبوع، وكل chunk تغيّر يجب حساب الـ embedding الخاص به وكتابته في الـ index من جديد. وعددها يتوقف على الـ splitter.</p>
+<p>أضفنا جملة واحدة تحت عنوان 88 صفحة من توثيق FastAPI. مع القطع كل 1,000 حرف، تغيّر كل chunk. ومع الفقرات أولًا، تغيّر 29%. ومع العناوين أولًا، 10%.</p>
+<p>في وسط الصفحة كانت النسب 61% و27% و10%. وقرب النهاية 26% و17% و10%.</p>
+<p><b>أعطِ كل chunk معرّفًا مأخوذًا من نصه</b>، مثل hash. عندما تتغير صفحة، اقطعها من جديد، واحسب الـ embedding للمعرّفات الجديدة فقط، واحذف المعرّفات التي لم تعد موجودة.</p>
+<p><b>تغيير الـ chunk size يعني إعادة بناء كاملة.</b> كل chunk يصبح جديدًا، فجرّب الأحجام على عينة أولًا.</p></div>
+<div><p class="cap">الـ chunks التي تغيّرت بعد سطر واحد في البداية</p>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3.2em"><p>كل 1,000 حرف: 565 من 565</p><div><i style="width:100%;background:var(--red)"></i></div><b>100%</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3.2em"><p>الفقرات أولًا: 177 من 615</p><div><i style="width:28.8%;background:var(--amber)"></i></div><b>29%</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3.2em"><p>العناوين ثم الفقرات: 93 من 952</p><div><i style="width:9.8%;background:var(--green)"></i></div><b>10%</b></div></div></div>
+<p class="note">قيس في 28 ديسمبر 2026 باستخدام splitters من LangChain، بحد أقصى 1,000 حرف ومن دون overlap. القطع عند العناوين أنتج أيضًا chunks أكثر وأصغر، 950 بدلًا من 560، وهذا جزء من سبب انخفاض النسبة. ولم نقِس جودة العثور على chunks العناوين. يوجد أيضًا <a href="https://www.linkedin.com/feed/update/urn:li:activity:7542215798463811585/">منشور متحرك</a> بالإنجليزية عن ذلك، بتجربة أقدم على 75 صفحة.</p></div></section>
+
+<section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">الدرس التالي:</b> <a href="../filtered-search/index.html">لماذا قد يعود البحث شبه فارغ عند إضافة فلتر؟</a></p>
+<p style="margin:0">قيس في 28 ديسمبر 2026 باستخدام <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a> و<a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct">SmolLM2-135M-Instruct</a> و<a href="https://rajpurkar.github.io/SQuAD-explorer/">SQuAD 2.0</a> و<a href="https://github.com/fastapi/fastapi">توثيق FastAPI</a>. <a href="../rag/index.html">الدرس السابق: The idea of RAG</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/chunking/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filtered search: لماذا طلبت 10 وحصلت على 4؟ | LLMs, animated</title>
+<meta name="claude:search" content="Arabic version of a short lesson on filtered vector search: why a search with a filter can return 4 results instead of 10. It has a step-by-step animation, a tool that shows how many candidates survive, tests on two pgvector versions, code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="لماذا قد يعيد البحث مع فلتر 4 نتائج بدلًا من 10، أو لا شيء: رسم متحرك خطوة بخطوة، وأداة تُظهر كم مرشحًا يبقى، وكود تشغّله، وسؤالان للمراجعة.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/filtered-search/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/filtered-search/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/filtered-search/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/filtered-search/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="Filtered search: لماذا طلبت 10 وحصلت على 4؟ | LLMs, animated">
+<meta property="og:description" content="لماذا قد يعيد البحث مع فلتر 4 نتائج بدلًا من 10، أو لا شيء: رسم متحرك خطوة بخطوة، وأداة تُظهر كم مرشحًا يبقى، وكود تشغّله، وسؤالان للمراجعة.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/filtered-search/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/filtered-search.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span>RAG، الدرس 4 من 7<a class="lang" href="../../../lessons/filtered-search/index.html" lang="en" hreflang="en">English</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}.two p{margin:12px 0 0;font-weight:700;font-size:19px}
+.ten{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}.ten i{aspect-ratio:1;border-radius:6px;box-shadow:inset 0 0 0 2px #45568c}.ten .on{background:var(--green);box-shadow:none}
+</style>
+<header class="stage band"><div class="in">
+<h1>Filtered search: لماذا طلبت 10 وحصلت على 4؟</h1>
+<p style="font-size:19px;color:#dbe3f8">في مركز مساعدة 88,932 صفحة، ونحو 8,900 منها تطابق فلترًا مثل “بالعربية”. تطلب أقرب 10 صفحات مطابقة، فلا يعود إلا 4. أين ذهبت البقية؟</p>
+<div class="two"><div><h3>أقرب 10 صفحات</h3><div class="ten"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><p style="color:#7be5a6">10 نتائج</p></div>
+<div><h3>أقرب 10 صفحات، مع الفلتر</h3><div class="ten"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p style="color:#ff9d9d">4 نتائج</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">متوسطات 300 عملية بحث باستخدام <bdi class="nw" dir="ltr">pgvector 0.8.7</bdi>، وهي إضافة للبحث في قاعدة بيانات Postgres، بإعداداتها الافتراضية. “الصفحات” هنا جمل من مقالات Wikipedia، والفلتر مجموعة عشوائية فيها صف من كل 10.</p>
+</div></header>
+
+
+<style>
+.scene{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 44px;align-items:center;max-width:980px;margin:0 auto 18px}@media(max-width:760px){.scene{grid-template-columns:1fr}}
+#map{background:var(--card);border-radius:12px;overflow:hidden}#map svg{display:block;width:100%}#map circle{fill:#7f92c9;transition:fill .5s,opacity .5s,r .7s}#map .m{fill:var(--green)}#map .gone{opacity:.22}#map .got{stroke:#fff;stroke-width:.6}#map .q{fill:var(--amber)}#map #ring{fill:#4f8bff2e;stroke:var(--blue);stroke-width:.4}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;margin:0 0 18px}.cnt b{display:block;font-size:40px;line-height:1.1;letter-spacing:-.02em}.cnt span{color:var(--mute);font-size:15px}
+#slots{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}#slots i{aspect-ratio:1;border-radius:5px;box-shadow:inset 0 0 0 2px #45568c;transition:background .4s}#slots .on{background:#fff;box-shadow:none}#slots .miss{box-shadow:inset 0 0 0 2px var(--red)}
+@media(max-width:760px){.say{min-height:10.4em}.cnt b{font-size:32px}}
+</style>
+<section class="stage band anim" aria-label="الرسم المتحرك" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">شاهد الصفحات المطابقة تُترك في الخارج</h2>
+<div class="scene" id="scene"><div id="map" role="img" aria-label="300 نقطة حول سؤال. دائرة تضم أقرب 40، و4 منها فقط تطابق الفلتر"></div>
+<div><div class="cnt"><div><b id="nr"></b><span>نقطة قُرئت</span></div><div><b id="ng"></b><span>نتيجة، من 10 مطلوبة</span></div></div><div id="slots"></div></div></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">السابق</button><button id="play">تشغيل</button><button class="ghost" id="next">التالي</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="خطوة الرسم المتحرك"></div>
+<p style="color:var(--mute);font-size:15px;margin:18px auto 0;max-width:none;text-align:center">رسم فيه 300 نقطة من اختراعنا، وليس بيانات مقيسة. الأعداد مطابقة لما هو مرسوم.</p>
+</div></section>
+
+<section class="band"><div class="in"><h2>أربعة مصطلحات تحتاج إليها</h2>
+<dl class="terms">
+<div><dt>Filter</dt><dd>شرط يجب أن تحققه كل نتيجة، مثل لغة أو تاريخ أو عميل.</dd></div>
+<div><dt>Vector index</dt><dd>خريطة للـ <a href="../embeddings/index.html">embeddings</a>. تجد القريب منها من دون مقارنة السؤال بكل صف. وأشهر أنواعها اسمه HNSW.</dd></div>
+<div><dt>Candidates</dt><dd>المرشحون: الصفوف التي يختارها الـ index قبل فحص أي شيء آخر. عددها في pgvector هو 40 ما لم تغيّره.</dd></div>
+<div><dt>B-tree index</dt><dd>الـ index العادي في قواعد البيانات. يجد الصفوف التي لها قيمة محددة، مثل صفوف عميل واحد، بسرعة كبيرة.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>ما وراء الرسم</h2>
+<ul class="more">
+<li><b>ليس في الـ index الأعمدة الأخرى.</b> بُني من الـ embeddings فقط. اللغة والتاريخ والعميل محفوظة في مكان آخر.</li>
+<li><b>لا أحد يعوّض النقص.</b> إذا كان المطابق صفًّا من كل 10، يبقى نحو 4 من الـ 40. وإذا كان صفًّا من كل 100، فغالبًا لا يبقى شيء. وينتهي البحث رغم ذلك، من دون خطأ.</li>
+<li><b>الحل الأفضل يتوقف على الفلتر.</b> إذا طابقت صفوف كثيرة، فأكمل القراءة. وإذا طابقت صفوف قليلة، فابدأ منها.</li>
+</ul></div></section>
+
+<style>
+.lab{display:block;font-weight:700}#n{width:100%;height:44px;accent-color:var(--blue)}
+#forty{display:grid;grid-template-columns:repeat(20,1fr);gap:5px;margin:14px 0 6px;max-width:760px}#forty i{aspect-ratio:1;border-radius:50%;background:linear-gradient(to top,var(--green) var(--f),#33437a var(--f))}@media(max-width:600px){#forty{grid-template-columns:repeat(10,1fr);max-width:300px}}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px 32px;margin:22px 0 14px}.nums b{display:block;font-size:34px;line-height:1.1;letter-spacing:-.02em}.nums span{color:var(--mute);font-size:15px}
+</style>
+<section class="stage band"><div class="in"><h2>اجعل الفلتر أندر</h2>
+<label class="lab" for="n">الفلتر يُبقي <span id="nv"></span></label><input type="range" id="n" min="0" max="9" step="1" value="3">
+<div id="forty" role="img" aria-label="40 مرشحًا، والمطابق منها بالأخضر"></div><p style="color:var(--mute);font-size:15px;margin:0">المرشحون الـ 40. الأخضر منها مطابق، في المتوسط.</p>
+<div class="nums"><div><b id="o1"></b><span>نتيجة في المتوسط، عندما تطلب 10</span></div><div><b id="o2"></b><span>من عمليات البحث تعود فارغة</span></div><div><b id="o3"></b><span>صفًّا يجب قراءتها في المتوسط للحصول على 10</span></div></div>
+<p id="on" role="status" style="min-height:3.4em;color:#dbe3f8"></p>
+<p style="color:var(--mute);font-size:15px;margin:0">محسوبة، وليست مقيسة. نفترض أن المطابقة لا علاقة لها بالمسافة. والمتوسطات المقيسة في الفقرة التالية جاءت مماثلة تقريبًا.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}.res .w{margin-bottom:5px}.res .w i{height:14px;margin:0}.res span+span i{height:14px}.res b{font-size:18px}.res span{gap:10px}.kk{display:flex;gap:22px;margin:0 0 16px;font-size:15px;color:var(--soft)}.kk i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-left:7px;vertical-align:-1px}</style>
+<section class="band field"><div class="in why"><div><h2>الإصدار الأحدث أكمل القراءة</h2>
+<p>أجرينا 300 عملية بحث في 88,932 صفًّا بإصدارين من pgvector، بالإعدادات الافتراضية. كل بحث طلب 10 صفوف.</p>
+<p>الإصدار 0.8.7 يتوقف عند مرشحيه الـ 40. مع فلتر يُبقي صفًّا من كل 100، عاد 66% من عمليات البحث فارغًا، مع أن نحو 890 صفًّا مطابقة.</p>
+<p>الإصدار 1.0.0، الصادر في ديسمبر 2026، يكمل القراءة افتراضيًّا. أعاد 10 صفوف مع كل فلتر من هذه.</p>
+<p>القراءة الأكثر تحتاج إلى وقت أطول. مع أندر فلتر، استغرق البحث المعتاد <bdi class="nw" dir="ltr">38 ms</bdi> بدلًا من <bdi class="nw" dir="ltr">1.3 ms</bdi>.</p>
+<p style="color:var(--soft);font-size:15px">embeddings حقيقية لجمل Wikipedia من <bdi class="nw" dir="ltr">SQuAD 2.0</bdi>، مع فلاتر عشوائية. كل شيء كان في الذاكرة. قواعد البيانات الأخرى تتعامل مع الفلاتر بطرق مختلفة، فاختبر قاعدة بياناتك.</p></div>
+<div><p style="color:var(--soft);margin-bottom:10px">متوسط عدد النتائج العائدة، من 10</p><p class="kk"><span><i style="background:#8a97bd"></i>0.8.7</span><span><i style="background:#1d55d6"></i>1.0.0</span></p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
+<li><b>“لم أجد شيئًا”، وكان هناك الكثير.</b> النتيجة الفارغة تعني أن أيًّا من المرشحين لم يطابق، لا أن أيًّا من الصفوف لم يطابق. مع نحو 890 صفًّا مطابقًا، عاد 66% من عمليات البحث فارغًا. وسيخبر الـ bot العميل أنه لا توجد إجابة.</li>
+<li><b>الفلتر نفسه يعمل مع سؤال دون آخر.</b> جعلنا الفلتر هو المقال. مع المقال الذي يخص السؤال، عادت 7.5 نتيجة. ومع مقال عن موضوع آخر، لم يعد شيء تقريبًا، لأن صفوفه بعيدة عن السؤال.</li>
+<li><b>إضافة الـ index أخفت بعض النتائج.</b> من دون vector index، تفحص قاعدة البيانات كل صف، فلا يفوت الفلتر شيء. الـ index أسرع، ومعه يأتي هذا الحد. ويذكر <a href="https://github.com/pgvector/pgvector">توثيق pgvector</a> هذا ضمن الأسئلة الشائعة.</li>
+</ul><p style="color:var(--soft);font-size:15px;margin:22px 0 0">الأرقام من <bdi class="nw" dir="ltr">pgvector 0.8.7</bdi>، مقيسة بالملف <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/filtered-search/filter_test.py">filter_test.py</a>.</p></div></section>
+
+<section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<p>يوضح هذا الكود الأثر باستخدام 50,000 vector عشوائي. لا يحتاج إلى قاعدة بيانات، وينتهي في بضع ثوانٍ.</p>
+<pre>pip install numpy</pre>
+<p><button id="copy">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py">import numpy as np
+
+rng = np.random.default_rng(1)
+rows = rng.normal(size=(50_000, 64))
+rows /= np.linalg.norm(rows, axis=1, keepdims=True)
+questions = rows[:200] + rng.normal(scale=0.1, size=(200, 64))
+CANDIDATES, WANT = 40, 10
+
+def after(order, keep):                 # take the closest 40, then apply the filter
+    return [i for i in order[:CANDIDATES] if keep[i]][:WANT]
+
+def keep_going(order, keep):            # apply the filter while reading, until there are 10
+    found, read = [], 0
+    for i in order:
+        read += 1
+        if keep[i]:
+            found.append(i)
+            if len(found) == WANT:
+                break
+    return found, read
+
+print("filter keeps   40, then filter      came back empty   rows read to get 10")
+for share in (0.5, 0.1, 0.01, 0.001):
+    keep = rng.random(len(rows)) &lt; share
+    counts, reads = [], []
+    for q in questions:
+        order = np.argsort(-(rows @ q))
+        counts.append(len(after(order, keep)))
+        reads.append(keep_going(order, keep)[1])
+    empty = np.mean(np.array(counts) == 0)
+    print(f"{share:&gt;12.1%}   {np.mean(counts):&gt;5.1f} results    {empty:&gt;12.0%}   {np.median(reads):&gt;19,.0f}")</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>filter keeps   40, then filter      came back empty   rows read to get 10
+       50.0%    10.0 results              0%                    19
+       10.0%     3.8 results              2%                   100
+        1.0%     0.5 results             62%                   950
+        0.1%     0.0 results             96%                 8,046</pre></details>
+<p>الآن ارفع <code>CANDIDATES</code> إلى 400. أي الفلاتر انصلح، وأيها لم ينصلح؟</p>
+<p>لاختبار قاعدة بيانات حقيقية، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/filtered-search/filter_test.py">filter_test.py</a> من مجلد الدرس. الأوامر في أول الملف. حساب الـ embeddings استغرق نحو 6 دقائق على معالج بنواتين.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: اختر الخطة بحسب ندرة الفلتر</h2>
+<p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
+<div class="cols"><div><p><b>راجع الإصدار أولًا.</b> شغّل <code>SELECT extversion FROM pg_extension WHERE extname = 'vector'</code>. قبل 1.0، يتوقف البحث عند مرشحيه. وابتداءً من 0.8.0، يمكنك تفعيل <a href="https://github.com/pgvector/pgvector/tree/v0.8.7#iterative-index-scans">iterative index scans</a>:</p>
+<pre>SET hnsw.iterative_scan = strict_order;</pre>
+<p style="margin-top:18px"><b>ضع B-tree index على الأعمدة ذات القيم النادرة</b>، مثل رقم العميل. مع صف من كل 1,000، اختاره Postgres من تلقاء نفسه، وكان البحث أسرع ودقيقًا تمامًا. ومع صف من كل 100، ظل يستخدم الـ vector index هنا، بينما كان قد انتقل بالفعل في تجربتنا الأقدم على بيانات أخرى. شغّل <code>EXPLAIN</code> لترى أيهما يستخدم استعلامك.</p>
+<p><b>الإصدار 1.0 قد يعيد أقل من المطلوب أيضًا.</b> يتوقف بعد نحو 20,000 صف (<code>hnsw.max_scan_tuples</code>). مع فلتر على مقال عن موضوع آخر، ومن دون B-tree index، كان في 23% من عمليات البحث أقل من 10 نتائج.</p>
+<p><b>سجّل عدد النتائج التي أعادها كل بحث.</b> لا شيء يعطي خطأ هنا، فالعدد هو الإشارة الوحيدة.</p></div>
+<div><p class="cap">الزمن المعتاد لعملية بحث واحدة، مع فلتر يُبقي صفًّا من كل 1,000</p>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 4.9em"><p><bdi class="nw" dir="ltr">0.8.7</bdi>، vector index: عاد 98% من عمليات البحث فارغًا</p><div><i style="width:3.4%;background:var(--red)"></i></div><b class="nw" dir="ltr" lang="en">1.3 ms</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 4.9em"><p><bdi class="nw" dir="ltr">1.0.0</bdi>، vector index: 10 نتائج، 81% من أقرب 10 فعلًا</p><div><i style="width:100%;background:var(--amber)"></i></div><b class="nw" dir="ltr" lang="en">38.1 ms</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 4.9em"><p><bdi class="nw" dir="ltr">1.0.0</bdi>، B-tree index: 10 نتائج، وهي أقرب 10 فعلًا</p><div><i style="width:1.8%;background:var(--green)"></i></div><b class="nw" dir="ltr" lang="en">0.7 ms</b></div></div></div>
+<p class="note">قيس في 28 ديسمبر 2026 على <bdi class="nw" dir="ltr">Postgres 17.12</bdi> بمعالج من نواتين، 300 عملية بحث لكل فلتر، وكل شيء في الذاكرة. قبل الترقية إلى 1.0، اقرأ <a href="https://github.com/pgvector/pgvector#10">ملاحظات الترقية</a>: الاستعلامات التي تفلتر بالمسافة قد تصبح أبطأ. يوجد أيضًا <a href="https://www.linkedin.com/feed/update/urn:li:activity:7542869400542941184/">منشور متحرك</a> بالإنجليزية عن ذلك، بتجربة أقدم على بيانات أخرى.</p></div></section>
+
+<section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">الدرس التالي:</b> <a href="../reranking/index.html">متى تفيد نظرة ثانية على النتائج؟</a></p>
+<p style="margin:0">قيس في 28 ديسمبر 2026 باستخدام <a href="https://github.com/pgvector/pgvector">pgvector</a> 0.8.7 و1.0.0، و<a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a> و<a href="https://rajpurkar.github.io/SQuAD-explorer/">SQuAD 2.0</a>. <a href="../chunking/index.html">الدرس السابق: Chunking</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/filtered-search/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>
