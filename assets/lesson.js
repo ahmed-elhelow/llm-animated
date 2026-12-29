@@ -1,7 +1,7 @@
 // Shared by every lesson: small helpers, the copy button and the questions
 const $ = id => document.getElementById(id);
 const UI = document.documentElement.lang === 'ar'
-  ? { play: 'تشغيل', pause: 'إيقاف مؤقت', replay: 'إعادة', copy: 'انسخ الكود', copied: 'تم النسخ', select: 'حدّد الكود وانسخه', right: 'صحيح. ', wrong: 'ليست هذه. جرّب إجابة أخرى.' }
+  ? { play: 'تشغيل', pause: 'إيقاف مؤقت', replay: 'إعادة', copy: 'انسخ الكود', copied: 'تم النسخ', select: 'حدّد الكود وانسخه', right: 'صحيح. ', wrong: 'إجابة غير صحيحة. جرّب مرة أخرى.' }
   : { play: 'Play', pause: 'Pause', replay: 'Replay', copy: 'Copy the code', copied: 'Copied', select: 'Select the code and copy it', right: 'Correct. ', wrong: 'Not this one. Try another.' };
 // tr('text {0}', x): the text in the language of the page. Arabic pages load their words from text.js
 const tr = (s, ...v) => ((window.lessonWords || {})[s] || s).replace(/\{(\d)\}/g, (_, i) => v[i]);

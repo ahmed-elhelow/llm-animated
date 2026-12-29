@@ -28,8 +28,8 @@
 </style>
 <header class="stage band"><div class="in">
 <h1>Measuring retrieval: هل وجد البحث المقطع الصحيح؟</h1>
-<p style="font-size:19px;color:#dbe3f8">لديك طريقتان للبحث في صفحات المتجر. تجرّب سؤالًا واحدًا بيدك، فيفوز البحث بالكلمات. تجرّب ثمانية، فيخسر. كيف تعرف أيهما أفضل فعلًا؟</p>
-<div class="two"><div><h3>سؤال واحد، جُرّب باليد</h3><dl><dt>البحث بالكلمات</dt><dd class="g">المركز 1</dd><dt>البحث بالمعنى</dt><dd class="r">المركز 5</dd></dl></div>
+<p style="font-size:19px;color:#dbe3f8">لديك طريقتان للبحث في صفحات المتجر. تجرّب سؤالًا واحدًا بنفسك، فيفوز البحث بالكلمات. تجرّب ثمانية، فيخسر. كيف تعرف أيهما أفضل فعلًا؟</p>
+<div class="two"><div><h3>سؤال واحد، تجربة يدوية</h3><dl><dt>البحث بالكلمات</dt><dd class="g">المركز 1</dd><dt>البحث بالمعنى</dt><dd class="r">المركز 5</dd></dl></div>
 <div><h3>ثمانية أسئلة</h3><dl><dt>البحث بالكلمات</dt><dd class="r">الأول في 3 من 8</dd><dt>البحث بالمعنى</dt><dd class="g">الأول في 6 من 8</dd></dl></div></div>
 <p style="margin:0;color:var(--mute);font-size:15px">نتائج حقيقية. البحث بالكلمات يعُدّ الكلمات المتطابقة. والبحث بالمعنى يستخدم <bdi class="nw" dir="ltr">all-MiniLM-L6-v2</bdi>. كتبنا الأسئلة والمقاطع الثمانية.</p>
 </div></header>
@@ -43,7 +43,7 @@
 @media(max-width:640px){#grid>div{grid-template-columns:minmax(0,1fr) 53px 61px;font-size:14.5px;line-height:1.35;padding:7px 11px;min-height:54px;gap:2px 8px}#grid em,#grid .h span:nth-child(2){display:none}#grid .h{min-height:0;font-size:13.5px}#grid .lb em{display:block;grid-column:2/4;text-align:right;font-size:14px}#grid .lb b{display:none}.say{min-height:10.4em}}
 </style>
 <section class="stage band anim" aria-label="الرسم المتحرك" style="padding-top:0"><div class="in">
-<h2 style="text-align:center">شاهد سؤالًا محظوظًا يخسر أمام قائمة</h2>
+<h2 style="text-align:center">شاهد كيف يخدعك سؤال واحد</h2>
 <div class="scene" id="scene"><div id="grid" dir="ltr"></div></div>
 <div class="say"><strong id="st"></strong><span id="sd"></span></div>
 <div class="ctl"><button class="ghost" id="prev">السابق</button><button id="play">تشغيل</button><button class="ghost" id="next">التالي</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="خطوة الرسم المتحرك"></div>
@@ -175,10 +175,10 @@ In the first 3: words 6 of 8, meaning 7 of 8</pre></details>
 <p style="color:var(--mute);font-size:15px;margin:22px 0 8px">الـ 250 سؤالًا الأقل اشتراكًا في الكلمات مع مقطعها</p>
 <div class="kv" style="grid-template-columns:minmax(0,1fr) 3.2em"><p>الكلمات</p><div><i style="width:82%"></i></div><b>82%</b></div>
 <div class="kv" style="grid-template-columns:minmax(0,1fr) 3.2em"><p>المعنى</p><div><i style="width:87.6%;background:var(--green)"></i></div><b>88%</b></div></div></div>
-<p class="note">قيس في 28 ديسمبر 2026 على <bdi class="nw" dir="ltr">SQuAD 2.0</bdi>، بالإنجليزية فقط. “فيه الإجابة” تعني أن المقطع يحتوي على إجابة مقبولة حرفيًّا. والـ labels تسمح بمقطع صحيح واحد لكل سؤال، فمقطع آخر فيه المعلومة نفسها يُحسب خطأ.</p></div></section>
+<p class="note">القياس في 28 ديسمبر 2026 على <bdi class="nw" dir="ltr">SQuAD 2.0</bdi>، بالإنجليزية فقط. “فيه الإجابة” تعني أن المقطع يحتوي على إجابة مقبولة حرفيًّا. والـ labels تسمح بمقطع صحيح واحد لكل سؤال، فمقطع آخر فيه المعلومة نفسها يُحسب خطأ.</p></div></section>
 
 <section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
 
 <footer class="band"><div class="in"><p><b style="color:var(--ink)">الدرس التالي:</b> <a href="../trace/index.html">أي chunk تسبب في إجابة خاطئة؟</a></p>
-<p style="margin:0">قيس في 28 ديسمبر 2026 باستخدام <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a> و<a href="https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2">ms-marco-MiniLM-L-6-v2</a> و<a href="https://rajpurkar.github.io/SQuAD-explorer/">SQuAD 2.0</a>. <a href="../reranking/index.html">الدرس السابق: Reranking</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<p style="margin:0">القياس في 28 ديسمبر 2026 باستخدام <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a> و<a href="https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2">ms-marco-MiniLM-L-6-v2</a> و<a href="https://rajpurkar.github.io/SQuAD-explorer/">SQuAD 2.0</a>. <a href="../reranking/index.html">الدرس السابق: Reranking</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
 <script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/measuring-retrieval/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>

@@ -83,7 +83,7 @@
 <div id="g" role="img" aria-label="عدد الـ tokens المقروءة في كل call"></div><p style="color:var(--mute);font-size:15px;margin:6px 0 0">الـ tokens التي تُقرأ في كل call، من الأول إلى الأخير، بدءًا من اليمين. الجزء الباهت هو ما كانت ستحتاج إليه المحادثة كلها.</p>
 <div class="nums"><div><b id="o1"></b><span>token قُرئت على مدى المحادثة</span></div><div><b id="o2"></b><span>token قُرئت في آخر call</span></div><div><b id="o3"></b><span>هل ما زال رقم الطلب يُرسَل؟</span></div></div>
 <p id="on" role="status" style="min-height:3.4em;color:#dbe3f8"></p>
-<p style="color:var(--mute);font-size:15px;margin:0">محسوبة، وليست مقيسة. نفترض 30 token لكل رسالة مع ردها، وهو قريب من المحادثة السابقة.</p></div></section>
+<p style="color:var(--mute);font-size:15px;margin:0">حسبناها ولم نقسها. نفترض 30 token لكل رسالة مع ردها، وهو قريب من المحادثة السابقة.</p></div></section>
 
 <style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:18px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .z i{background:var(--red)}.res b{font-size:22px;line-height:1}.res em{font-style:normal;color:var(--soft);font-size:15px}</style>
 <section class="band field"><div class="in why"><div><h2>ملاحظة قصيرة واحدة أعادت الرقم</h2>
@@ -152,5 +152,5 @@ call 5: new message 8, model reads 142, total read 446</pre></details>
 
 <footer class="band"><div class="in"><p><b style="color:var(--ink)">تبني agents؟</b> <a href="https://www.linkedin.com/feed/update/urn:li:activity:7531716616875610112/">A checkpointer is not memory</a>، منشور متحرك بالإنجليزية عن المكان الذي تُحفظ فيه الـ history في LangGraph.</p>
 <p><b style="color:var(--ink)">الدرس التالي:</b> <a href="../attention/index.html">كيف يربط النموذج الكلمات؟</a></p>
-<p style="margin:0">قيس في 28 ديسمبر 2026. حُسبت الـ tokens باستخدام tiktoken مع o200k_base. والإجابات من <bdi class="nw" dir="ltr">SmolLM2-135M-Instruct</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>. <a href="../next-token/index.html">الدرس السابق: Next token</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<p style="margin:0">القياس في 28 ديسمبر 2026. حُسبت الـ tokens باستخدام tiktoken مع o200k_base. والإجابات من <bdi class="nw" dir="ltr">SmolLM2-135M-Instruct</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>. <a href="../next-token/index.html">الدرس السابق: Next token</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
 <script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/context/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>

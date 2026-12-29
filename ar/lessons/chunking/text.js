@@ -29,7 +29,7 @@ window.lessonWords = {
   "Same": "كما هو",
   "{0} of {1} chunks changed, so it needs a new embedding.": "تغيّر {0} من {1}، ويحتاج إلى \u2066embedding\u2069 جديد.",
   "{0} of {1} chunks changed, so {0} need a new embedding.": "تغيّر {0} من {1}، وكل واحد منها يحتاج إلى \u2066embedding\u2069 جديد.",
-  " Every cut after the new line moved.": " كل قطع بعد السطر الجديد تحرّك من مكانه.",
+  " Every cut after the new line moved.": " كل مواضع القطع بعد السطر الجديد تحركت.",
   "Up to {0} characters": "حتى {0} حرف",
   "A chunk ends with “After that, a repair costs 2”. What fixes the cause?": "ينتهي \u2066chunk\u2069 بعبارة \u2066“After that, a repair costs 2”\u2069. ما الذي يعالج السبب؟",
   "A larger language model": "نموذج لغة أكبر",

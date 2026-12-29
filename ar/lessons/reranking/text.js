@@ -23,7 +23,7 @@ window.lessonWords = {
   "question + passage → one score": "السؤال + المقطع ← درجة واحدة",
   "No passage answers this. The reranker still puts one first, because all it does is sort.": "لا يوجد مقطع يجيب عن هذا. ومع ذلك يضع الـ \u2066reranker\u2069 مقطعًا في المقدمة، لأن كل ما يفعله هو الترتيب.",
   "The answer is in place {0}, and only {1} went to the reranker. It can’t fix this.": "الإجابة في المركز {0}، ولم يصل إلى الـ \u2066reranker\u2069 إلا {1}. لا يستطيع إصلاح ذلك.",
-  "The search was right already, and the reranker agrees.": "كان البحث مصيبًا من البداية، والـ \u2066reranker\u2069 يوافقه.",
+  "The search was right already, and the reranker agrees.": "كان البحث صحيحًا من البداية، والـ \u2066reranker\u2069 يوافقه.",
   "The search had the answer first, and the reranker moved it down. It read the general rule as the better answer. That happens too.": "وضع البحث الإجابة أولًا، فأنزلها الـ \u2066reranker\u2069. رأى أن القاعدة العامة إجابة أفضل. هذا يحدث أيضًا.",
   "The answer moved from place {0} to place 1.": "انتقلت الإجابة من المركز {0} إلى المركز 1.",
   "The answer was among the candidates, and the reranker still put another one first.": "كانت الإجابة بين المرشحين، ومع ذلك وضع الـ \u2066reranker\u2069 مقطعًا آخر أولًا.",

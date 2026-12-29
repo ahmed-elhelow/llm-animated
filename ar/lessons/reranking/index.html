@@ -83,7 +83,7 @@
 <section class="band field"><div class="in why"><div><h2>معظم الفائدة جاءت من المرشحين الأوائل</h2>
 <p>سألنا 300 سؤال آخر، غير أسئلة درس RAG، والبحث في 1,204 مقاطع. البحث وحده وضع المقطع الصحيح أولًا في 191. وبعد إعادة ترتيب أول 20 نتيجة، أصبح 260.</p>
 <p>إعادة ترتيب 50 أعطت 260 أيضًا، وتستغرق نحو 1.35 ثانية بدلًا من 0.54. معظم المقاطع الصحيحة كانت قريبة من القمة أصلًا.</p>
-<p>لم يكن ذلك بلا ضرر. مع 20 مرشحًا، أصلح الـ reranker 73 سؤالًا، وأفسد 4 كان البحث مصيبًا فيها.</p>
+<p>لم يكن ذلك بلا ضرر. مع 20 مرشحًا، أصلح الـ reranker 73 سؤالًا، وأفسد 4 كانت صحيحة في البحث.</p>
 <p style="color:var(--soft);font-size:15px">البيانات: <bdi class="nw" dir="ltr">SQuAD 2.0</bdi>. النموذجان صغيران. على معالج بنواتين، استغرق الـ reranking نحو <bdi class="nw" dir="ltr">27 ms</bdi> لكل مقطع، أي نحو نصف ثانية لـ 20. اختبر على أسئلتك، لأن الفائدة تتوقف على جودة بحثك الحالي.</p></div>
 <div><p style="color:var(--soft);margin-bottom:12px">المقطع الصحيح في المركز الأول، من 300 سؤال</p><div class="res" id="res"></div></div></div></section>
 
@@ -149,17 +149,17 @@ After reranking:
 <section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: افحص المرشحين قبل أن تلوم الـ reranker</h2>
 <p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
 <div class="cols"><div><p><b>ليس بين المرشحين؟</b> لم تكن لدى الـ reranker فرصة. اعمل على البحث: الـ chunks، أو الفلاتر، أو البحث بالكلمات، أو زيادة المرشحين.</p>
-<p><b>بين المرشحين، وليس الأول؟</b> هذا نصيب الـ reranker، في 31 من 300. إرسال أول ثلاثة مقاطع كان سيغطي 288، إذا كان نموذجك يستفيد من النص الإضافي. النموذج الصغير في <a href="../rag/index.html">درس RAG</a> لم يستفد.</p>
+<p><b>بين المرشحين، وليس الأول؟</b> هذا خطأ الـ reranker، في 31 من 300. إرسال أول ثلاثة مقاطع كان سيغطي 288، إذا كان نموذجك يستفيد من النص الإضافي. النموذج الصغير في <a href="../rag/index.html">درس RAG</a> لم يستفد.</p>
 <p><b>لا تستخدم درجته لتقرر هل توجد إجابة.</b> سألنا 300 سؤال آخر لا توجد إجابتها في المقاطع. أعلى درجاتها تتداخل كثيرًا مع درجات البقية.</p>
 <p><b>تأكد من لغاته.</b> سألنا هذا الـ reranker الإنجليزي سؤالًا بالعربية، فحصلت المقاطع الثمانية كلها على درجة قريبة من <bdi class="nw" dir="ltr">-9</bdi>.</p></div>
 <div><p class="cap">حد أدنى عند الدرجة 3، مع 10 مرشحين</p>
 <div class="kv" style="grid-template-columns:minmax(0,1fr) 3em"><p>أسئلة لها إجابة: أبقى 226 من 300</p><div><i style="width:75.3%;background:var(--green)"></i></div><b>226</b></div>
 <div class="kv" style="grid-template-columns:minmax(0,1fr) 3em"><p>أسئلة بلا إجابة: سمح بمرور 163 من 300</p><div><i style="width:54.3%;background:var(--red)"></i></div><b>163</b></div>
 <p style="margin-top:20px;color:#dbe3f8;font-size:16px">رفع الحد الأدنى إلى 5 يسمح بمرور 98، ولا يُبقي إلا 156 من الأسئلة التي لها إجابة.</p></div></div>
-<p class="note">قيس في 28 ديسمبر 2026 باستخدام <bdi class="nw" dir="ltr">ms-marco-MiniLM-L-6-v2</bdi> على <bdi class="nw" dir="ltr">SQuAD 2.0</bdi>. الأسئلة التي بلا إجابة كُتبت لتبدو كأن لها إجابة، فقد يكون تمييز الأسئلة الحقيقية أسهل. وهناك منشوران متحركان بالإنجليزية يتوسعان في ذلك: <a href="https://www.linkedin.com/feed/update/urn:li:activity:7540887049889845248/"><bdi class="nw" dir="ltr">Is it your reranker?</bdi></a> و<a href="https://www.linkedin.com/feed/update/urn:li:activity:7540480584939139072/"><bdi class="nw" dir="ltr">Ranking is not answerability</bdi></a>.</p></div></section>
+<p class="note">القياس في 28 ديسمبر 2026 باستخدام <bdi class="nw" dir="ltr">ms-marco-MiniLM-L-6-v2</bdi> على <bdi class="nw" dir="ltr">SQuAD 2.0</bdi>. الأسئلة التي بلا إجابة كُتبت لتبدو كأن لها إجابة، فقد يكون تمييز الأسئلة الحقيقية أسهل. وهناك منشوران متحركان بالإنجليزية يتوسعان في ذلك: <a href="https://www.linkedin.com/feed/update/urn:li:activity:7540887049889845248/"><bdi class="nw" dir="ltr">Is it your reranker?</bdi></a> و<a href="https://www.linkedin.com/feed/update/urn:li:activity:7540480584939139072/"><bdi class="nw" dir="ltr">Ranking is not answerability</bdi></a>.</p></div></section>
 
 <section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
 
 <footer class="band"><div class="in"><p><b style="color:var(--ink)">الدرس التالي:</b> <a href="../measuring-retrieval/index.html">كيف تعرف أن البحث وجد المقطع الصحيح؟</a></p>
-<p style="margin:0">قيس في 28 ديسمبر 2026 باستخدام <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a> و<a href="https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2">ms-marco-MiniLM-L-6-v2</a> و<a href="https://rajpurkar.github.io/SQuAD-explorer/">SQuAD 2.0</a>. <a href="../filtered-search/index.html">الدرس السابق: Filtered search</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<p style="margin:0">القياس في 28 ديسمبر 2026 باستخدام <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a> و<a href="https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2">ms-marco-MiniLM-L-6-v2</a> و<a href="https://rajpurkar.github.io/SQuAD-explorer/">SQuAD 2.0</a>. <a href="../filtered-search/index.html">الدرس السابق: Filtered search</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
 <script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/reranking/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>

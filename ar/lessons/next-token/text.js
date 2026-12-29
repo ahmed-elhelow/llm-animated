@@ -24,10 +24,10 @@ window.lessonWords = {
   "You send the same prompt twice and get two different answers. What is the usual reason?": "أرسلت النص نفسه مرتين، وحصلت على إجابتين مختلفتين. ما السبب المعتاد؟",
   "The model learned something from your first message": "النموذج تعلّم شيئًا من رسالتك الأولى",
   "The model checked a different source the second time": "النموذج راجع مصدرًا آخر في المرة الثانية",
-  "Tokens are picked by chance, and each pick changes what follows": "الـ \u2066tokens\u2069 تُختار بالحظ، وكل اختيار يغيّر ما بعده",
+  "Tokens are picked by chance, and each pick changes what follows": "الـ \u2066tokens\u2069 تُختار عشوائيًّا، وكل اختيار يغيّر ما بعده",
   "The model and its probabilities were the same both times. The picks were different, and each pick becomes part of the text for the next one.": "النموذج ونسبه لم يتغيرا بين المرتين. الاختيارات هي التي اختلفت، وكل اختيار يصبح جزءًا من النص الذي يُبنى عليه الاختيار التالي.",
   "Your bot gives customers a wrong phone number. You set the temperature to 0. What happens?": "يعطي الـ \u2066bot\u2069 العملاء رقم هاتف خاطئًا، فجعلت الـ \u2066temperature\u2069 تساوي 0. ماذا يحدث؟",
   "It now gives the right number": "يعطي الرقم الصحيح الآن",
   "It repeats the same answer, which can still be wrong": "يكرر الإجابة نفسها، وقد تبقى خاطئة",
   "It says that it doesn’t know the number": "يقول إنه لا يعرف الرقم",
-  "Temperature 0 only removes the chance. Our made-up hotel got the number 1234567890 at temperature 0. To get the right number, it has to be in the text the model reads.": "القيمة 0 تزيل الحظ فقط. الفندق الذي اخترعناه حصل على الرقم 1234567890 عند القيمة 0. ليعطي النموذج الرقم الصحيح، يجب أن يكون الرقم في النص الذي يقرؤه." };
+  "Temperature 0 only removes the chance. Our made-up hotel got the number 1234567890 at temperature 0. To get the right number, it has to be in the text the model reads.": "القيمة 0 تزيل العشوائية فقط. الفندق الذي اخترعناه حصل على الرقم 1234567890 عند القيمة 0. ليعطي النموذج الرقم الصحيح، يجب أن يكون الرقم في النص الذي يقرؤه." };

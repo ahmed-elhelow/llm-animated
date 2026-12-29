@@ -85,7 +85,7 @@
 
 <style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
 <section class="band field"><div class="in why"><div><h2>الصغير جدًّا يفوته الكثير، والكبير جدًّا يفوته أكثر</h2>
-<p>قطعنا 35 مقالًا طويلًا بخمسة أحجام، وسألنا 1,000 سؤال. في كل مرة كان البحث يرسل نحو 2,000 حرف: chunks صغيرة كثيرة، أو واحدًا كبيرًا. كم مرة كانت الإجابة ضمن ما أرسله؟</p>
+<p>قطعنا 35 مقالًا طويلًا بخمسة أحجام، وسألنا 1,000 سؤال. في كل مرة كان البحث يرسل نحو 2,000 حرف: chunks صغيرة كثيرة، أو chunk واحد كبير. كم مرة كانت الإجابة ضمن ما أرسله؟</p>
 <p>الأفضل هنا كان بين 250 و500 حرف. عند 2,000 لا يتسع المكان إلا لـ chunk واحد، فاختيار خاطئ واحد يضيع الإجابة. وعند 100، كثير من الـ chunks أقصر على الأرجح من أن تقول عمّ تتحدث.</p>
 <p>مكان القطع مهم أيضًا. عند 500 حرف، القطع عند الفقرات والجمل وجد 822 إجابة، والقطع بالعدّ وحده وجد 740. ومع overlap قدره 100 ارتفعا إلى 845 و793.</p>
 <p style="color:var(--soft);font-size:15px">لا تعتبر 500 قاعدة. هذه أسئلة قصيرة عن حقائق في مقالات Wikipedia (<bdi class="nw" dir="ltr">SQuAD 2.0</bdi>). والـ embedding model يقرأ أول 256 token فقط من كل chunk، وهذا يضر الحجم الأكبر أيضًا. جرّب الأحجام على مستنداتك.</p></div>
@@ -94,7 +94,7 @@
 <section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
 <li><b>الإجابة فيها نصف القاعدة.</b> وقعت القاعدة في chunk واستثناؤها في chunk آخر، وأُرسل واحد فقط. ولا يمكن للنموذج أن يعرف أن الآخر موجود.</li>
 <li><b>يجد الكلمات الصحيحة بلا سياق.</b> chunk يقول <bdi class="nw" dir="ltr">“It costs 9 euros”</bdi> (سعره 9 يورو) لا يقول ما هو هذا الشيء. العنوان كان يقول ذلك، والعنوان في chunk آخر.</li>
-<li><b>تعديل صغير يغيّر الصفحة كلها.</b> مع القطع في مواضع ثابتة، سطر جديد قرب البداية يحرّك كل قطع بعده. في أداة هذا الدرس، تتغير الـ 5 chunks كلها.</li>
+<li><b>تعديل صغير يغيّر الصفحة كلها.</b> مع القطع في مواضع ثابتة، سطر جديد قرب البداية يحرّك كل مواضع القطع بعده. في أداة هذا الدرس، تتغير الـ 5 chunks كلها.</li>
 </ul></div></section>
 
 <section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
@@ -151,7 +151,7 @@ by heading: 5 chunks
 <p>الآن غيّر 110 إلى 120. هل ما زال القطع يمر في وسط السعر؟</p>
 <p>في مجلد الدرس أيضًا <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/chunking/size_test.py">size_test.py</a>، واستغرق خمس دقائق ونصفًا على معالج بنواتين، و<a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/chunking/edit_test.py">edit_test.py</a>، ويستغرق بضع ثوانٍ.</p></div></section>
 
-<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: اجعل التعديلات رخيصة</h2>
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: قلّل تكلفة التعديلات</h2>
 <p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
 <div class="cols"><div><p>المستندات تتغير كل أسبوع، وكل chunk تغيّر يجب حساب الـ embedding الخاص به وكتابته في الـ index من جديد. وعددها يتوقف على الـ splitter.</p>
 <p>أضفنا جملة واحدة تحت عنوان 88 صفحة من توثيق FastAPI. مع القطع كل 1,000 حرف، تغيّر كل chunk. ومع الفقرات أولًا، تغيّر 29%. ومع العناوين أولًا، 10%.</p>
@@ -162,10 +162,10 @@ by heading: 5 chunks
 <div class="kv" style="grid-template-columns:minmax(0,1fr) 3.2em"><p>كل 1,000 حرف: 565 من 565</p><div><i style="width:100%;background:var(--red)"></i></div><b>100%</b></div>
 <div class="kv" style="grid-template-columns:minmax(0,1fr) 3.2em"><p>الفقرات أولًا: 177 من 615</p><div><i style="width:28.8%;background:var(--amber)"></i></div><b>29%</b></div>
 <div class="kv" style="grid-template-columns:minmax(0,1fr) 3.2em"><p>العناوين ثم الفقرات: 93 من 952</p><div><i style="width:9.8%;background:var(--green)"></i></div><b>10%</b></div></div></div>
-<p class="note">قيس في 28 ديسمبر 2026 باستخدام splitters من LangChain، بحد أقصى 1,000 حرف ومن دون overlap. القطع عند العناوين أنتج أيضًا chunks أكثر وأصغر، 950 بدلًا من 560، وهذا جزء من سبب انخفاض النسبة. ولم نقِس جودة العثور على chunks العناوين. يوجد أيضًا <a href="https://www.linkedin.com/feed/update/urn:li:activity:7542215798463811585/">منشور متحرك</a> بالإنجليزية عن ذلك، بتجربة أقدم على 75 صفحة.</p></div></section>
+<p class="note">القياس في 28 ديسمبر 2026 باستخدام splitters من LangChain، بحد أقصى 1,000 حرف ومن دون overlap. القطع عند العناوين أنتج أيضًا chunks أكثر وأصغر، 950 بدلًا من 560، وهذا جزء من سبب انخفاض النسبة. ولم نقِس جودة العثور على chunks العناوين. يوجد أيضًا <a href="https://www.linkedin.com/feed/update/urn:li:activity:7542215798463811585/">منشور متحرك</a> بالإنجليزية عن ذلك، بتجربة أقدم على 75 صفحة.</p></div></section>
 
 <section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
 
 <footer class="band"><div class="in"><p><b style="color:var(--ink)">الدرس التالي:</b> <a href="../filtered-search/index.html">لماذا قد يعود البحث شبه فارغ عند إضافة فلتر؟</a></p>
-<p style="margin:0">قيس في 28 ديسمبر 2026 باستخدام <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a> و<a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct">SmolLM2-135M-Instruct</a> و<a href="https://rajpurkar.github.io/SQuAD-explorer/">SQuAD 2.0</a> و<a href="https://github.com/fastapi/fastapi">توثيق FastAPI</a>. <a href="../rag/index.html">الدرس السابق: The idea of RAG</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<p style="margin:0">القياس في 28 ديسمبر 2026 باستخدام <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a> و<a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct">SmolLM2-135M-Instruct</a> و<a href="https://rajpurkar.github.io/SQuAD-explorer/">SQuAD 2.0</a> و<a href="https://github.com/fastapi/fastapi">توثيق FastAPI</a>. <a href="../rag/index.html">الدرس السابق: The idea of RAG</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
 <script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/chunking/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>

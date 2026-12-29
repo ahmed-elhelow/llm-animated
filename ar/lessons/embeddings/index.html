@@ -137,17 +137,17 @@ for score, page in sorted(zip(scores, pages), reverse=True):
 <section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: اختبر النموذج بلغة مستخدميك</h2>
 <p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
 <div class="cols"><div><p>النموذج الإنجليزي لا يعطي خطأً ظاهرًا مع العربية. يعيد vectors ودرجات كالمعتاد، لكن معظم النتائج خاطئة.</p>
-<p>لذلك، قبل أن تختار نموذجًا، خذ أسئلة حقيقية باللغة واللهجة التي يكتب بها مستخدموك، وعُدّ كم مرة تأتي القطعة الصحيحة أولًا.</p>
+<p>لذلك، قبل أن تختار نموذجًا، خذ أسئلة حقيقية باللغة واللهجة التي يكتب بها مستخدموك، وعُدّ كم مرة يأتي المقطع الصحيح أولًا.</p>
 <p><b>أبقِ البحث بالكلمات إلى جانبه</b> من أجل أرقام الطلبات وأكواد المنتجات. في قائمة بسيطة من 500 رقم طلب، وجد المعنى الرقم الصحيح 494 مرة، ووجدت الكلمات الـ 500 كلها.</p>
 <p><b>لا تنسخ حدًّا أدنى للدرجة</b> من نموذج آخر أو من مقال. في أسئلة البنوك، حدّ أدنى قدره 0.80 كان سيستبعد 235 من 2,835 نتيجة صحيحة، ويسمح مع ذلك بمرور 153 من 245 نتيجة خاطئة.</p>
 <p><b>تغيير النموذج يعني حساب الـ embeddings لكل المستندات من جديد.</b> لا يمكن مقارنة أرقام نموذجين، حتى لو كانت كل قائمة من 384 رقمًا.</p></div>
 <div><p class="cap">جملة عربية تبحث عن أصلها الإنجليزي بين 1,997 جملة: عدد المرات التي جاء فيها أولًا</p>
 <div class="kv" style="grid-template-columns:minmax(0,1fr) 3.4em"><p><bdi>all-MiniLM-L6-v2</bdi>، مدرَّب على الإنجليزية</p><div><i style="width:.8%"></i></div><b>16</b></div>
 <div class="kv" style="grid-template-columns:minmax(0,1fr) 3.4em"><p>multilingual-e5-small</p><div><i style="width:84.7%;background:var(--green)"></i></div><b>1,692</b></div></div></div>
-<p class="note">قيس في 28 ديسمبر 2026 على جمل أخبار من <bdi class="nw">NTREX-128</bdi>. الأسئلة بالعامية، ومستنداتك أنت، قد تعطي أرقامًا أخرى. استخدمنا نسخة <bdi class="nw" dir="ltr">8-bit</bdi> من <bdi class="nw">multilingual-e5-small</bdi>، وهو يتوقع كلمة <bdi class="nw" dir="ltr">“query: ”</bdi> أو <bdi class="nw" dir="ltr">“passage: ”</bdi> قبل كل نص. بعض النتائج “الخاطئة” عند الحد 0.80 هي السؤال نفسه مصنّفًا تحت موضوع قريب، فالصورة الحقيقية أفضل قليلًا.</p></div></section>
+<p class="note">القياس في 28 ديسمبر 2026 على جمل أخبار من <bdi class="nw">NTREX-128</bdi>. الأسئلة بالعامية، ومستنداتك أنت، قد تعطي أرقامًا أخرى. استخدمنا نسخة <bdi class="nw" dir="ltr">8-bit</bdi> من <bdi class="nw">multilingual-e5-small</bdi>، وهو يتوقع كلمة <bdi class="nw" dir="ltr">“query: ”</bdi> أو <bdi class="nw" dir="ltr">“passage: ”</bdi> قبل كل نص. بعض النتائج “الخاطئة” عند الحد 0.80 هي السؤال نفسه مصنّفًا تحت موضوع قريب، فالصورة الحقيقية أفضل قليلًا.</p></div></section>
 
 <section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
 
 <footer class="band"><div class="in"><p><b style="color:var(--ink)">الدرس التالي:</b> <a href="../rag/index.html">كيف يجيب النموذج من مستنداتك؟</a></p>
-<p style="margin:0">قيس في 28 ديسمبر 2026 باستخدام <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a> و<a href="https://huggingface.co/intfloat/multilingual-e5-small">multilingual-e5-small</a>، وبيانات <a href="https://github.com/PolyAI-LDN/task-specific-datasets">BANKING77</a> من PolyAI و<a href="https://github.com/MicrosoftTranslator/NTREX">NTREX-128</a>. <a href="../attention/index.html">الدرس السابق: Attention</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<p style="margin:0">القياس في 28 ديسمبر 2026 باستخدام <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a> و<a href="https://huggingface.co/intfloat/multilingual-e5-small">multilingual-e5-small</a>، وبيانات <a href="https://github.com/PolyAI-LDN/task-specific-datasets">BANKING77</a> من PolyAI و<a href="https://github.com/MicrosoftTranslator/NTREX">NTREX-128</a>. <a href="../attention/index.html">الدرس السابق: Attention</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
 <script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/embeddings/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>

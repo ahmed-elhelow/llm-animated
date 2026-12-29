@@ -72,19 +72,19 @@
 #forty{display:grid;grid-template-columns:repeat(20,1fr);gap:5px;margin:14px 0 6px;max-width:760px}#forty i{aspect-ratio:1;border-radius:50%;background:linear-gradient(to top,var(--green) var(--f),#33437a var(--f))}@media(max-width:600px){#forty{grid-template-columns:repeat(10,1fr);max-width:300px}}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px 32px;margin:22px 0 14px}.nums b{display:block;font-size:34px;line-height:1.1;letter-spacing:-.02em}.nums span{color:var(--mute);font-size:15px}
 </style>
-<section class="stage band"><div class="in"><h2>اجعل الفلتر أندر</h2>
+<section class="stage band"><div class="in"><h2>اجعل الفلتر أضيق</h2>
 <label class="lab" for="n">الفلتر يُبقي <span id="nv"></span></label><input type="range" id="n" min="0" max="9" step="1" value="3">
 <div id="forty" role="img" aria-label="40 مرشحًا، والمطابق منها بالأخضر"></div><p style="color:var(--mute);font-size:15px;margin:0">المرشحون الـ 40. الأخضر منها مطابق، في المتوسط.</p>
 <div class="nums"><div><b id="o1"></b><span>نتيجة في المتوسط، عندما تطلب 10</span></div><div><b id="o2"></b><span>من عمليات البحث تعود فارغة</span></div><div><b id="o3"></b><span>صفًّا يجب قراءتها في المتوسط للحصول على 10</span></div></div>
 <p id="on" role="status" style="min-height:3.4em;color:#dbe3f8"></p>
-<p style="color:var(--mute);font-size:15px;margin:0">محسوبة، وليست مقيسة. نفترض أن المطابقة لا علاقة لها بالمسافة. والمتوسطات المقيسة في الفقرة التالية جاءت مماثلة تقريبًا.</p></div></section>
+<p style="color:var(--mute);font-size:15px;margin:0">حسبناها ولم نقسها. نفترض أن المطابقة لا علاقة لها بالمسافة. والمتوسطات المقيسة في الفقرة التالية جاءت مماثلة تقريبًا.</p></div></section>
 
 <style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}.res .w{margin-bottom:5px}.res .w i{height:14px;margin:0}.res span+span i{height:14px}.res b{font-size:18px}.res span{gap:10px}.kk{display:flex;gap:22px;margin:0 0 16px;font-size:15px;color:var(--soft)}.kk i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-left:7px;vertical-align:-1px}</style>
 <section class="band field"><div class="in why"><div><h2>الإصدار الأحدث أكمل القراءة</h2>
 <p>أجرينا 300 عملية بحث في 88,932 صفًّا بإصدارين من pgvector، بالإعدادات الافتراضية. كل بحث طلب 10 صفوف.</p>
-<p>الإصدار 0.8.7 يتوقف عند مرشحيه الـ 40. مع فلتر يُبقي صفًّا من كل 100، عاد 66% من عمليات البحث فارغًا، مع أن نحو 890 صفًّا مطابقة.</p>
+<p>الإصدار 0.8.7 يتوقف عند مرشحيه الـ 40. مع فلتر يُبقي صفًّا من كل 100، عاد 66% من عمليات البحث فارغًا، مع أن نحو 890 صفًّا مطابق.</p>
 <p>الإصدار 1.0.0، الصادر في ديسمبر 2026، يكمل القراءة افتراضيًّا. أعاد 10 صفوف مع كل فلتر من هذه.</p>
-<p>القراءة الأكثر تحتاج إلى وقت أطول. مع أندر فلتر، استغرق البحث المعتاد <bdi class="nw" dir="ltr">38 ms</bdi> بدلًا من <bdi class="nw" dir="ltr">1.3 ms</bdi>.</p>
+<p>القراءة الأكثر تحتاج إلى وقت أطول. مع أضيق فلتر، استغرق البحث المعتاد <bdi class="nw" dir="ltr">38 ms</bdi> بدلًا من <bdi class="nw" dir="ltr">1.3 ms</bdi>.</p>
 <p style="color:var(--soft);font-size:15px">embeddings حقيقية لجمل Wikipedia من <bdi class="nw" dir="ltr">SQuAD 2.0</bdi>، مع فلاتر عشوائية. كل شيء كان في الذاكرة. قواعد البيانات الأخرى تتعامل مع الفلاتر بطرق مختلفة، فاختبر قاعدة بياناتك.</p></div>
 <div><p style="color:var(--soft);margin-bottom:10px">متوسط عدد النتائج العائدة، من 10</p><p class="kk"><span><i style="background:#8a97bd"></i>0.8.7</span><span><i style="background:#1d55d6"></i>1.0.0</span></p><div class="res" id="res"></div></div></div></section>
 
@@ -135,10 +135,10 @@ for share in (0.5, 0.1, 0.01, 0.001):
        10.0%     3.8 results              2%                   100
         1.0%     0.5 results             62%                   950
         0.1%     0.0 results             96%                 8,046</pre></details>
-<p>الآن ارفع <code>CANDIDATES</code> إلى 400. أي الفلاتر انصلح، وأيها لم ينصلح؟</p>
+<p>الآن ارفع <code>CANDIDATES</code> إلى 400. أي الفلاتر تحسّنت نتائجها، وأيها لم تتحسن؟</p>
 <p>لاختبار قاعدة بيانات حقيقية، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/filtered-search/filter_test.py">filter_test.py</a> من مجلد الدرس. الأوامر في أول الملف. حساب الـ embeddings استغرق نحو 6 دقائق على معالج بنواتين.</p></div></section>
 
-<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: اختر الخطة بحسب ندرة الفلتر</h2>
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: اختر الخطة بحسب عدد الصفوف المطابقة</h2>
 <p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
 <div class="cols"><div><p><b>راجع الإصدار أولًا.</b> شغّل <code>SELECT extversion FROM pg_extension WHERE extname = 'vector'</code>. قبل 1.0، يتوقف البحث عند مرشحيه. وابتداءً من 0.8.0، يمكنك تفعيل <a href="https://github.com/pgvector/pgvector/tree/v0.8.7#iterative-index-scans">iterative index scans</a>:</p>
 <pre>SET hnsw.iterative_scan = strict_order;</pre>
@@ -149,10 +149,10 @@ for share in (0.5, 0.1, 0.01, 0.001):
 <div class="kv" style="grid-template-columns:minmax(0,1fr) 4.9em"><p><bdi class="nw" dir="ltr">0.8.7</bdi>، <bdi class="nw" dir="ltr">vector index</bdi>: عاد 98% من عمليات البحث فارغًا</p><div><i style="width:3.4%;background:var(--red)"></i></div><b class="nw" dir="ltr" lang="en">1.3 ms</b></div>
 <div class="kv" style="grid-template-columns:minmax(0,1fr) 4.9em"><p><bdi class="nw" dir="ltr">1.0.0</bdi>، <bdi class="nw" dir="ltr">vector index</bdi>: 10 نتائج، 81% من أقرب 10 فعلًا</p><div><i style="width:100%;background:var(--amber)"></i></div><b class="nw" dir="ltr" lang="en">38.1 ms</b></div>
 <div class="kv" style="grid-template-columns:minmax(0,1fr) 4.9em"><p><bdi class="nw" dir="ltr">1.0.0</bdi>، <bdi class="nw" dir="ltr">B-tree index</bdi>: 10 نتائج، وهي أقرب 10 فعلًا</p><div><i style="width:1.8%;background:var(--green)"></i></div><b class="nw" dir="ltr" lang="en">0.7 ms</b></div></div></div>
-<p class="note">قيس في 28 ديسمبر 2026 على <bdi class="nw" dir="ltr">Postgres 17.12</bdi> بمعالج من نواتين، 300 عملية بحث لكل فلتر، وكل شيء في الذاكرة. قبل الترقية إلى 1.0، اقرأ <a href="https://github.com/pgvector/pgvector#10">ملاحظات الترقية</a>: الاستعلامات التي تفلتر بالمسافة قد تصبح أبطأ. يوجد أيضًا <a href="https://www.linkedin.com/feed/update/urn:li:activity:7542869400542941184/">منشور متحرك</a> بالإنجليزية عن ذلك، بتجربة أقدم على بيانات أخرى.</p></div></section>
+<p class="note">القياس في 28 ديسمبر 2026 على <bdi class="nw" dir="ltr">Postgres 17.12</bdi> بمعالج من نواتين، 300 عملية بحث لكل فلتر، وكل شيء في الذاكرة. قبل الترقية إلى 1.0، اقرأ <a href="https://github.com/pgvector/pgvector#10">ملاحظات الترقية</a>: الاستعلامات التي تفلتر بالمسافة قد تصبح أبطأ. يوجد أيضًا <a href="https://www.linkedin.com/feed/update/urn:li:activity:7542869400542941184/">منشور متحرك</a> بالإنجليزية عن ذلك، بتجربة أقدم على بيانات أخرى.</p></div></section>
 
 <section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
 
 <footer class="band"><div class="in"><p><b style="color:var(--ink)">الدرس التالي:</b> <a href="../reranking/index.html">متى تفيد نظرة ثانية على النتائج؟</a></p>
-<p style="margin:0">قيس في 28 ديسمبر 2026 باستخدام <a href="https://github.com/pgvector/pgvector">pgvector</a> 0.8.7 و1.0.0، و<a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a> و<a href="https://rajpurkar.github.io/SQuAD-explorer/">SQuAD 2.0</a>. <a href="../chunking/index.html">الدرس السابق: Chunking</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<p style="margin:0">القياس في 28 ديسمبر 2026 باستخدام <a href="https://github.com/pgvector/pgvector">pgvector</a> 0.8.7 و1.0.0، و<a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a> و<a href="https://rajpurkar.github.io/SQuAD-explorer/">SQuAD 2.0</a>. <a href="../chunking/index.html">الدرس السابق: Chunking</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
 <script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/filtered-search/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>

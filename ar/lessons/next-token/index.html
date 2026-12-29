@@ -57,14 +57,14 @@
 <dl class="terms">
 <div><dt>Next token</dt><dd>الـ token الواحد الذي يضيفه النموذج إلى نهاية النص. الـ token كلمة أو جزء من كلمة، كما في <a href="../tokens/index.html">الدرس 1</a>.</dd></div>
 <div><dt>Probability</dt><dd>مدى احتمال أن يأتي كل token تاليًا في رأي النموذج، كنسبة مئوية. مجموع نسب كل الـ tokens هو 100%.</dd></div>
-<div><dt>Sampling</dt><dd>اختيار token واحد بالحظ، بحيث تزيد فرصة الاختيار كلما زاد الـ probability.</dd></div>
+<div><dt>Sampling</dt><dd>اختيار token واحد عشوائيًّا، بحيث تزيد فرصة الاختيار كلما زاد الـ probability.</dd></div>
 <div><dt>Temperature</dt><dd>إعداد يحدد كم مرة تُختار الـ tokens الأقل احتمالًا. القيمة صفر تعني اختيار الأعلى دائمًا.</dd></div>
 </dl></div></section>
 
 <section class="band"><div class="in"><h2>ما وراء الرسم</h2>
 <ul class="more">
 <li><b>الدرجات تصبح نسبًا.</b> في كل دورة، يعطي هذا النموذج الصغير درجة لكل الـ tokens في الـ vocabulary، وعددها 49,152. وتحوّل عملية حسابية اسمها softmax الدرجات إلى نسب مجموعها 100%.</li>
-<li><b>الاختيار يُترك للحظ في المعتاد.</b> الرسم يأخذ الأعلى دائمًا. أما مع الحظ، فكلمة <bdi class="nw" dir="ltr">item</bdi> ونسبتها 10.2% كانت ستفوز نحو مرة من كل 10، فتتغير النهاية.</li>
+<li><b>الاختيار عشوائي في المعتاد.</b> الرسم يأخذ الأعلى دائمًا. أما مع العشوائية، فكلمة <bdi class="nw" dir="ltr">item</bdi> ونسبتها 10.2% كانت ستفوز نحو مرة من كل 10، فتتغير النهاية.</li>
 <li><b>يتوقف بإحدى طريقتين.</b> إما أن يختار token خاصًّا معناه “النهاية”، أو يصل إلى الحد الأقصى للطول.</li>
 </ul>
 <p style="margin-top:26px">نموذج المحادثة يعمل بالطريقة نفسها. توضع رسالتك داخل نص أطول، والرد هو تكملة ذلك النص.</p></div></section>
@@ -89,7 +89,7 @@
 <div><p style="margin-bottom:16px;color:var(--soft)">عدد النهايات المختلفة في 100 مرة، حسب الـ temperature</p><div class="res" id="res"></div></div></div></section>
 
 <section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
-<li><b>يختلق الإجابة بهدوء.</b> الدورة تنتج token تاليًا دائمًا. أعطينا النموذج اسم فندق غير موجود، فكتب رقم الهاتف 1234567890. حدث ذلك عند temperature 0، أي أن خفضها لا يجعل الإجابة صحيحة.</li>
+<li><b>يختلق الإجابة وكأنه متأكد.</b> الدورة تنتج token تاليًا دائمًا. أعطينا النموذج اسم فندق غير موجود، فكتب رقم الهاتف 1234567890. حدث ذلك عند temperature 0، أي أن خفضها لا يجعل الإجابة صحيحة.</li>
 <li><b>الإجابة تظهر كلمة كلمة.</b> هذا ليس مؤثرًا بصريًّا. كل token يُرسَل إليك فور اختياره، لأن الذي بعده لم يوجد بعد.</li>
 <li><b>كلمة مبكرة تغيّر ما بعدها.</b> عندما يُختار token، يصبح جزءًا من النص الذي يقرؤه النموذج. وفي هذه الدورة لا يستطيع الرجوع لاستبداله.</li>
 </ul></div></section>
@@ -138,10 +138,10 @@ temperature 1.5
 <p><b>القيمة 0 تعطي نتيجة أثبت، لا نتيجة أصح.</b> عندما يستخرج النموذج قيمة، مثل رقم طلب، تحقق بالكود من أنها موجودة فعلًا في النص الأصلي.</p></div>
 <div><p class="cap">عدد الـ tokens التي أبقاها top-p عند 0.9، من 49,152</p><div class="kv"><p dir="ltr" lang="en">The customer wants a refund because the …</p><div><i style="width:100%"></i></div><b>222</b></div><div class="kv"><p dir="ltr" lang="en">The capital of France is …</p><div><i style="width:3.2%"></i></div><b>7</b></div><div class="kv"><p dir="ltr" lang="en">… Sara gave a lamp to …</p><div><i style="width:0.6%"></i></div><b>1</b></div><pre>if order_number not in source_text:
     ask_a_person()</pre></div></div>
-<p class="note">قيس في 28 ديسمبر 2026 على <bdi class="nw" dir="ltr">SmolLM2-135M-Instruct</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>، باستخدام <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/next-token/top_p.py">top_p.py</a>.</p></div></section>
+<p class="note">القياس في 28 ديسمبر 2026 على <bdi class="nw" dir="ltr">SmolLM2-135M-Instruct</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>، باستخدام <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/next-token/top_p.py">top_p.py</a>.</p></div></section>
 
 <section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
 
 <footer class="band"><div class="in"><p><b style="color:var(--ink)">الدرس التالي:</b> <a href="../context/index.html">لماذا ينسى النموذج؟</a></p>
-<p style="margin:0">قيس في 28 ديسمبر 2026 على <bdi class="nw" dir="ltr">SmolLM2-135M-Instruct</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>، بنص عادي من دون chat template. <a href="../tokens/index.html">الدرس السابق: Tokens</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<p style="margin:0">القياس في 28 ديسمبر 2026 على <bdi class="nw" dir="ltr">SmolLM2-135M-Instruct</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>، بنص عادي من دون chat template. <a href="../tokens/index.html">الدرس السابق: Tokens</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
 <script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/next-token/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>
