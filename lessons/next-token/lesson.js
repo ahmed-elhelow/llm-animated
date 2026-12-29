@@ -7,13 +7,13 @@ const rounds = [
   [[",", 35.5], [".", 33.4], [" and", 15.0], [" or", 7.1], [" but", 3.1]]];
 const prompt = ['The', ' customer', ' wants', ' a', ' refund', ' because', ' the'];
 const left = r => (100 - rounds[r].reduce((s, x) => s + x[1], 0)).toFixed(0);
-const name = t => t.trim() === ',' ? 'The comma' : `“${t.trim()}”`;
+const name = t => t.trim() === ',' ? tr('The comma') : tr('“{0}”', t.trim());
 const steps = [{ r: 0, n: 0, t: 'The model gets your text', d: 'It has to add one token at the end. It knows nothing about this customer.' }];
 rounds.forEach((x, r) => {
   steps.push({ r, n: r, bars: 1, t: r ? 'It scores every token again' : 'It scores every token it knows',
     d: r ? 'The text is now longer, so the probabilities are new.' : 'All 49,152 of them get a probability. These are the top five.' });
-  steps.push({ r, n: r + 1, bars: 1, pick: 1, t: `${name(x[0][0])} is picked`,
-    d: r === 3 ? 'It was close: 35.5% against 33.4% for a full stop, which would have ended the sentence.' : `It has the highest probability, ${x[0][1]}%, and it joins the text.` });
+  steps.push({ r, n: r + 1, bars: 1, pick: 1, t: tr('{0} is picked', name(x[0][0])),
+    d: r === 3 ? 'It was close: 35.5% against 33.4% for a full stop, which would have ended the sentence.' : tr('It has the highest probability, {0}%, and it joins the text.', x[0][1]) });
 });
 steps.push({ r: 3, n: 4, end: 1, t: 'The same loop writes the whole answer', d: 'Read, score, pick, add. Every reply you get from a model is this loop, repeated.' });
 
@@ -30,8 +30,8 @@ function draw(at) {
     e.children[0].textContent = s.bars || s.end ? t.trim() : '?'; e.children[1].firstChild.style.width = s.bars || s.end ? p * 2 + '%' : 0; e.children[2].textContent = s.bars || s.end ? p + '%' : '';
     e.className = s.pick && i === 0 ? 'pick' : '';
   });
-  $('rest').textContent = s.bars ? `The other 49,147 tokens share the remaining ${left(s.r)}%.` : '';
-  $('st').textContent = s.t; $('sd').textContent = s.d;
+  $('rest').textContent = s.bars ? tr('The other 49,147 tokens share the remaining {0}%.', left(s.r)) : '';
+  $('st').textContent = tr(s.t); $('sd').textContent = tr(s.d);
 }
 makePlayer(steps.length, draw, n => n < 3 ? 3800 : 3000, $('show'));
 
@@ -58,23 +58,23 @@ const table = { 0: [100, 0, 0, 0, 0, 0, 0],
   1.8: [1.66, 1.49, 1.24, 1.2, 1.17, 0.94, 92.3],
   1.9: [1.33, 1.19, 1.01, 0.97, 0.95, 0.77, 93.78],
   2: [1.07, 0.97, 0.82, 0.79, 0.78, 0.64, 94.93] };
-$('tb').innerHTML = [...words, 'all others'].map(w => row(w.trim(), 0, '')).join('');
+$('tb').innerHTML = [...words, 'all others'].map(w => row(tr(w.trim()), 0, '')).join('');
 const now = () => table[Number($('t').value)];
 const fmt = p => p === 0 ? '0%' : p < 1 ? '<1%' : p > 99 && p < 100 ? '>99%' : Math.round(p) + '%';
 function heat() {
   const T = Number($('t').value), p = now(); $('tv').textContent = T.toFixed(1); $('picks').textContent = '';
   [...$('tb').children].forEach((e, i) => { e.children[1].firstChild.style.width = p[i] + '%'; e.children[2].textContent = fmt(p[i]); });
-  $('tn').textContent = T === 0 ? 'The top token wins every time, so the answer repeats.'
+  $('tn').textContent = tr(T === 0 ? 'The top token wins every time, so the answer repeats.'
     : T <= .4 ? 'The top few tokens win almost every time. The answers are similar, but not identical.'
     : T <= 1 ? 'The likely tokens still lead, and the others get a real chance. At 1.0 you see the model’s own probabilities, unchanged.'
-    : 'The 49,146 other tokens now win most of the picks. The higher you go, the more of those picks make no sense here.';
+    : 'The 49,146 other tokens now win most of the picks. The higher you go, the more of those picks make no sense here.');
 }
 $('t').oninput = heat; heat();
 $('roll').onclick = () => {
   const p = now(), sum = p.reduce((a, b) => a + b, 0); $('picks').textContent = '';
   for (let k = 0; k < 20; k++) {
     let x = Math.random() * sum, i = 0; while (i < 6 && (x -= p[i]) >= 0) i++;
-    const e = document.createElement('i'); e.textContent = i === 6 ? 'another token' : words[i].trim(); e.className = i === 0 ? 'best' : i === 6 ? 'oth' : ''; $('picks').append(e);
+    const e = document.createElement('i'); e.textContent = i === 6 ? tr('another token') : words[i].trim(); e.className = i === 0 ? 'best' : i === 6 ? 'oth' : ''; $('picks').append(e);
   }
 };
 

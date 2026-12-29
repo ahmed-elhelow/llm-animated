@@ -3,6 +3,8 @@ const $ = id => document.getElementById(id);
 const UI = document.documentElement.lang === 'ar'
   ? { play: 'تشغيل', pause: 'إيقاف مؤقت', replay: 'إعادة', copy: 'انسخ الكود', copied: 'تم النسخ', select: 'حدّد الكود وانسخه', right: 'صحيح. ', wrong: 'ليست هذه. جرّب إجابة أخرى.' }
   : { play: 'Play', pause: 'Pause', replay: 'Replay', copy: 'Copy the code', copied: 'Copied', select: 'Select the code and copy it', right: 'Correct. ', wrong: 'Not this one. Try another.' };
+// tr('text {0}', x): the text in the language of the page. Arabic pages load their words from text.js
+const tr = (s, ...v) => ((window.lessonWords || {})[s] || s).replace(/\{(\d)\}/g, (_, i) => v[i]);
 const chips = (el, list) => list.forEach(t => { const i = document.createElement('i'); i.textContent = t; el.append(i); });
 
 if ($('copy')) $('copy').onclick = async () => {
@@ -15,12 +17,12 @@ if ($('copy')) $('copy').onclick = async () => {
 function makeQuiz(quiz) {
   quiz.forEach((z, n) => {
     const f = document.createElement('fieldset'), l = document.createElement('legend'), fb = document.createElement('p');
-    l.textContent = z.q; fb.className = 'fb'; fb.setAttribute('role', 'status'); f.append(l);
+    l.textContent = tr(z.q); fb.className = 'fb'; fb.setAttribute('role', 'status'); f.append(l);
     z.o.forEach((o, i) => {
-      const b = document.createElement('button'); b.className = 'opt'; b.id = `q${n}-${i}`; b.textContent = o;
+      const b = document.createElement('button'); b.className = 'opt'; b.id = `q${n}-${i}`; b.textContent = tr(o);
       b.onclick = () => {
         f.querySelectorAll('.opt').forEach(x => x.classList.remove('ok', 'no')); b.classList.add(i === z.a ? 'ok' : 'no');
-        fb.textContent = i === z.a ? UI.right + z.y : UI.wrong;
+        fb.textContent = i === z.a ? UI.right + tr(z.y) : UI.wrong;
       };
       f.append(b);
     });

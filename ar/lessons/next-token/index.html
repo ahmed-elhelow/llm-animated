@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Next token: كيف يكتب النموذج إجابته؟ | LLMs, animated</title>
+<meta name="claude:search" content="Arabic version of a short lesson on how a language model writes an answer one token at a time, with a step-by-step animation, a temperature tool, code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="كيف يكتب نموذج اللغة إجابته، token بعد token: رسم متحرك بنسب حقيقية، ومؤشر لتغيير الـ temperature، وكود تشغّله، وسؤالان للمراجعة.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/next-token/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/next-token/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/next-token/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/next-token/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="Next token: كيف يكتب النموذج إجابته؟ | LLMs, animated">
+<meta property="og:description" content="كيف يكتب نموذج اللغة إجابته، token بعد token: رسم متحرك بنسب حقيقية، ومؤشر لتغيير الـ temperature، وكود تشغّله، وسؤالان للمراجعة.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/next-token/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/next-token.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span>الأساسيات، الدرس 2 من 4<a class="lang" href="../../../lessons/next-token/index.html" lang="en" hreflang="en">English</a></span></nav>
+
+<style>
+.fork{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px 28px;align-items:center;margin:30px 0 22px}.ask{font-size:clamp(22px,3.4vw,36px);font-weight:700;line-height:1.25;margin:0;max-width:none;text-wrap:balance}
+.runs{list-style:none;margin:0;padding:0 0 0 clamp(14px,3vw,34px);border-left:3px solid #5a6a9c;display:grid;gap:10px}
+.runs li{background:var(--track);border-radius:8px;padding:12px 16px;font-size:clamp(17px,2.1vw,21px);line-height:1.4;width:fit-content;max-width:100%}
+</style>
+<header class="stage band"><div class="in">
+<h1>Next token: كيف يكتب النموذج إجابته؟</h1>
+<p style="font-size:19px;color:#dbe3f8">تعطي النموذج النص نفسه أربع مرات، فتحصل على أربع نهايات مختلفة. لم يتغير شيء من ناحيتك. لماذا؟</p>
+<div class="fork" dir="ltr"><p class="ask" dir="ltr" lang="en">The customer wants a refund because the</p>
+<ul class="runs"><li dir="ltr" lang="en">product is no longer available to them.</li><li dir="ltr" lang="en">item is defective.</li><li dir="ltr" lang="en">product is expired.</li><li dir="ltr" lang="en">store is selling a product they cannot afford.</li></ul></div>
+<p style="margin:0;color:var(--mute);font-size:15px">نتائج حقيقية من <bdi class="nw" dir="ltr">SmolLM2-135M</bdi>، وهو نموذج صغير مفتوح. هذه 4 من 100 مرة قسناها في هذا الدرس. معنى بداية الجملة: يريد العميل استرداد المبلغ لأن.</p>
+</div></header>
+
+
+<style>
+.show{max-width:760px;margin:0 auto}
+.line{font-size:clamp(18px,2.6vw,24px);font-weight:600;line-height:1.9;min-height:3.9em;margin:0 0 14px;max-width:none}@media(max-width:600px){.line{min-height:5.8em}}
+.line i{font-style:normal;background:var(--track);padding:5px 1px;white-space:pre-wrap;transition:background .5s}.line i:first-child{border-radius:6px 0 0 6px;padding-left:9px}.line i.new{background:#1c7a46}.line i.hot{background:var(--green);color:#06210f}
+.line u{display:inline-block;width:2.2em;height:1.25em;border:2px dashed #7384b8;border-radius:6px;vertical-align:-.25em;margin-left:8px;text-decoration:none}
+.bars{display:grid;gap:8px;margin:0;transition:opacity .4s}.bars div{display:grid;grid-template-columns:minmax(0,7.2em) minmax(0,1fr) 3.6em;gap:12px;align-items:center;font-size:17px;font-weight:600}
+.bars b{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bars s{display:block;height:28px;background:var(--card);border-radius:4px;text-decoration:none}.bars s i{display:block;height:100%;width:0;background:var(--blue);border-radius:4px;transition:width .7s ease,background .4s}
+.bars .pick{color:#7be5a6}.bars .pick s i{background:var(--green)}
+#rest{color:var(--mute);font-size:15px;text-align:center;margin:10px auto 18px;min-height:1.6em}
+</style>
+<section class="stage band anim" aria-label="الرسم المتحرك" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">شاهد النموذج يكتب أربعة tokens</h2>
+<div class="show" id="show" dir="ltr"><p class="line" id="line"></p><div class="bars" id="bars"></div><p id="rest" dir="rtl"></p></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">السابق</button><button id="play">تشغيل</button><button class="ghost" id="next">التالي</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="خطوة الرسم المتحرك"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>أربعة مصطلحات تحتاج إليها</h2>
+<dl class="terms">
+<div><dt>Next token</dt><dd>الـ token الواحد الذي يضيفه النموذج إلى نهاية النص. الـ token كلمة أو جزء من كلمة، كما في <a href="../tokens/index.html">الدرس 1</a>.</dd></div>
+<div><dt>Probability</dt><dd>مدى احتمال أن يأتي كل token تاليًا في رأي النموذج، كنسبة مئوية. مجموع نسب كل الـ tokens هو 100%.</dd></div>
+<div><dt>Sampling</dt><dd>اختيار token واحد بالحظ، بحيث تزيد فرصة الاختيار كلما زاد الـ probability.</dd></div>
+<div><dt>Temperature</dt><dd>إعداد يحدد كم مرة تُختار الـ tokens الأقل احتمالًا. القيمة صفر تعني اختيار الأعلى دائمًا.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>ما وراء الرسم</h2>
+<ul class="more">
+<li><b>الدرجات تصبح نسبًا.</b> في كل دورة، يعطي هذا النموذج الصغير درجة لكل الـ tokens في الـ vocabulary، وعددها 49,152. وتحوّل عملية حسابية اسمها softmax الدرجات إلى نسب مجموعها 100%.</li>
+<li><b>الاختيار يُترك للحظ في المعتاد.</b> الرسم يأخذ الأعلى دائمًا. أما مع الحظ، فكلمة <bdi class="nw" dir="ltr">item</bdi> ونسبتها 10.2% كانت ستفوز نحو مرة من كل 10، فتتغير النهاية.</li>
+<li><b>يتوقف بإحدى طريقتين.</b> إما أن يختار token خاصًّا معناه “النهاية”، أو يصل إلى الحد الأقصى للطول.</li>
+</ul>
+<p style="margin-top:26px">نموذج المحادثة يعمل بالطريقة نفسها. توضع رسالتك داخل نص أطول، والرد هو تكملة ذلك النص.</p></div></section>
+
+<style>
+.temp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:30px 56px;align-items:start}
+.temp label{display:block;font-weight:700;font-size:20px}.temp input{width:100%;height:44px;accent-color:var(--blue)}
+#picks{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0;min-height:112px;align-content:flex-start}#picks i{font-style:normal;background:var(--track);border-radius:6px;padding:5px 10px;font-size:16px}#picks i.best{background:#1c7a46}#picks i.oth{background:none;box-shadow:inset 0 0 0 1px #5a6a9c;color:var(--mute)}
+</style>
+<section class="stage band"><div class="in"><h2>غيّر الـ temperature</h2>
+<div class="temp"><div><label for="t">الـ temperature: <span id="tv">0.7</span></label><input type="range" id="t" min="0" max="2" step="0.1" value="0.7">
+<p id="tn" role="status" style="color:#dbe3f8;min-height:5em"></p></div>
+<div><div class="bars" id="tb" dir="ltr"></div></div></div>
+<p style="margin:22px 0 0"><button id="roll">اختر الكلمة التالية 20 مرة</button></p><div id="picks" dir="ltr" role="status"></div>
+<p style="color:var(--mute);font-size:15px;margin:0">هذه نسب حقيقية من النموذج نفسه للكلمة التي تأتي بعد <bdi class="nw" dir="ltr">“because the”</bdi>. الاختيار يتم داخل متصفحك.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px}.res div{display:grid;grid-template-columns:2em minmax(0,1fr) 3em;gap:14px;align-items:center;font-weight:700}.res i{display:block;height:30px;background:#1d55d6;border-radius:3px}.res b{font-size:24px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>النص نفسه، 100 مرة</h2>
+<p>عند temperature 0 كانت النهاية واحدة في المرات الـ 100 كلها. وعند 0.7 ظهرت 97 نهاية مختلفة.</p>
+<p>استخدم temperature منخفضة عندما تحتاج إلى الإجابة نفسها كل مرة، مثل استخراج تاريخ من رسالة. واستخدم قيمة أعلى عندما تريد التنوع، مثل اقتراح عناوين.</p>
+<p style="color:var(--soft);font-size:15px">نموذج صغير، ونهايات لا تزيد على 12 token. النماذج الأخرى والنصوص الأخرى ستعطي أعدادًا مختلفة. بعض النماذج المستضافة لا تسمح بتغيير الـ temperature، وبعضها تتغير إجاباته قليلًا حتى عند 0.</p></div>
+<div><p style="margin-bottom:16px;color:var(--soft)">عدد النهايات المختلفة في 100 مرة، حسب الـ temperature</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
+<li><b>يختلق الإجابة بهدوء.</b> الدورة تنتج token تاليًا دائمًا. أعطينا النموذج اسم فندق غير موجود، فكتب رقم الهاتف 1234567890. حدث ذلك عند temperature 0، أي أن خفضها لا يجعل الإجابة صحيحة.</li>
+<li><b>الإجابة تظهر كلمة كلمة.</b> هذا ليس مؤثرًا بصريًّا. كل token يُرسَل إليك فور اختياره، لأن الذي بعده لم يوجد بعد.</li>
+<li><b>كلمة مبكرة تغيّر ما بعدها.</b> عندما يُختار token، يصبح جزءًا من النص الذي يقرؤه النموذج. وفي هذه الدورة لا يستطيع الرجوع لاستبداله.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<p>هذه خطوة الاختيار وحدها، بالدرجات الحقيقية التي أعطاها النموذج لأعلى ستة tokens. تحتاج إلى Python فقط. ولأن الـ tokens هنا ستة فقط، فالنسب أعلى مما في الرسم.</p>
+<p><button id="copy">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py">import math
+import random
+
+# The model's real scores for the six most likely tokens after
+# "The customer wants a refund because the"
+scores = {" product": 19.96, " item": 19.76, " customer": 19.44,
+          " seller": 19.37, " original": 19.33, " company": 18.93}
+
+def to_probabilities(scores, temperature):
+    weights = {t: math.exp(s / temperature) for t, s in scores.items()}
+    total = sum(weights.values())
+    return {t: w / total for t, w in weights.items()}
+
+random.seed(1)
+for temperature in [0.1, 0.7, 1.5]:
+    p = to_probabilities(scores, temperature)
+    picks = random.choices(list(p), weights=list(p.values()), k=8)
+    print("temperature", temperature)
+    print("  chances:", {t: f"{v:.0%}" for t, v in p.items()})
+    print("  8 picks:", picks)</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>temperature 0.1
+  chances: {' product': '87%', ' item': '12%', ' customer': '0%', ' seller': '0%', ' original': '0%', ' company': '0%'}
+  8 picks: [' product', ' product', ' product', ' product', ' product', ' product', ' product', ' product']
+temperature 0.7
+  chances: {' product': '30%', ' item': '23%', ' customer': '14%', ' seller': '13%', ' original': '12%', ' company': '7%'}
+  8 picks: [' product', ' product', ' original', ' item', ' seller', ' product', ' item', ' seller']
+temperature 1.5
+  chances: {' product': '23%', ' item': '20%', ' customer': '16%', ' seller': '15%', ' original': '15%', ' company': '11%'}
+  8 picks: [' item', ' company', ' company', ' product', ' product', ' customer', ' company', ' item']</pre></details>
+<p>احذف السطر <code>random.seed(1)</code> وشغّله مرتين. النسب تبقى كما هي، والاختيارات تتغير.</p>
+<p>لتشغيل النموذج الكامل على جهازك، استخدم <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/next-token/real_model.py">real_model.py</a>. لا يحتاج إلى API key، لكن التثبيت يستغرق بضع دقائق ويحتاج إلى مترجم <bdi class="nw" dir="ltr">C++</bdi>.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: إعداد top-p، والتحقق مما يخرج</h2>
+<p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
+<div class="cols"><div><p><b>Top-p</b> هو الإعداد الشائع الآخر. يُبقي أصغر مجموعة من أعلى الـ tokens يصل مجموع نسبها إلى p، ويستبعد الباقي، ثم يختار من تلك المجموعة.</p>
+<p>حجم المجموعة يتغير بحسب ثقة النموذج. عندما كانت p تساوي 0.9، أبقى نموذجنا 222 token لجملة مفتوحة، وواحدًا فقط لجملة واضحة. الـ temperature ليس فيها هذا الحد: كل token تبقى له فرصة.</p>
+<p>غيّر الـ temperature أو top-p، واحدًا في كل مرة، حتى تعرف أيهما صنع الفرق.</p>
+<p><b>القيمة 0 تعطي نتيجة أثبت، لا نتيجة أصح.</b> عندما يستخرج النموذج قيمة، مثل رقم طلب، تحقق بالكود من أنها موجودة فعلًا في النص الأصلي.</p></div>
+<div><p class="cap">عدد الـ tokens التي أبقاها top-p عند 0.9، من 49,152</p><div class="kv"><p dir="ltr" lang="en">The customer wants a refund because the …</p><div><i style="width:100%"></i></div><b>222</b></div><div class="kv"><p dir="ltr" lang="en">The capital of France is …</p><div><i style="width:3.2%"></i></div><b>7</b></div><div class="kv"><p dir="ltr" lang="en">… Sara gave a lamp to …</p><div><i style="width:0.6%"></i></div><b>1</b></div><pre>if order_number not in source_text:
+    ask_a_person()</pre></div></div>
+<p class="note">قيس في 28 ديسمبر 2026 على <bdi class="nw" dir="ltr">SmolLM2-135M-Instruct</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>، باستخدام <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/next-token/top_p.py">top_p.py</a>.</p></div></section>
+
+<section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">الدرس التالي:</b> <a href="../context/index.html">لماذا ينسى النموذج؟</a></p>
+<p style="margin:0">قيس في 28 ديسمبر 2026 على <bdi class="nw" dir="ltr">SmolLM2-135M-Instruct</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>، بنص عادي من دون chat template. <a href="../tokens/index.html">الدرس السابق: Tokens</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/next-token/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>
