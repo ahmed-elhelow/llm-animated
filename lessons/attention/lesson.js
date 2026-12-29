@@ -24,7 +24,7 @@ const steps = [
 const sent = $('sent');
 sent.innerHTML = words('Omar').map(() => '<span class="w"><span></span><small></small></span>').join('') + '<svg aria-hidden="true"></svg>';
 const spans = [...sent.querySelectorAll('.w')], svg = sent.querySelector('svg');
-bars($('pred'), 'What comes next', null);
+bars($('pred'), tr('What comes next'), null);
 let now = steps[0];
 function arcs() {
   svg.innerHTML = '';
@@ -48,7 +48,7 @@ function draw(n) {
     e.style.background = s.on && s.cut === undefined && i < 13 && !(s.chg && i === 9) ? `color-mix(in srgb, #2f6be0 ${Math.min(100, w * 1.35)}%, #202e5c)` : '';
   });
   setBars($('pred'), s.p ? cuts[s.g][s.cut === undefined ? 0 : s.cut + 1] : null);
-  $('st').textContent = s.t; $('sd').textContent = s.d; arcs();
+  $('st').textContent = tr(s.t); $('sd').textContent = tr(s.d); arcs();
 }
 new ResizeObserver(arcs).observe(sent);
 makePlayer(steps.length, draw, () => 5000, $('scene'));
@@ -63,8 +63,8 @@ function showCut() {
   ['Omar', 'Sara'].forEach(g => $('g' + g).setAttribute('aria-pressed', g === giver));
   ws.forEach((w, i) => { const b = $('c' + i); b.textContent = w; b.className = 'w' + (i === cut ? ' off' : '') + (i === 13 ? ' me' : ''); b.disabled = i === 13; if (i < 13) b.setAttribute('aria-pressed', i === cut); });
   setBars($('cutp'), r);
-  const d = r[want] - full[want], first = cut === null ? '' : `Without the link to “${ws[cut]}”, ${name} goes from ${pct(full[want])} to ${pct(r[want])}. `;
-  $('cutn').textContent = cut === null ? 'No link is cut.' : first + (Math.abs(d) < 5 ? 'It hardly matters here.' : d > -40 ? 'It helps, but the model copes without it.' : r[2] === ws[cut] || r[2] === name ? 'The prediction gets much weaker.' : `The model’s top guess is now “${r[2]}”, at ${pct(r[3])}.`);
+  const d = r[want] - full[want], first = cut === null ? '' : tr('Without the link to “{0}”, {1} goes from {2} to {3}. ', ws[cut], name, pct(full[want]), pct(r[want]));
+  $('cutn').textContent = cut === null ? tr('No link is cut.') : first + (Math.abs(d) < 5 ? tr('It hardly matters here.') : d > -40 ? tr('It helps, but the model copes without it.') : r[2] === ws[cut] || r[2] === name ? tr('The prediction gets much weaker.') : tr('The model’s top guess is now “{0}”, at {1}.', r[2], pct(r[3])));
 }
 ['Omar', 'Sara'].forEach(g => $('g' + g).onclick = () => { giver = g; cut = null; showCut(); });
 words('Omar').forEach((_, i) => $('c' + i).onclick = () => { cut = cut === i ? null : i; showCut(); });
@@ -77,15 +77,15 @@ const heads = [
   { n: "Spots a repeated word", l: 9, h: 2, f: 9, d: "When a name comes up again, it points to the first time.", a: [[100],[86,14],[88,0,11],[97,1,0,1],[91,1,3,0,5],[84,0,1,0,0,14],[30,1,2,0,1,0,65],[29,1,0,0,0,0,64,6],[35,0,1,0,0,0,62,0,2],[7,82,0,0,0,0,9,0,0,1],[24,0,2,1,8,3,49,0,1,0,12],[31,1,0,0,0,0,60,0,2,0,0,5],[32,1,0,0,0,0,62,0,0,0,0,0,4],[27,0,0,0,0,6,53,0,1,0,2,0,0,10]] },
   { n: "Parks on the first word", l: 29, h: 1, f: 13, d: "From nearly every word, it puts most of its weight on “When”.", a: [[100],[97,3],[97,3,0],[84,7,1,8],[98,1,0,1,0],[80,7,0,13,0,0],[96,2,0,2,0,0,0],[88,4,1,6,0,0,0,0],[44,25,1,29,0,0,0,0,0],[93,3,1,3,0,0,0,0,0,0],[50,23,1,23,0,0,0,0,0,2,0],[98,1,0,1,0,0,0,0,0,0,0,0],[91,2,1,4,0,0,0,0,0,1,0,1,1],[55,18,1,23,0,0,0,0,0,2,0,0,0,0]] }];
 let head = 0, from = 13;
-$('heads').innerHTML = heads.map((h, i) => `<button id="h${i}">${h.n}</button>`).join('');
+$('heads').innerHTML = heads.map((h, i) => `<button id="h${i}">${tr(h.n)}</button>`).join('');
 $('headw').innerHTML = words('Omar').map((w, i) => `<button class="w" id="f${i}"><span>${w}</span><small></small></button>`).join('');
 function showHead() {
   const h = heads[head], row = h.a[from], ws = words('Omar');
   heads.forEach((_, i) => $('h' + i).setAttribute('aria-pressed', i === head));
   ws.forEach((_, i) => { const b = $('f' + i), w = row[i]; b.className = 'w' + (i === from ? ' me' : '') + (i > from ? ' dim' : ''); b.children[1].textContent = w >= 1 ? w + '%' : ''; b.style.background = w ? `color-mix(in srgb, #2f6be0 ${Math.min(100, w * 1.35)}%, #202e5c)` : ''; });
-  const best = row.indexOf(Math.max(...row)), which = i => i === 1 ? 'the first “Omar”' : i === 9 ? 'the second “Omar”' : i === 5 ? 'the first “to”' : i === 13 ? 'the last “to”' : `“${ws[i]}”`;
+  const best = row.indexOf(Math.max(...row)), which = i => i === 1 ? tr('the first “Omar”') : i === 9 ? tr('the second “Omar”') : i === 5 ? tr('the first “to”') : i === 13 ? tr('the last “to”') : tr('“{0}”', ws[i]);
   const cap = s => s[0].toUpperCase() + s.slice(1);
-  $('headn').textContent = `Layer ${h.l}, head ${h.h}. ${h.d} ${cap(which(from))} ${best === from ? 'mostly keeps to itself' : 'pulls most from ' + which(best)}, at ${row[best]}%.${from === 0 ? ' It is the first word, so it has nothing else to look at.' : ''}`;
+  $('headn').textContent = tr('Layer {0}, head {1}. ', h.l, h.h) + tr(h.d) + ' ' + tr(best === from ? '{0} mostly keeps to itself, at {1}%.' : '{0} pulls most from {2}, at {1}%.', cap(which(from)), row[best], which(best)) + (from === 0 ? tr(' It is the first word, so it has nothing else to look at.') : '');
 }
 heads.forEach((h, i) => $('h' + i).onclick = () => { head = i; from = h.f; showHead(); });
 words('Omar').forEach((_, i) => $('f' + i).onclick = () => { from = i; showHead(); });

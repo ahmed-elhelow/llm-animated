@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attention: كيف يربط النموذج الكلمات؟ | LLMs, animated</title>
+<meta name="claude:search" content="Arabic version of a short lesson on attention: how a language model connects words. It has a step-by-step animation with real attention weights, a tool that cuts a link, a test on 200 sentences, code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="كيف يربط نموذج اللغة الكلمات بعضها ببعض: رسم متحرك بأوزان attention حقيقية، وأداة تقطع الرابط مع أي كلمة، وكود تشغّله، وسؤالان للمراجعة.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/attention/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/attention/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/attention/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/attention/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="Attention: كيف يربط النموذج الكلمات؟ | LLMs, animated">
+<meta property="og:description" content="كيف يربط نموذج اللغة الكلمات بعضها ببعض: رسم متحرك بأوزان attention حقيقية، وأداة تقطع الرابط مع أي كلمة، وكود تشغّله، وسؤالان للمراجعة.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/attention/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/attention.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span>الأساسيات، الدرس 4 من 4<a class="lang" href="../../../lessons/attention/index.html" lang="en" hreflang="en">English</a></span></nav>
+
+<style>
+.flip{display:grid;gap:14px;margin:28px 0 18px}.flip p{margin:0;max-width:none;background:var(--card);border-radius:12px;padding:18px 22px;font-size:clamp(19px,2.6vw,26px);line-height:1.7;font-weight:600}
+.flip mark{background:var(--amber);color:#2a1a00;border-radius:5px;padding:2px 7px}.flip b{background:#1c7a46;border-radius:5px;padding:2px 9px;white-space:nowrap}.flip small{font-size:15px;font-weight:600;color:#c9f2d8;margin-left:6px}
+</style>
+<header class="stage band"><div class="in">
+<h1>Attention: كيف يربط النموذج الكلمات بعضها ببعض؟</h1>
+<p style="font-size:19px;color:#dbe3f8">جملتان لا تختلفان إلا في كلمة واحدة، ومع ذلك تنقلب الكلمة التالية من شخص إلى الآخر. الكلمة التي يكمل النموذج بعدها هي <bdi class="nw" dir="ltr">“to”</bdi>، وهي نفسها في الجملتين. فكيف عرف؟</p>
+<div class="flip"><p dir="ltr" lang="en">When Omar and Sara went to the shop, <mark>Omar</mark> gave a lamp to <b>Sara<small>84%</small></b></p>
+<p dir="ltr" lang="en">When Omar and Sara went to the shop, <mark>Sara</mark> gave a lamp to <b>Omar<small>95%</small></b></p></div>
+<p style="margin:0;color:var(--mute);font-size:15px">نسب حقيقية من <bdi class="nw" dir="ltr">SmolLM2-135M</bdi>، وهو نموذج صغير مفتوح. معنى الجملة الأولى: عندما ذهب عمر وسارة إلى المتجر، أعطى عمر مصباحًا إلى سارة.</p>
+</div></header>
+
+
+<style>
+.sent{position:relative;display:flex;flex-wrap:wrap;gap:44px 6px;justify-content:center;padding-top:84px;max-width:940px;margin:0 auto}
+.sent svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.sent path{fill:none;stroke:#8db2ff;stroke-linecap:round;transition:opacity .5s}.sent path.cut{stroke:var(--red);stroke-dasharray:6 7}
+.w{position:relative;z-index:1;display:grid;justify-items:center;background:var(--track);border:0;border-radius:8px;padding:8px 9px 6px;font:600 clamp(16px,1.9vw,20px)/1.2 Inter,sans-serif;color:#fff;min-height:0;transition:background .5s,opacity .5s}
+.w small{font-size:14px;font-weight:600;min-height:1.2em;color:#dbe3f8}.w.me{box-shadow:0 0 0 3px var(--amber)}.w.chg{background:#a8660a}.w.off{opacity:.45;text-decoration:line-through}
+.pred{max-width:520px;margin:30px auto 18px;display:grid;gap:8px;transition:opacity .4s}.pred p{margin:0 0 2px;text-align:center;color:var(--mute);font-size:15px;max-width:none}.pred div{display:grid;grid-template-columns:3.4em minmax(0,1fr) 3.8em;gap:12px;align-items:center;font-weight:700}.pred b{text-align:right}.pred s{display:block;height:28px;border-radius:4px;background:var(--card);text-decoration:none}.pred s i{display:block;height:100%;width:0;border-radius:4px;background:var(--green);transition:width .7s ease}
+</style>
+<section class="stage band anim" aria-label="الرسم المتحرك" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">شاهد الكلمة الأخيرة تنظر إلى الوراء</h2>
+<div id="scene" dir="ltr"><div class="sent" id="sent"></div><div class="pred" id="pred"></div></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">السابق</button><button id="play">تشغيل</button><button class="ghost" id="next">التالي</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="خطوة الرسم المتحرك"></div>
+<p style="color:var(--mute);font-size:15px;margin:18px auto 0;text-align:center">الأوزان الظاهرة من head واحد من 270: الطبقة 24، والـ head رقم 1. اخترناه لأنه يوضح الفكرة.</p>
+</div></section>
+
+<section class="band"><div class="in"><h2>أربعة مصطلحات تحتاج إليها</h2>
+<dl class="terms">
+<div><dt>Attention</dt><dd>الخطوة التي ينظر فيها الـ token إلى النص السابق، ويسحب المعلومات من الـ tokens التي تهمه.</dd></div>
+<div><dt>Attention weight</dt><dd>مقدار ما يسحبه الـ token من كل token سابق، كنسبة مئوية. مجموع الأوزان 100%.</dd></div>
+<div><dt>Head</dt><dd>وحدة attention واحدة، لها طريقتها في اختيار ما تنظر إليه. تعمل heads كثيرة جنبًا إلى جنب.</dd></div>
+<div><dt>Layer</dt><dd>دورة معالجة واحدة. يمر النص بدورات كثيرة، ولكل منها heads خاصة بها. في هذا النموذج 30 طبقة، في كل منها 9 heads، أي 270.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>ما وراء الرسم</h2>
+<ul class="more">
+<li><b>Query وkey وvalue.</b> هذه قوائم الأرقام الثلاث التي وراء الرسم. تسأل <bdi class="nw" dir="ltr">“to”</bdi> بالـ query الخاصة بها، ويجيب كل token سابق بالـ key، وهي أشبه ببطاقة تعريف. التطابق الجيد يحصل على وزن أعلى. والأوزان تحدد كم يُنسخ من الـ value الخاصة بكل token إلى <bdi class="nw" dir="ltr">“to”</bdi>.</li>
+<li><b>كثير من الـ heads، في كل طبقة.</b> كل head يسأل نوعًا مختلفًا من الأسئلة، والطبقات المتأخرة تستخدم ما وجدته الطبقات السابقة. وفي النهاية يعطي النموذج درجات للـ <a href="../next-token/index.html">token التالي</a>.</li>
+</ul>
+<p style="margin-top:26px;color:var(--soft)">صياغة الأسئلة وبطاقات التعريف بالكلمات هي تفسيرنا نحن للأرقام. لم يكتبها أحد في النموذج. لقد تعلّمها من النصوص.</p></div></section>
+
+<style>.pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}.pick button{background:transparent;border-color:#5a6a9c;color:#fff}.pick button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.tap{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}.tap .w{min-height:44px;align-content:center;cursor:pointer;padding:8px 12px}.tap .w:disabled{opacity:1;cursor:default}.tap .w.dim{opacity:.35}</style>
+<section class="stage band"><div class="in"><h2>اقطع رابطًا وانظر ماذا يتأثر</h2>
+<p>اضغط على كلمة. نمنع <bdi class="nw" dir="ltr">“to”</bdi> من النظر إليها، في الـ heads كلها وعددها 270، ونعرض ما يتوقعه النموذج.</p>
+<div class="pick" id="which" role="group" aria-label="الجملة"></div>
+<div class="tap" id="cutw" dir="ltr"></div>
+<div class="pred" id="cutp" dir="ltr" style="margin:0 0 14px"></div><p id="cutn" role="status" style="min-height:3.4em;color:#dbe3f8"></p></div></section>
+
+<section class="band field"><div class="in"><h2>الوزن الكبير ليس سببًا</h2>
+<p>من المغري أن نقرأ الأوزان على أنها تفكير النموذج. هذا المثال يوضح لماذا لا يصح ذلك. في head آخر، الطبقة 29 والـ head رقم 1، تعطي <bdi class="nw" dir="ltr">“to”</bdi> أكبر وزن لكلمة <bdi class="nw" dir="ltr">“When”</bdi>. ومع ذلك فقطع الرابط مع <bdi class="nw" dir="ltr">“When”</bdi> لا يغير شيئًا تقريبًا.</p>
+<div class="scroll"><table class="cmp"><thead><tr><th>الكلمة</th><th>وزنها في ذلك الـ head</th><th>نسبة <bdi class="nw" dir="ltr">“Sara”</bdi> بعد القطع</th></tr></thead><tbody><tr><td dir="ltr" lang="en">When</td><td><b><b>55%</b></b></td><td dir="ltr" lang="en">84% → 86%</td></tr><tr><td dir="ltr" lang="en">Sara</td><td>23%</td><td><b dir="ltr" lang="en">84% → 0.1%</b></td></tr></tbody></table></div>
+<h3 style="margin-top:28px">على أي كلمة اعتمدت الإجابة؟ 200 جملة</h3>
+<p>جملة واحدة لا تثبت الكثير، فكتبنا 200 جملة مثلها، بأسماء وأماكن وأشياء وأفعال أخرى. ثم جرّبنا ثلاث طرق للعثور على الاسم الذي جاءت منه الإجابة.</p>
+<div class="scroll"><table class="cmp ways"><thead><tr><th>طريقة العثور على الكلمة</th><th>وجدت الاسم الصحيح</th></tr></thead><tbody>
+<tr><td>أعلى كلمة في الـ heatmap، وهي متوسط الـ 270 head كلها</td><td><b>0</b> من 200</td></tr>
+<tr><td>الـ heatmap نفسها، مع تجاهل الكلمة الأولى. اختارت <bdi class="nw" dir="ltr">“the”</bdi> في كل مرة.</td><td><b>0</b> من 200</td></tr>
+<tr><td>منع كلمة واحدة في كل مرة، ثم أخذ أكبر انخفاض</td><td><b>184</b> من 200</td></tr></tbody></table></div>
+<p>اعتبر الوزن تلميحًا إلى المكان الذي تبحث فيه. ولتعرف على ماذا تعتمد الإجابة، امنع الكلمة أو احذفها، ثم قِس مرة أخرى.</p>
+<details class="code"><summary>تفاصيل أكثر: الحالات التي فاتت، وhead واحد جيد، ولماذا تفوز الكلمة الأولى</summary><p>الطريقة الثالثة تحتاج إلى تشغيل إضافي لكل كلمة، أي 13 لهذه الجمل. الحالات الـ 16 التي أخطأت فيها كان فعلها كلها <bdi class="nw" dir="ltr">“passed”</bdi>، حيث أضر منع الشيء المُعطى بالإجابة أكثر قليلًا من منع الاسم.</p>
+<p>هناك head واحد، الطبقة 24 والـ head رقم 1، أشار إلى الاسم الصحيح في 199 من 200. لكن أوزانه تشبه أوزان heads كثيرة أخرى، فمن دون اختبار المنع لن تعرف أيها تثق به.</p>
+<p>في كل الجمل كانت أعلى كلمة في الـ heatmap هي الأولى. والسبب ليس كلمة <bdi class="nw" dir="ltr">“When”</bdi> نفسها. وضعنا <bdi class="nw" dir="ltr">“Today,”</bdi> قبل 100 من الجمل، فأخذت <bdi class="nw" dir="ltr">“Today”</bdi> الـ attention في كل مرة، ونزلت <bdi class="nw" dir="ltr">“when”</bdi> إلى نحو 1%. كثيرًا ما تضع النماذج الـ attention الفائض على أول token في النص، حتى لو كان معناه قليلًا. وتسمي ورقة من 2023 هذه الـ tokens باسم <a href="https://arxiv.org/abs/2309.17453">attention sinks</a>.</p></details>
+<p style="color:var(--soft);font-size:15px">الحدود: نموذج صغير واحد، <bdi class="nw" dir="ltr">SmolLM2-135M</bdi>، ونمط واحد من الجمل. منعنا نظر الكلمة الأخيرة فقط، فظلت الكلمات الأخرى قادرة على استخدام الكلمة الممنوعة. واستبعدنا 24 جملة أخطأ فيها النموذج من البداية. قيس في 28 ديسمبر 2026.</p></div></section>
+<style>.cmp.ways td{white-space:normal}.cmp.ways td:last-child{white-space:nowrap}.ways b{font-size:22px}.cmp{border-collapse:collapse;margin:4px 0 20px;font-size:17px}.cmp td{white-space:nowrap}.cmp th,.cmp td{text-align:right;padding:10px 0 10px 28px;border-bottom:1px solid var(--line)}.cmp th{color:var(--soft);font-size:15px;font-weight:600}</style>
+
+<section class="stage band"><div class="in"><h2>قارن بين أربعة heads</h2>
+<p>لكل head عادته. اختر واحدًا، ثم اضغط على كلمة لترى إلى أين تنظر.</p>
+<div class="pick" id="heads" role="group" aria-label="الـ head"></div>
+<div class="tap" id="headw" dir="ltr"></div>
+<p id="headn" role="status" style="min-height:4.9em;color:#dbe3f8"></p></div></section>
+
+<section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
+<li><b>يخلط بين المتشابهات.</b> اسمان في جملتين متطابقتين في الشكل يقدمان بطاقة تعريف واحدة تقريبًا. بعد <bdi dir="ltr">“The lamp is for Sara. The chair is for Omar. The lamp is for”</bdi>، أعطى هذا النموذج الصغير 17% لعمر و17% لسارة.</li>
+<li><b>الكلمة لا ترى ما بعدها.</b> في النماذج التي تكتب النص، لا يسحب الـ token إلا من نفسه ومما سبقه. فكلمة <bdi class="nw" dir="ltr">“Omar”</bdi> الأولى تُعالَج من دون معرفة أن <bdi class="nw" dir="ltr">Sara</bdi> ستأتي بعدها.</li>
+<li><b>النصوص الطويلة تحتاج إلى عمل كثير.</b> كل token يُقارَن بكل ما قبله، فمضاعفة النص تعني نحو أربعة أضعاف المقارنات. 10,000 token تعني نحو 50 مليون زوج في كل head.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<p>هذه هي الـ attention في بضعة أسطر، بأرقام كتبناها يدويًّا. تحتاج إلى Python فقط. السؤال فيها: ابحث عن اسم، بشرط ألا يكون مكررًا.</p>
+<p><button id="copy">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py">import math
+
+def softmax(scores):
+    weights = [math.exp(s) for s in scores]
+    return [w / sum(weights) for w in weights]
+
+NAMES = {"Omar", "Sara"}
+question = [4, -4]          # "to" looks for a name (+4), but not a repeated one (-4)
+
+for giver in ["Omar", "Sara"]:
+    words = f"When Omar and Sara went to the shop {giver} gave a lamp".split()
+
+    # Each word offers a label: [is it a name?, does it appear twice?]
+    labels = [[w in NAMES, words.count(w) &gt; 1] for w in words]
+
+    # Score = how well the label answers the question. Then turn scores into weights.
+    scores = [sum(q * k for q, k in zip(question, label)) for label in labels]
+    weights = softmax(scores)
+
+    print("... shop", giver, "gave a lamp to")
+    for word, weight in zip(words, weights):
+        print(f"  {word:5} {weight:4.0%} " + "#" * round(weight * 30))</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>... shop Omar gave a lamp to
+  When    2% 
+  Omar    2% 
+  and     2% 
+  Sara   83% #########################
+  went    2% 
+  to      2% 
+  the     2% 
+  shop    2% 
+  Omar    2% 
+  gave    2% 
+  a       2% 
+  lamp    2% 
+... shop Sara gave a lamp to
+  When    2% 
+  Omar   83% #########################
+  and     2% 
+  Sara    2% 
+  went    2% 
+  to      2% 
+  the     2% 
+  shop    2% 
+  Sara    2% 
+  gave    2% 
+  a       2% 
+  lamp    2%</pre></details>
+<p>جرّب تغيير السؤال إلى <code>[4, 0]</code>، فتصبح الأسماء المكررة مقبولة أيضًا، وانظر كيف تتوزع الأوزان.</p>
+<p>لتشغيل النموذج الحقيقي والحصول على أرقام هذه الصفحة، استخدم <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/attention/real_attention.py">real_attention.py</a>. أقل من 80 سطرًا من Python، من دون API key ولا GPU ولا مترجم.</p>
+<p>لتكرار اختبار الـ 200 جملة، استخدم <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/attention/blocking_test.py">blocking_test.py</a>. يستغرق دقيقة أو اثنتين.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: اختبر الـ citation قبل أن تثق بها</h2>
+<p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
+<div class="cols"><div><p>عندما يجيب نظام من مستنداتك، كثيرًا ما يعرض citation، أي إشارة إلى المصدر، أو مقطعًا مظلّلًا. تعامل مع الاثنين كما تتعامل مع الـ attention weight: ادعاء عن المكان الذي جاءت منه الإجابة.</p>
+<p>الاختبار هو نفسه الذي استخدمته في هذا الدرس. احذف المقطع المذكور، واسأل مرة أخرى، وقارن.</p>
+<p>شغّل كل حالة عدة مرات عند temperature منخفضة، حتى لا تظن تغيرًا عشوائيًّا تغيرًا حقيقيًّا.</p></div>
+<div><p class="cap">احذف المقطع المذكور واسأل مرة أخرى</p>
+<div class="out"><p><b>تغيرت الإجابة، أو قال النموذج إنه لا يعرف.</b></p><p>الأرجح جدًّا أن الإجابة اعتمدت على ذلك المقطع.</p></div>
+<div class="out"><p><b>بقيت الإجابة كما هي.</b></p><p>هناك مقطع آخر فيه المعلومة نفسها، أو أن النموذج يعرفها من قبل. الـ citation لا تُظهر من أين جاءت الإجابة.</p></div></div></div>
+<p class="note">هذه طريقة الدرس مطبّقة على المستندات. قسنا ذلك على نظام RAG صغير. عندما كانت المعلومة في مقطعين، وجد حذف مقطع واحد المصدر الدقيق في 8 فقط من 100 إجابة. والسؤال بكل مقطع وحده وجده في 82. انظر <a href="../trace/index.html">Trace a wrong answer</a>.</p></div></section>
+
+<section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">انتهت الأساسيات.</b> المسار التالي هو RAG، ويبدأ بدرس <a href="../embeddings/index.html">كيف يتحول المعنى إلى أرقام؟</a></p>
+<p><b style="color:var(--ink)">للتعمق:</b> <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>، ورقة 2017 التي بُنيت عليها نماذج اليوم، و<a href="https://arxiv.org/abs/2211.00593">Interpretability in the Wild</a>، التي حللت هذا النوع من الجمل داخل <bdi class="nw" dir="ltr">GPT-2 small</bdi>.</p>
+<p style="margin:0">قيس في 28 ديسمبر 2026 على <bdi class="nw" dir="ltr">SmolLM2-135M-Instruct</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>، بكود numpy كتبناه. في أربعة نصوص اختبار، كان الفرق بين نسبه ونسب مكتبة llama.cpp لا يزيد على 1.3 نقطة. <a href="../context/index.html">الدرس السابق: Context and memory</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/attention/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>
