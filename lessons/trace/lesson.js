@@ -23,33 +23,33 @@ function draw(at) {
   cards.forEach((e, i) => {
     e.className = (s.mix >> i & 1 || (s.done && chunks[i][2]) ? '' : 'gone ') + (s.done && chunks[i][2] ? 'src' : '');
     const r = i < (s.seen || 0) ? wrong(SAVED.two[s.alone ? 1 << i : 31 & ~(1 << i)]) : null;
-    e.children[2].textContent = r === null ? '' : s.alone ? r ? '30 months' : 'no match' : r ? 'same answer' : 'changed'; e.children[2].className = s.alone && r ? 'bad' : '';
+    e.children[2].textContent = r === null ? '' : tr(s.alone ? r ? '30 months' : 'no match' : r ? 'same answer' : 'changed'); e.children[2].className = s.alone && r ? 'bad' : '';
   });
-  $('md').textContent = s.alone ? 'Ask with one chunk alone' : at ? 'Remove one chunk, ask again' : 'All five chunks in the prompt';
+  $('md').textContent = tr(s.alone ? 'Ask with one chunk alone' : at ? 'Remove one chunk, ask again' : 'All five chunks in the prompt');
   $('ans').textContent = a; $('ans').className = 'ans ' + (wrong(a) ? 'bad' : 'no');
-  $('st').textContent = s.t; $('sd').textContent = s.d;
+  $('st').textContent = tr(s.t); $('sd').textContent = tr(s.d);
 }
 makePlayer(steps.length, draw, n => n === 0 ? 5600 : 6000, $('scene'));
 
 // 2. Choose the chunks yourself
 let mix = 31, copies = 'two';
-$('cs').innerHTML = '<button id="c2">In two chunks</button><button id="c1">In one chunk</button>';
+$('cs').innerHTML = `<button id="c2">${tr('In two chunks')}</button><button id="c1">${tr('In one chunk')}</button>`;
 $('tg').innerHTML = chunks.map((c, i) => `<button id="t${i}"><b>${i + 1}. ${c[0]}</b><span></span></button>`).join('');
 function show() {
   const has = i => i === 4 || (i === 1 && copies === 'two');
   chunks.forEach((c, i) => { const b = $('t' + i), on = mix >> i & 1; b.setAttribute('aria-pressed', !!on); b.children[1].innerHTML = (has(i) ? '<mark>' + FACT + '</mark> ' : '') + c[1]; });
   const a = SAVED[copies][mix], n = [0, 1, 2, 3, 4].filter(i => mix >> i & 1).length;
-  $('ta').textContent = n ? a : 'No chunks chosen.'; $('ta').className = 'ans ' + (n && wrong(a) ? 'bad' : 'no');
+  $('ta').textContent = n ? a : tr('No chunks chosen.'); $('ta').className = 'ans ' + (n && wrong(a) ? 'bad' : 'no');
   const left = [0, 1, 2, 3, 4].filter(i => has(i) && mix >> i & 1).length;
-  $('tn').textContent = !n ? 'Turn on at least one chunk.' : wrong(a) ? left > 1 ? 'Both copies are in the prompt. Take one out and see if it helps.' : n === 1 ? 'This chunk gives the wrong answer alone. You found a source.' : 'One copy of the wrong fact is enough.'
-    : left ? 'The wrong fact is in the prompt, and this time the model picked another number. One changed answer is not proof.' : a.includes('23 months') ? 'The wrong fact is gone, and the model took 23 months from the warranty instead. A changed answer is not a right answer.' : 'No chunk here says how long a gift card is valid.';
+  $('tn').textContent = tr(!n ? 'Turn on at least one chunk.' : wrong(a) ? left > 1 ? 'Both copies are in the prompt. Take one out and see if it helps.' : n === 1 ? 'This chunk gives the wrong answer alone. You found a source.' : 'One copy of the wrong fact is enough.'
+    : left ? 'The wrong fact is in the prompt, and this time the model picked another number. One changed answer is not proof.' : a.includes('23 months') ? 'The wrong fact is gone, and the model took 23 months from the warranty instead. A changed answer is not a right answer.' : 'No chunk here says how long a gift card is valid.');
   $('c2').setAttribute('aria-pressed', copies === 'two'); $('c1').setAttribute('aria-pressed', copies === 'one');
 }
 chunks.forEach((_, i) => $('t' + i).onclick = () => { mix ^= 1 << i; show(); });
 $('c2').onclick = () => { copies = 'two'; mix = 31; show(); }; $('c1').onclick = () => { copies = 'one'; mix = 31; show(); }; show();
 
 // 3. Measured with trace_test.py
-const bars = (id, list) => $(id).innerHTML = list.map(([t, n, c]) => `<div class="${c}"><p>${t}</p><span><i style="width:${n}%"></i><b>${n}</b></span></div>`).join('');
+const bars = (id, list) => $(id).innerHTML = list.map(([t, n, c]) => `<div class="${c}"><p>${tr(t)}</p><span><i style="width:${n}%"></i><b>${n}</b></span></div>`).join('');
 bars('r1', [['Remove one chunk', 70, 'w'], ['Ask with one alone', 90, '']]); bars('r2', [['Remove one chunk', 8, 'w'], ['Ask with one alone', 82, '']]);
 
 // 4. Questions

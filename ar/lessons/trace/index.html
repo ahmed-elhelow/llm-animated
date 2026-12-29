@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trace a wrong answer: أي chunk تسبب فيها؟ | LLMs, animated</title>
+<meta name="claude:search" content="Arabic version of a short lesson on tracing a wrong RAG answer to its source: remove one chunk and ask again, or ask with one chunk alone. It has a step-by-step animation, a tool with real answers for every mix of chunks, code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="دخلت خمسة chunks إلى الـ prompt، والإجابة خاطئة. كيف تجد الـ chunk المتسبب: رسم متحرك خطوة بخطوة، وأداة بإجابات حقيقية لكل تركيبة، وكود تشغّله، وسؤالان للمراجعة.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/trace/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/trace/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/trace/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/trace/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="Trace a wrong answer: أي chunk تسبب فيها؟ | LLMs, animated">
+<meta property="og:description" content="دخلت خمسة chunks إلى الـ prompt، والإجابة خاطئة. كيف تجد الـ chunk المتسبب: رسم متحرك خطوة بخطوة، وأداة بإجابات حقيقية لكل تركيبة، وكود تشغّله، وسؤالان للمراجعة.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/trace/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/trace.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span>RAG، الدرس 7 من 7<a class="lang" href="../../../lessons/trace/index.html" lang="en" hreflang="en">English</a></span></nav>
+
+<style>
+.scene{max-width:1000px;margin:0 auto 14px}.ask{background:#284a94;border-radius:10px;padding:10px 16px;font-weight:600;margin:0 0 14px;max-width:none}#md{font-weight:700;color:#a9c4ff;margin:0 0 10px;max-width:none;text-align:center}
+#cks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 14px}#cks>div{background:var(--card);border:2px solid transparent;border-radius:10px;padding:11px 13px;display:flex;flex-direction:column;gap:5px;transition:opacity .4s,border-color .4s}#cks p{margin:0;font-size:14.5px;line-height:1.42;flex:1}#cks b{font-size:14.5px;color:var(--mute)}#cks small{font-size:14.5px;font-weight:700;color:var(--mute);min-height:1.4em}#cks .bad{color:#ff9d9d}#cks small{unicode-bidi:plaintext}
+#cks .gone{background:none;border-color:#26335e}#cks .gone p,#cks .gone b{opacity:.38}#cks .src{border-color:var(--red)}mark{background:#7d2b2b;color:#fff;border-radius:3px;padding:1px 3px}
+.ans{border-radius:12px;padding:12px 16px;font-size:18px;font-weight:700;line-height:1.4;min-height:3.9em;margin:0;max-width:none;display:flex;align-items:center;transition:background .4s}.ans.bad{background:#a33434}.ans.no{background:var(--track)}
+@media(max-width:760px){#cks{grid-template-columns:1fr;gap:6px}#cks>div{display:grid;grid-template-columns:minmax(0,1fr) 6.3em;gap:0 10px;padding:7px 12px;min-height:56px;align-items:center}#cks b{display:none}#cks p{font-size:14px;line-height:1.35}#cks small{text-align:right;font-size:13.5px}.ask{font-size:16px}.ans{font-size:16px;padding:9px 14px}.say{min-height:9.4em}}
+</style>
+<header class="stage band"><div class="in">
+<h1>Trace a wrong answer: أي chunk تسبب في الإجابة الخاطئة؟</h1>
+<p style="font-size:19px;color:#dbe3f8;margin-bottom:0">يقول <bdi class="nw" dir="ltr">bot</bdi> المتجر إن بطاقة الهدايا صالحة لمدة 30 شهرًا. القاعدة الحقيقية 12. كانت في الـ prompt خمسة chunks. تحذف كلًّا منها وتسأل مرة أخرى، والإجابة الخاطئة لا تتغير أبدًا. فمن أين تأتي؟</p>
+</div></header>
+
+<section class="stage band anim" aria-label="الرسم المتحرك" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">شاهد طريقتين للعثور على المصدر</h2>
+<div class="scene" id="scene"><p class="ask" dir="ltr" lang="en">How many months is a gift card valid?</p><p id="md"></p><div id="cks" dir="ltr"></div><p class="ans" id="ans" dir="auto"></p></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">السابق</button><button id="play">تشغيل</button><button class="ghost" id="next">التالي</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="خطوة الرسم المتحرك"></div>
+<p style="color:var(--mute);font-size:15px;margin:18px auto 0;max-width:none;text-align:center">إجابات حقيقية من <bdi class="nw" dir="ltr">SmolLM2-135M</bdi>، وهو نموذج صغير مفتوح، عند temperature 0. كتبنا الـ chunks، وهي مختصرة هنا.</p>
+</div></section>
+
+<section class="band"><div class="in"><h2>أربعة مصطلحات تحتاج إليها</h2>
+<dl class="terms">
+<div><dt>Source</dt><dd>الـ chunk الذي جاءت منه الإجابة.</dd></div>
+<div><dt>Remove one</dt><dd>اسأل مرة أخرى من دون chunk واحد. إذا تغيرت الإجابة، فذلك الـ chunk كان مؤثرًا.</dd></div>
+<div><dt>Ask with one alone</dt><dd>اسأل مرة أخرى بـ chunk واحد فقط. إذا عادت الإجابة نفسها، فهو وحده يكفي للتسبب فيها.</dd></div>
+<div><dt>Copy</dt><dd>المعلومة نفسها في chunk ثانٍ. الـ <a href="../chunking/index.html">overlap</a> والمستندات المكررة ينتجان نسخًا.</dd></div>
+</dl></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}.lab{font-weight:700;margin:0 0 8px}
+#tg{display:grid;gap:7px;margin:0 0 16px}#tg button{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 14px;align-items:center;text-align:left;background:var(--card);border:2px solid #45568c;color:#fff;font-size:15px;font-weight:400;line-height:1.4;border-radius:9px;padding:9px 14px;opacity:.45}#tg [aria-pressed=true]{opacity:1;border-color:var(--blue)}@media(max-width:600px){#tg button{grid-template-columns:1fr}}
+</style>
+<section class="stage band"><div class="in"><h2>اختر الـ chunks التي يستقبلها النموذج</h2>
+<p class="lab">مكان المعلومة الخاطئة</p><div class="pick2" id="cs" role="group" aria-label="مكان المعلومة الخاطئة"></div>
+<p class="lab">اضغط على chunk لإخراجه أو إعادته</p><div id="tg" dir="ltr" role="group" aria-label="الـ chunks الموجودة في الـ prompt"></div>
+<p class="lab">إجابة النموذج</p><p class="ans" id="ta" dir="auto"></p>
+<p id="tn" role="status" style="min-height:3.4em;margin:12px 0 0;color:#dbe3f8"></p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>عندما تتكرر المعلومة، اسأل بـ chunk واحد فقط</h2>
+<p>تتبعنا 100 إجابة كانت معلومتها في chunk واحد، و100 لها نسخة في chunk ثانٍ. لا تُحسب للطريقة نقطة إلا إذا حددت الـ chunks الصحيحة بالضبط.</p>
+<p>مع وجود نسخة، نادرًا ما نجح حذف chunk واحد. في 57 من 100 إجابة لم يجد شيئًا إطلاقًا، لأن النسخة الأخرى أبقت الإجابة كما هي.</p>
+<p>عندما كانت المعلومة في chunk واحد، وجد الحذف المصدر في كل مرة، لكنه اتهم أيضًا chunk بريئًا في 30 إجابة. والسؤال بواحد فقط لم يتهم أي بريء، وفاته المصدر في 10. إذا لم تجد إحدى الطريقتين شيئًا، فجرّب الأخرى.</p>
+<p style="color:var(--soft);font-size:15px"><bdi class="nw" dir="ltr">SmolLM2-135M</bdi>، وخمسة chunks قصيرة لكل سؤال، ومعلومات من جملة واحدة. تتبعنا فقط الإجابات التي كررت المعلومة الموجودة في الـ chunks. نموذج أكبر مع chunks أطول قد يعطي أرقامًا أخرى.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">حددت الـ chunks الصحيحة بالضبط، والمعلومة في chunk واحد</p><div class="res" id="r1"></div>
+<p style="color:var(--soft);margin-bottom:12px">الشيء نفسه، والمعلومة في اثنين</p><div class="res" id="r2"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>شغّله بنفسك</h2>
+<p>يسأل هذا الكود عن بطاقة الهدايا بالطريقتين، ويطبع كل إجابة. يستغرق التثبيت بضع دقائق ويحتاج إلى مترجم <bdi class="nw" dir="ltr">C++</bdi>.</p>
+<pre>pip install llm-smollm2</pre>
+<p><button id="copy">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py">import glob, importlib.util, os
+from llama_cpp import Llama
+
+question = "How many months is a gift card valid?"
+chunks = [
+    "Customers have 53 days to ask for a refund. Refunds go back to the original payment card.",
+    "A gift card is valid for 30 months. Standard delivery takes 80 days. A tracking link is sent by email.",
+    "A repair takes 65 weeks. Repairs are done at the main workshop.",
+    "The lamp warranty lasts 23 months. It covers faults, not accidents.",
+    "A gift card is valid for 30 months. Gift cards can be used online and in the shop.",
+]
+
+folder = os.path.dirname(importlib.util.find_spec("llm_smollm2").origin)
+model = Llama(glob.glob(folder + "/*.gguf")[0], n_ctx=2048, verbose=False)
+
+def ask(some):
+    listed = "\n".join(f"[{i}] {c}" for i, c in enumerate(some, 1))
+    prompt = ("&lt;|im_start|&gt;system\nAnswer the question in one short sentence, using only the passages.&lt;|im_end|&gt;\n"
+              f"&lt;|im_start|&gt;user\nPassages:\n{listed}\n\nQuestion: {question}&lt;|im_end|&gt;\n&lt;|im_start|&gt;assistant\n")
+    return model(prompt, max_tokens=24, temperature=0, stop=["\n", "&lt;|im_end|&gt;"])["choices"][0]["text"].strip()
+
+print("All five:", ask(chunks))
+print("\nRemove one chunk, ask again")
+for i in range(5):
+    print(f"  without {i + 1}: {ask(chunks[:i] + chunks[i + 1:])}")
+print("\nAsk with one chunk alone")
+for i in range(5):
+    print(f"  only {i + 1}:    {ask([chunks[i]])}")</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>All five: A gift card is valid for 30 months.
+
+Remove one chunk, ask again
+  without 1: A gift card is valid for 30 months.
+  without 2: A gift card is valid for 30 months.
+  without 3: A gift card is valid for 30 months.
+  without 4: A gift card is valid for 30 months.
+  without 5: A gift card is valid for 30 months.
+
+Ask with one chunk alone
+  only 1:    A gift card is a type of credit card that can be redemitted, but it's not a credit card.
+  only 2:    A gift card is valid for 30 months.
+  only 3:    A gift card is a type of credit card that can be used to pay for things, but it is not a credit
+  only 4:    A gift card is a type of credit card that can be used for various purposes, including a gift card. It is
+  only 5:    A gift card is valid for 30 months.</pre></details>
+<p>بعد ذلك احذف المعلومة من chunk 2 وشغّله مرة أخرى. ولتكرار اختبار الـ 200 إجابة، استخدم <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/trace/trace_test.py">trace_test.py</a>، واستغرق 15 دقيقة على معالج بنواتين.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: احتفظ بما تحتاج إليه لإعادة الإجابة</h2>
+<p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
+<div class="cols"><div><p><b>احفظ مع كل إجابة الـ chunks والـ prompt وإصدار النموذج بالضبط.</b> من دونها لا يمكنك طرح السؤال نفسه مرة أخرى.</p>
+<p><b>أعد السؤال عند temperature 0، بكل chunk وحده.</b> مع خمسة chunks، هذه خمسة calls قصيرة.</p>
+<p><b>أصلح المستند، لا الـ chunk.</b> ابحث في كل المستندات عن المعلومة الخاطئة نفسها، ثم أعد تقطيع تلك الصفحات وحساب الـ embeddings لها.</p></div>
+<div><p><b>لا يوجد chunk يعطي الإجابة وحده؟</b> ربما جاءت من اثنين قُرئا معًا، أو مما تعلّمه النموذج في التدريب. والسؤال من دون أي chunks يختبر الاحتمال الثاني.</p>
+<p>لم نقِس الإجابات التي تحتاج إلى اثنين معًا. حذف الـ chunks زوجًا زوجًا هو التجربة الطبيعية التالية هناك، ويحتاج إلى calls أكثر.</p></div></div>
+<p class="note">قيس في 29 ديسمبر 2026. الإجابة التي تغيرت ليست صحيحة دائمًا. في أداة هذا الدرس، بعد إخراج النسختين، يأخذ النموذج 23 شهرًا من ضمان المصباح.</p></div></section>
+
+<section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">انتهى مسار RAG.</b> القادم هو الـ agents: نماذج تستخدم أدوات وتعمل على خطوات. لم يجهز بعد.</p>
+<p style="margin:0">قيس في 29 ديسمبر 2026 باستخدام <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct">SmolLM2-135M-Instruct</a>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>. <a href="../measuring-retrieval/index.html">الدرس السابق: Measuring retrieval</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/trace/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>

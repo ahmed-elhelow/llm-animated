@@ -19,10 +19,10 @@ function draw(at) {
     const done = k < n; c.style.setProperty('--y', order.indexOf(k));
     c.className = (shown[k][0] === 3 ? 'right ' : '') + (s.on === k ? 'on ' : '') + (s.few && k >= n ? 'out ' : '') + (s.sort && order[0] === k ? 'best ' : '');
     c.querySelector('b').textContent = (done ? shown[k][2] : shown[k][1]).toFixed(done ? 1 : 2); c.querySelector('b').className = done ? 'new' : '';
-    c.querySelector('small').textContent = s.few && k >= n ? 'not sent' : done ? 'reranker' : 'search';
+    c.querySelector('small').textContent = tr(s.few && k >= n ? 'not sent' : done ? 'reranker' : 'search');
   });
-  $('how').innerHTML = s.nums ? '<i>question → numbers</i><u>compared with</u><i>passage → numbers</i>' : s.on !== undefined ? '<i class="both">question + passage → one score</i>' : '';
-  $('st').textContent = s.t; $('sd').textContent = s.d;
+  $('how').innerHTML = s.nums ? `<i>${tr('question → numbers')}</i><u>${tr('compared with')}</u><i>${tr('passage → numbers')}</i>` : s.on !== undefined ? `<i class="both">${tr('question + passage → one score')}</i>` : '';
+  $('st').textContent = tr(s.t); $('sd').textContent = tr(s.d);
 }
 makePlayer(steps.length, draw, n => n === 5 ? 6000 : 5000, $('scene'));
 
@@ -33,7 +33,7 @@ const asks = [
   { q: 'Can I return a light bulb?', r: 2, e: [.62, .65, .66, .24, .41, .40, .57, .41], c: [5.6, 2.6, 4.7, -9.0, -10.3, -5.8, -2.0, -8.4] },
   { q: 'Do you sell lamps for gardens?', r: -1, e: [.42, .49, .35, .21, .44, .32, .47, .38], c: [-7.2, -8.1, -9.5, -11.3, -7.4, -9.8, 0.9, -8.0] }];
 let ask = 0;
-$('qs').innerHTML = asks.map((a, i) => `<button id="a${i}">${a.q}</button>`).join('');
+$('qs').innerHTML = asks.map((a, i) => `<button id="a${i}" dir="auto">${a.q}</button>`).join('');
 const row = (i, s, a, cls) => `<li class="${i === a.r ? 'r ' : ''}${cls}"><span>${P[i]}</span><b>${s}</b></li>`;
 function list() {
   const a = asks[ask], k = Number($('k').value), bySearch = P.map((_, i) => i).sort((x, y) => a.e[y] - a.e[x]), again = bySearch.slice(0, k).sort((x, y) => a.c[y] - a.c[x]);
@@ -41,16 +41,16 @@ function list() {
   $('l1').innerHTML = bySearch.map((i, n) => row(i, a.e[i].toFixed(2), a, n < k ? '' : 'out')).join('');
   $('l2').innerHTML = again.map(i => row(i, a.c[i].toFixed(1), a, '')).join('');
   const place = bySearch.indexOf(a.r), first = again[0] === a.r;
-  $('ln').textContent = a.r < 0 ? 'No passage answers this. The reranker still puts one first, because all it does is sort.'
-    : place >= k ? `The answer is in place ${place + 1}, and only ${k} went to the reranker. It can’t fix this.`
-    : place === 0 ? first ? 'The search was right already, and the reranker agrees.' : 'The search had the answer first, and the reranker moved it down. It read the general rule as the better answer. That happens too.'
-    : first ? `The answer moved from place ${place + 1} to place 1.` : 'The answer was among the candidates, and the reranker still put another one first.';
+  $('ln').textContent = a.r < 0 ? tr('No passage answers this. The reranker still puts one first, because all it does is sort.')
+    : place >= k ? tr('The answer is in place {0}, and only {1} went to the reranker. It can’t fix this.', place + 1, k)
+    : place === 0 ? tr(first ? 'The search was right already, and the reranker agrees.' : 'The search had the answer first, and the reranker moved it down. It read the general rule as the better answer. That happens too.')
+    : first ? tr('The answer moved from place {0} to place 1.', place + 1) : tr('The answer was among the candidates, and the reranker still put another one first.');
   asks.forEach((_, i) => $('a' + i).setAttribute('aria-pressed', i === ask));
 }
 asks.forEach((_, i) => $('a' + i).onclick = () => { ask = i; list(); }); $('k').oninput = list; list();
 
 // 3. Measured on SQuAD 2.0 with rerank_test.py
-$('res').innerHTML = [['Search alone', 191, 'w'], ['Reranking 5 candidates', 246, ''], ['Reranking 10', 255, ''], ['Reranking 20', 260, ''], ['Reranking 50', 260, '']].map(([t, n, c]) => `<div class="${c}"><p>${t}</p><span><i style="width:${n / 3}%"></i><b>${n}</b></span></div>`).join('');
+$('res').innerHTML = [['Search alone', 191, 'w'], ['Reranking 5 candidates', 246, ''], ['Reranking 10', 255, ''], ['Reranking 20', 260, ''], ['Reranking 50', 260, '']].map(([t, n, c]) => `<div class="${c}"><p>${tr(t)}</p><span><i style="width:${n / 3}%"></i><b>${n}</b></span></div>`).join('');
 
 // 4. Questions
 makeQuiz([

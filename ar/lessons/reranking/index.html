@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reranking: نظرة ثانية على النتائج | LLMs, animated</title>
+<meta name="claude:search" content="Arabic version of a short lesson on reranking search results for RAG. It has a step-by-step animation of an answer moving from last to first, a tool with real scores, a test with 300 questions, code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="ماذا يفعل الـ reranker بعد البحث، وما الذي لا يستطيع إصلاحه: رسم متحرك خطوة بخطوة، وأداة بدرجات حقيقية قبل وبعد، وكود تشغّله، وسؤالان للمراجعة.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/reranking/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/reranking/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/reranking/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/reranking/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="Reranking: نظرة ثانية على النتائج | LLMs, animated">
+<meta property="og:description" content="ماذا يفعل الـ reranker بعد البحث، وما الذي لا يستطيع إصلاحه: رسم متحرك خطوة بخطوة، وأداة بدرجات حقيقية قبل وبعد، وكود تشغّله، وسؤالان للمراجعة.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/reranking/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/reranking.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span>RAG، الدرس 5 من 7<a class="lang" href="../../../lessons/reranking/index.html" lang="en" hreflang="en">English</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}.two p{margin:0;border-radius:9px;padding:12px 15px;font-size:17px;line-height:1.45}.two .no{background:#a33434}.two .yes{background:#1c7a46}
+</style>
+<header class="stage band"><div class="in">
+<h1>Reranking: نظرة ثانية على النتائج</h1>
+<p style="font-size:19px;color:#dbe3f8">يسأل عميل: <bdi dir="ltr">“How much does it cost to return a lamp by post?”</bdi> (كم يكلّف إرجاع مصباح بالبريد؟). الإجابة موجودة في صفحات المتجر، والبحث يجدها، لكنه يضع فوقها أربعة مقاطع أخرى. كيف ترفع المقطع الصحيح إلى الأول؟</p>
+<div class="two"><div><h3>أول نتيجة من البحث</h3><p class="no" dir="ltr" lang="en">You can return a lamp within 45 days of delivery. Keep the box.</p></div>
+<div><h3>أول نتيجة بعد الـ reranking</h3><p class="yes" dir="ltr" lang="en">Returns are free in the shop. By post, a return costs 6 euros.</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">نتائج حقيقية من نموذجين صغيرين مفتوحين، <bdi class="nw" dir="ltr">all-MiniLM-L6-v2</bdi> للبحث و<bdi class="nw" dir="ltr">ms-marco-MiniLM-L-6-v2</bdi> للـ reranking. كتبنا المقاطع من أجل الدرس.</p>
+</div></header>
+
+
+<style>
+.scene{max-width:760px;margin:0 auto 14px}.ask{background:#5b3a05;border-radius:10px;padding:11px 16px;font-weight:600;margin:0 0 12px;max-width:none}
+#cards{--h:66px;position:relative;height:calc(var(--h)*5)}#cards>div{position:absolute;left:0;right:0;height:calc(var(--h) - 8px);transform:translateY(calc(var(--y)*var(--h)));transition:transform .9s cubic-bezier(.4,0,.2,1),opacity .4s,border-color .4s;background:var(--card);border:2px solid transparent;border-radius:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:0 16px}
+#cards p{margin:0;font-size:16px;line-height:1.35;max-width:none}#cards span{text-align:right}#cards b{display:block;font-size:21px;line-height:1.1}#cards b.new{color:#ffd694}#cards small{color:var(--mute);font-size:13.5px}
+#cards .right{box-shadow:inset 6px 0 0 var(--green)}#cards .on{border-color:var(--amber)}#cards .out{opacity:.35}#cards .best{border-color:#fff}
+#how{min-height:2.9em;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;margin:12px 0 4px;font-size:15.5px}#how i{font-style:normal;background:var(--track);border-radius:8px;padding:6px 13px}#how u{text-decoration:none;color:var(--mute)}#how .both{background:var(--amber);color:#0b1530;font-weight:700}
+.gk{font-size:15px;color:var(--mute);margin:0 0 10px;max-width:none}.gk i{display:inline-block;width:6px;height:15px;background:var(--green);margin-left:8px;vertical-align:-2px;border-radius:2px}
+@media(max-width:600px){#cards{--h:75px}#cards p{font-size:14.5px}#cards>div{gap:10px;padding:0 12px 0 14px}.say{min-height:10.4em}#how{display:none}.ask{margin-bottom:8px;font-size:15.5px}.gk{margin-bottom:6px}}
+</style>
+<section class="stage band anim" aria-label="الرسم المتحرك" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">شاهد الإجابة تنتقل من الأخير إلى الأول</h2>
+<div class="scene" id="scene"><p class="ask" dir="ltr" lang="en">How much does it cost to return a lamp by post?</p><p class="gk"><i></i>هذا المقطع فيه الإجابة</p><div id="cards" dir="ltr"></div><div id="how"></div></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">السابق</button><button id="play">تشغيل</button><button class="ghost" id="next">التالي</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="خطوة الرسم المتحرك"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>أربعة مصطلحات تحتاج إليها</h2>
+<dl class="terms">
+<div><dt>Candidates</dt><dd>المرشحون: المقاطع التي يعيدها البحث، مثل أقرب 20. البقية خارج المنافسة.</dd></div>
+<div><dt>Reranker</dt><dd>نموذج ثانٍ يعطي كل مرشح درجة لهذا السؤال، فيمكن ترتيبهم من جديد.</dd></div>
+<div><dt>Cross-encoder</dt><dd>نوع شائع من الـ rerankers. يقرأ السؤال ومقطعًا واحدًا معًا، كأنهما نص واحد.</dd></div>
+<div><dt>Recall</dt><dd>كم مرة يكون المقطع الصحيح ضمن النتائج التي تحتفظ بها. الـ reranker لا يستطيع إضافة مقطع فات البحث، لكنه يستطيع رفع مقطع إلى المراكز الأولى.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>ما وراء الرسم</h2>
+<ul class="more">
+<li><b>التفاصيل الصغيرة تضيع في الـ embedding.</b> يُحسب قبل أن يوجد السؤال، فعلى قائمة أرقام واحدة أن تخدم كل الأسئلة الممكنة.</li>
+<li><b>الـ reranker لا يمكن تجهيزه مبكرًا.</b> السؤال جزء مما يقرؤه، فيحتاج إلى تشغيل كامل لكل مقطع. ولهذا يختصر البحث أولًا 1,204 مقاطع إلى 20.</li>
+<li><b>درجته للترتيب فقط.</b> ليست نسبة مئوية، وقد تكون سالبة. قارن الدرجات داخل السؤال الواحد، لا بين الأسئلة أو النماذج.</li>
+</ul></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.lab{display:block;font-weight:700;margin:0 0 8px}#k{width:100%;max-width:520px;height:44px;accent-color:var(--blue)}
+.ll{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 28px;margin:14px 0 18px}.ll h3{font-size:16px;color:#dbe3f8}.ll ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ll li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border-radius:8px;padding:9px 14px;font-size:15px;line-height:1.4;transition:opacity .3s}.ll .r{box-shadow:inset 6px 0 0 var(--green)}.ll .out{opacity:.38}@media(max-width:600px){.ll ol{gap:4px}.ll li{padding:6px 12px;font-size:14.5px;line-height:1.3}#l2 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+</style>
+<section class="stage band"><div class="in"><h2>اختر عدد المرشحين</h2>
+<p class="lab">سؤال العميل</p><div class="pick2" id="qs" role="group" aria-label="السؤال"></div>
+<label class="lab" for="k">المقاطع المرسلة إلى الـ reranker: <span id="kv"></span></label><input type="range" id="k" min="1" max="8" step="1" value="4">
+<p id="ln" role="status" style="font-size:19px;font-weight:700;min-height:3.2em;margin:16px 0 6px"></p>
+<p class="gk"><i></i>هذا المقطع فيه الإجابة</p>
+<div class="ll"><div><h3>ترتيب البحث</h3><ol id="l1" dir="ltr"></ol></div><div><h3>الترتيب بعد الـ reranking</h3><ol id="l2" dir="ltr"></ol></div></div>
+<p style="color:var(--mute);font-size:15px;margin:0">درجات حقيقية، محسوبة مسبقًا.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>معظم الفائدة جاءت من المرشحين الأوائل</h2>
+<p>سألنا 300 سؤال آخر، غير أسئلة درس RAG، والبحث في 1,204 مقاطع. البحث وحده وضع المقطع الصحيح أولًا في 191. وبعد إعادة ترتيب أول 20 نتيجة، أصبح 260.</p>
+<p>إعادة ترتيب 50 أعطت 260 أيضًا، وتستغرق ضعفين ونصفًا من الوقت. معظم المقاطع الصحيحة كانت قريبة من القمة أصلًا.</p>
+<p>لم يكن ذلك بلا ضرر. مع 20 مرشحًا، أصلح الـ reranker 73 سؤالًا، وأفسد 4 كان البحث مصيبًا فيها.</p>
+<p style="color:var(--soft);font-size:15px">البيانات: <bdi class="nw" dir="ltr">SQuAD 2.0</bdi>. النموذجان صغيران. على معالج بنواتين، استغرق الـ reranking نحو <bdi class="nw" dir="ltr">27 ms</bdi> لكل مقطع، أي نحو نصف ثانية لـ 20. اختبر على أسئلتك، لأن الفائدة تتوقف على جودة بحثك الحالي.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">المقطع الصحيح في المركز الأول، من 300 سؤال</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
+<li><b>أضفت reranker ولم يتغير شيء.</b> إذا لم يكن المقطع الصحيح بين المرشحين، فلا يوجد ما يمكن رفعه. حدث ذلك في 9 من 300 سؤال مع 20 مرشحًا، وفي 31 مع 5.</li>
+<li><b>أنزل الإجابة الصحيحة.</b> في سؤال <bdi class="nw" dir="ltr">“Can I return a light bulb?”</bdi>، كان البحث قد وضع المقطع الصحيح أولًا. فضّل الـ reranker القاعدة العامة عن المصابيح، 5.6 مقابل 4.7.</li>
+<li><b>سؤال بلا إجابة يحصل على فائز.</b> سؤال <bdi dir="ltr">“Do you sell lamps for gardens?”</bdi> لا توجد إجابته في أي مكان. ومع ذلك يتصدر أحد المقاطع، لأن الترتيب يضع شيئًا في المقدمة دائمًا.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<p>هذا هو الرسم في صورة كود. في أول تشغيل يُحمَّل نموذجان، حجم كل منهما نحو 90 ميجابايت. لا يحتاج إلى API key ولا إلى GPU.</p>
+<pre>pip install fastembed</pre>
+<p><button id="copy">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py">import os
+from fastembed import TextEmbedding
+from fastembed.rerank.cross_encoder import TextCrossEncoder
+
+passages = [
+    "You can return a lamp within 45 days of delivery. Keep the box.",
+    "A lamp that arrives broken can be returned for free. Send us a photo first.",
+    "We do not take back light bulbs, unless they arrive broken.",
+    "Returns are free in the shop. By post, a return costs 6 euros.",
+    "We repair lamps for free in the first two years. After that, a repair costs 25 euros.",
+    "Refunds go to the same card, about five days after we get the lamp.",
+    "Lamps bought on sale can be changed for another lamp, but we do not refund them.",
+    "Desk lamps take one bulb. Floor lamps take two.",
+]
+question = "How much does it cost to return a lamp by post?"
+CANDIDATES = 5
+
+# MINILM_DIR and RERANKER_DIR are only for models you have already downloaded
+embedder = TextEmbedding("sentence-transformers/all-MiniLM-L6-v2", specific_model_path=os.environ.get("MINILM_DIR"))
+reranker = TextCrossEncoder("Xenova/ms-marco-MiniLM-L-6-v2", specific_model_path=os.environ.get("RERANKER_DIR"))
+
+# 1. Search: compare embeddings that were made separately
+asked = list(embedder.embed([question]))[0]
+close = sorted(((float(asked @ v), p) for v, p in zip(embedder.embed(passages), passages)), reverse=True)[:CANDIDATES]
+print("Search:")
+for score, p in close:
+    print(f"  {score:5.2f}  {p}")
+
+# 2. Rerank: read the question and each candidate together
+again = sorted(zip(reranker.rerank(question, [p for _, p in close]), [p for _, p in close]), reverse=True)
+print("After reranking:")
+for score, p in again:
+    print(f"  {score:5.1f}  {p}")</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>Search:
+   0.67  You can return a lamp within 45 days of delivery. Keep the box.
+   0.66  A lamp that arrives broken can be returned for free. Send us a photo first.
+   0.62  We repair lamps for free in the first two years. After that, a repair costs 25 euros.
+   0.54  Lamps bought on sale can be changed for another lamp, but we do not refund them.
+   0.50  Returns are free in the shop. By post, a return costs 6 euros.
+After reranking:
+    4.8  Returns are free in the shop. By post, a return costs 6 euros.
+    1.9  We repair lamps for free in the first two years. After that, a repair costs 25 euros.
+   -0.2  You can return a lamp within 45 days of delivery. Keep the box.
+   -1.9  A lamp that arrives broken can be returned for free. Send us a photo first.
+   -7.1  Lamps bought on sale can be changed for another lamp, but we do not refund them.</pre></details>
+<p>الآن اجعل <code>CANDIDATES</code> تساوي 4. ما الذي يأتي أولًا، ولماذا لا يستطيع الـ reranker أن يقدم أفضل من ذلك؟</p>
+<p>لتكرار اختبار الـ 300 سؤال، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/reranking/rerank_test.py">rerank_test.py</a> من مجلد الدرس. استغرق نحو 9 دقائق على معالج بنواتين.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: افحص المرشحين قبل أن تلوم الـ reranker</h2>
+<p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
+<div class="cols"><div><p><b>ليس بين المرشحين؟</b> لم تكن لدى الـ reranker فرصة. اعمل على البحث: الـ chunks، أو الفلاتر، أو البحث بالكلمات، أو زيادة المرشحين.</p>
+<p><b>بين المرشحين، وليس الأول؟</b> هذا نصيب الـ reranker، في 31 من 300. إرسال أول ثلاثة مقاطع كان سيغطي 288، إذا كان نموذجك يستفيد من النص الإضافي. النموذج الصغير في <a href="../rag/index.html">درس RAG</a> لم يستفد.</p>
+<p><b>لا تستخدم درجته لتقرر هل توجد إجابة.</b> سألنا 300 سؤال آخر لا توجد إجابتها في المقاطع. أعلى درجاتها تتداخل كثيرًا مع درجات البقية.</p>
+<p><b>تأكد من لغاته.</b> سألنا هذا الـ reranker الإنجليزي سؤالًا بالعربية، فحصلت المقاطع الثمانية كلها على درجة قريبة من <bdi class="nw" dir="ltr">-9</bdi>.</p></div>
+<div><p class="cap">حد أدنى عند الدرجة 3، مع 10 مرشحين</p>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3em"><p>أسئلة لها إجابة: أبقى 226 من 300</p><div><i style="width:75.3%;background:var(--green)"></i></div><b>226</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3em"><p>أسئلة بلا إجابة: سمح بمرور 163 من 300</p><div><i style="width:54.3%;background:var(--red)"></i></div><b>163</b></div>
+<p style="margin-top:20px;color:#dbe3f8;font-size:16px">حد أعلى عند 5 يسمح بمرور 98، ولا يُبقي إلا 156 من الأسئلة التي لها إجابة.</p></div></div>
+<p class="note">قيس في 28 ديسمبر 2026 باستخدام <bdi class="nw" dir="ltr">ms-marco-MiniLM-L-6-v2</bdi> على <bdi class="nw" dir="ltr">SQuAD 2.0</bdi>. الأسئلة التي بلا إجابة كُتبت لتبدو كأن لها إجابة، فقد يكون تمييز الأسئلة الحقيقية أسهل. وهناك منشوران متحركان بالإنجليزية يتوسعان في ذلك: <a href="https://www.linkedin.com/feed/update/urn:li:activity:7540887049889845248/"><bdi class="nw" dir="ltr">Is it your reranker?</bdi></a> و<a href="https://www.linkedin.com/feed/update/urn:li:activity:7540480584939139072/"><bdi class="nw" dir="ltr">Ranking is not answerability</bdi></a>.</p></div></section>
+
+<section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">الدرس التالي:</b> <a href="../measuring-retrieval/index.html">كيف تعرف أن البحث وجد المقطع الصحيح؟</a></p>
+<p style="margin:0">قيس في 28 ديسمبر 2026 باستخدام <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a> و<a href="https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2">ms-marco-MiniLM-L-6-v2</a> و<a href="https://rajpurkar.github.io/SQuAD-explorer/">SQuAD 2.0</a>. <a href="../filtered-search/index.html">الدرس السابق: Filtered search</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/reranking/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>
