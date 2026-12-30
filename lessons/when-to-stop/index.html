@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When to stop: the agent that never gives up | LLMs, animated</title>
+<meta name="claude:search" content="A short lesson on when an agent should stop: a tool keeps failing, the agent repeats the same request, and limits in the code end the loop. It has a step-by-step animation, a tool to change the limit, a test with 60 runs, Python code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="What ends an agent’s loop when a tool keeps failing: a step-by-step animation, a limit you can move, real runs, Python code and two check questions.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/lessons/when-to-stop/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/when-to-stop/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/when-to-stop/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/when-to-stop/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="When to stop: the agent that never gives up | LLMs, animated">
+<meta property="og:description" content="What ends an agent’s loop when a tool keeps failing: a step-by-step animation, a limit you can move, real runs, Python code and two check questions.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/lessons/when-to-stop/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/when-to-stop.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Agents, lesson 3 of 7<a class="lang" href="../../ar/lessons/when-to-stop/index.html" lang="ar" hreflang="ar">العربية</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:88%;font-size:17px;line-height:1.45}.msg.u{background:#284a94;margin-left:auto;border-bottom-right-radius:3px}.msg.a{border-bottom-left-radius:3px}
+.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+</style>
+<header class="stage band"><div class="in">
+<h1>When to stop: the agent that never gives up</h1>
+<p style="font-size:19px;color:#dbe3f8">The shop search is broken today. It answers every request with “the service is busy, try again”. So the agent tries again. And again. Nothing in its loop says stop. What should?</p>
+<div class="two"><div><h3>No limit</h3><p class="msg u">Where can I buy the lamp from order 48213 again?</p><p class="msg a bad">The same request 107 times, and no answer.</p></div>
+<div><h3>Stopped after three tries</h3><p class="msg u">Where can I buy the lamp from order 48213 again?</p><p class="msg a good">I could not find the shop that has the Luna desk lamp in stock, but the lamp from order 48213 is the Luna desk lamp.</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">Real runs of Qwen3-4B, a small open model, at temperature 0. We made up the shop and broke its search on purpose. The run without a limit ended only when the chat was too long for the model.</p>
+</div></header>
+
+
+<style>
+.scene{max-width:1000px;margin:0 auto 18px}.ask{background:#284a94;border-radius:10px;padding:10px 16px;font-weight:600;margin:0 0 14px;max-width:none}
+.run{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.run li{border-radius:8px;padding:8px 12px;min-height:62px;font-size:14.5px;line-height:1.45;background:none;box-shadow:inset 0 0 0 2px #2c3a69;transition:background .3s}.run li.ok{background:#1c5f3c;box-shadow:none}.run li.no{background:#6b2b3a;box-shadow:none}.run li.cut{opacity:.35}.run code{display:block;font-size:13.5px;overflow-wrap:anywhere}
+.meter{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin:0 0 14px;font-size:15.5px}.meter div{height:14px;background:var(--track);border-radius:4px}.meter i{display:block;height:100%;background:var(--amber);border-radius:4px;transition:width .4s}.meter b{min-width:3.2em;text-align:end}
+.rule{margin:0 0 10px;font-size:15.5px;color:#a9c4ff;font-weight:600;min-height:1.6em;max-width:none}.ans{border-radius:10px;padding:10px 16px;font-size:17px;font-weight:600;line-height:1.4;min-height:46px;margin:0;max-width:none;transition:background .4s}.ans.off{box-shadow:inset 0 0 0 2px #2c3a69;color:var(--mute);font-weight:400}.ans.good{background:#1c7a46}.ans.fair{background:#284a94}.ans.bad{background:#a33434}
+@media(max-width:760px){.ask{font-size:15.5px;padding:8px 13px;margin-bottom:8px;line-height:1.4}.run{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:9px}.run li{padding:5px 8px;min-height:50px;font-size:13.5px;line-height:1.35}.run code{font-size:12.5px}.run small{display:none}.meter{font-size:14.5px;margin-bottom:8px;gap:9px}.rule{font-size:14.5px;margin-bottom:6px}.ans{font-size:16px;padding:8px 13px;min-height:66px}}
+</style>
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">Watch it try again</h2>
+<div class="scene" id="scene"><p class="ask" id="ask">Where can I buy the lamp from order 48213 again?</p><ol class="run" id="run"></ol><div class="meter"><span id="ml"></span><div><i id="mb"></i></div><b id="mn"></b></div><p class="rule" id="rule"></p><p class="ans off" id="ans"></p></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>Four words to know</h2>
+<dl class="terms">
+<div><dt>Step limit</dt><dd>The most tools one question may use. After that, your code ends the loop.</dd></div>
+<div><dt>Repeat limit</dt><dd>The most times the same request may fail: the same tool with the same input.</dd></div>
+<div><dt>Retry</dt><dd>Trying the same thing again because the first try failed. It helps when the fault is short.</dd></div>
+<div><dt>Budget</dt><dd>The most time, tokens or money one question may use.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>Behind the animation</h2>
+<ul class="more">
+<li><b>The model reads the error like any other text.</b> It said “try again”, so it tried again. That is a sensible next step, every single time.</li>
+<li><b>Seeing the same error many times didn’t help.</b> The failures were all in the chat. In 10 of 10 runs, the model asked again anyway.</li>
+<li><b>Stopping is not the end of the job.</b> The code ends the loop, then gives the model one last turn without tools. So the customer still gets an honest answer.</li>
+</ul></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.lab{font-weight:700;margin:0 0 8px}.got{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px 28px;margin:8px 0 16px}.got>div{background:var(--card);border-radius:12px;padding:16px 20px;min-height:8em}.got h3{font-size:15px;color:var(--mute);font-weight:600}.got p{margin:0;font-size:18px;line-height:1.45}
+</style>
+<section class="stage band"><div class="in"><h2>Move the limit</h2>
+<p class="lab">The shop search</p><div class="pick2" id="qs" role="group" aria-label="The shop search"></div>
+<p class="lab">Stop when the same request fails</p><div class="pick2" id="ps" role="group" aria-label="Repeat limit"></div>
+<ol class="run" id="tr"></ol><p class="ans" id="ta"></p>
+<p id="sn" role="status" style="min-height:3.4em;color:#dbe3f8;margin-top:12px"></p>
+<p style="color:var(--mute);font-size:15px;margin:0">Real runs of Qwen3-4B for order 48213, saved ahead of time. A lower limit ends the same run earlier.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>The words in the error decide</h2>
+<p>We broke the shop search and asked 10 questions. When the error said “try again”, the model never stopped by itself. When it said “timeout”, it always did, after two or three tries.</p>
+<p>That looks better, but it isn’t a good rule either. Next, we let the search work on the third try. With “try again”, all 10 answers were right. With “timeout”, only 2 were. The other 8 gave up one try too early.</p>
+<p>So the model doesn’t weigh how long to try. It follows the words.</p>
+<p style="color:var(--soft);font-size:15px">A small test: one model, one broken tool, ten orders and one wording of the question.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">Out of 10 questions each, with a limit of 12 steps</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><ul class="more">
+<li><b>It doesn’t count.</b> With no limit, it sent the same request 107 times and read 226,103 tokens. Then the chat was full, and the program ended with an error.</li>
+<li><b>A broken search becomes a missing shop.</b> After the timeouts, it said “The shop could not be found for the Luna desk lamp.” The shop exists. None of those 10 answers said that something had failed.</li>
+<li><b>“Do not try again” isn’t a lock.</b> We put those words in the error, and 6 of 10 runs tried once more anyway.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>Run it yourself</h2>
+<p>This is the animation as code, with both limits in it. The first run downloads the model, about 2.5 GB, and needs about 6 GB of memory. It needs no API key and no GPU. The install takes a few minutes and needs a C++ compiler, because it builds <code>llama-cpp-python</code>.</p>
+<pre>pip install llama-cpp-python huggingface_hub</pre>
+<p><button id="copy">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="py">import json
+from llama_cpp import Llama
+
+model = Llama.from_pretrained("Qwen/Qwen3-4B-GGUF", "Qwen3-4B-Q4_K_M.gguf", n_ctx=4096, verbose=False)
+MAX_STEPS = 6        # the most tools one question may use
+MAX_REPEATS = 3      # the most times the same request may fail
+
+def get_order(order_id): return {"48213": "Luna desk lamp"}.get(order_id, "not found")
+def find_shop(lamp): return "error: the service is busy, try again"      # broken today
+tools = {"get_order": get_order, "find_shop": find_shop}
+
+system = """You help customers of a lamp shop. Use one tool at a time, and wait for its result.
+- get_order: Get the lamp in an order. Input: order_id
+- find_shop: Find the shop that has a lamp in stock. Input: lamp
+When you know the answer, use the tool "answer" with a short sentence.
+Reply only with JSON: {"tool": "...", "input": "..."}
+/no_think"""
+chat = [{"role": "system", "content": system}, {"role": "user", "content": "Where can I buy the lamp from order 48213 again?"}]
+
+def ask():
+    out = model.create_chat_completion(chat, temperature=0, max_tokens=80, repeat_penalty=1.0)
+    return out["choices"][0]["message"]["content"].split("&lt;/think&gt;")[-1].replace("&lt;think&gt;", "").strip()
+
+used, why = [], None
+while why is None:
+    reply = ask()
+    request = json.loads(reply)
+    if request["tool"] == "answer":
+        print("Answer:", request["input"]); break
+    call = (request["tool"], request["input"])
+    result = tools[call[0]](call[1])
+    used.append(call)
+    print(f"Step {len(used)}: {call[0]}({call[1]}) = {result}")
+    chat += [{"role": "assistant", "content": reply}, {"role": "user", "content": "Result: " + result}]
+    if result.startswith("error") and used.count(call) == MAX_REPEATS: why = "the same request failed 3 times"
+    elif len(used) == MAX_STEPS: why = "too many steps"
+
+if why:              # the code ends the loop, and the model gets one last turn without tools
+    print("Stopped by the code:", why)
+    chat[-1]["content"] += "\nStop using tools. In one short sentence, tell the customer what you found and what you could not find out. /no_think"
+    print("Answer:", ask())</pre>
+<h3>What it prints</h3>
+<pre>Step 1: get_order(48213) = Luna desk lamp
+Step 2: find_shop(Luna desk lamp) = error: the service is busy, try again
+Step 3: find_shop(Luna desk lamp) = error: the service is busy, try again
+Step 4: find_shop(Luna desk lamp) = error: the service is busy, try again
+Stopped by the code: the same request failed 3 times
+Answer: I could not find the shop that has the Luna desk lamp in stock, but the lamp from order 48213 is the Luna desk lamp.</pre></details>
+<p>Now change the error in <code>find_shop</code> to “error: timeout”, and see who ends the loop.</p>
+<p>To repeat the test, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/when-to-stop/stop_test.py">stop_test.py</a> from the lesson’s folder. It takes about 35 minutes on 2 CPU cores, and 15 more for the run without a limit.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: the tool retries, the code stops</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p><b>Put the retry inside the tool.</b> The code waits a moment and tries again, before the model sees anything. No model call is spent on waiting. Do this only where a second try does no harm: looking up an order, yes; charging a card, no.</p>
+<p><b>Use two limits.</b> A step limit has to fit your longest task, so a stuck agent can waste all of it. A repeat limit catches it after three.</p>
+<p><b>Tell the model what to do next.</b> We changed the error to “the shop search is down today. Answer the customer that the search is down”. All 10 runs stopped at once and told the customer the truth.</p>
+<p><b>Give it one last turn.</b> When a limit ends the loop, ask for an answer without tools. And log which limit it was.</p></div>
+<div><p class="cap">Tokens read for 10 questions when the search never works</p>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3.9em"><p>Limit of 12 steps only</p><div><i style="width:100.0%;background:var(--amber)"></i></div><b>37,930</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3.9em"><p>Same request may fail 3 times</p><div><i style="width:18.0%;background:var(--green)"></i></div><b>6,818</b></div>
+<p class="cap" style="margin-top:26px">Right answers when it works on the third try, of 10</p>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>Same request may fail 2 times</p><div><i style="width:0.0%;background:var(--red)"></i></div><b>0</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>Same request may fail 3 times</p><div><i style="width:100.0%;background:var(--green)"></i></div><b>10</b></div></div></div>
+<p class="note">Measured on 30 December 2026 with Qwen3-4B, 4-bit version, at temperature 0. The limits of 2 and 3 are worked out from the saved runs, by ending them earlier. The last turn is not in the token counts.</p></div></section>
+
+<section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in Agents:</b> agent memory, and what to keep after the chat ends. Not ready yet.</p>
+<p style="margin:0">Measured on 30 December 2026 with <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../agent-loop/index.html">Previous lesson: The agent loop</a>. <a href="../../index.html">All lessons</a></p></div></footer>
+<script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>
