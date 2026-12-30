@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent memory: what to keep when the chat ends | LLMs, animated</title>
+<meta name="claude:search" content="A short lesson on agent memory: the model forgets every chat, so the code saves facts and adds them to the next prompt. It has a step-by-step animation, a tool that changes what is saved, a test with 30 chats and 10 customers, Python code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="How an agent knows you in the next chat: a step-by-step animation, a tool that changes what is saved, real answers, Python code and two check questions.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/lessons/agent-memory/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/agent-memory/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/agent-memory/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/agent-memory/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="Agent memory: what to keep when the chat ends | LLMs, animated">
+<meta property="og:description" content="How an agent knows you in the next chat: a step-by-step animation, a tool that changes what is saved, real answers, Python code and two check questions.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/lessons/agent-memory/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/agent-memory.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Agents, lesson 4 of 7<a class="lang" href="../../ar/lessons/agent-memory/index.html" lang="ar" hreflang="ar">العربية</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:88%;font-size:17px;line-height:1.45}.msg.u{background:#284a94;margin-left:auto;border-bottom-right-radius:3px}.msg.a{border-bottom-left-radius:3px}
+.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+</style>
+<header class="stage band"><div class="in">
+<h1>Agent memory: what to keep when the chat ends</h1>
+<p style="font-size:19px;color:#dbe3f8">A customer tells your agent that they moved. Weeks later they come back and ask for a delivery. The model has never seen their address: every chat starts from zero. So what should be saved, and what should not?</p>
+<div class="two"><div><h3>Nothing saved</h3><p class="msg u">Please send the bulbs to my home. Which address will you use?</p><p class="msg a bad">I will use the address you provided when placing your order.</p></div>
+<div><h3>One saved fact</h3><p class="msg u">Please send the bulbs to my home. Which address will you use?</p><p class="msg a good">I will send the bulbs to 14 Mill Lane.</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">Real answers from Qwen3-4B, a small open model, at temperature 0. We made up the shop and its customers.</p>
+</div></header>
+
+
+<style>
+.scene{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 40px;align-items:start;max-width:1000px;margin:0 auto 18px}.scene h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 10px}
+#chat{background:var(--card);border-radius:12px;padding:14px 16px;min-height:250px;display:flex;flex-direction:column;gap:9px}#chat .msg{margin:0}#chat .u{align-self:flex-end}#chat .a{align-self:flex-start}#chat .a:not(.good):not(.bad){background:var(--track)}
+.mem{list-style:none;margin:0;padding:12px;border:2px solid #5a6a9c;border-radius:12px;display:grid;gap:8px;align-content:start}#mem{min-height:250px}.mem li{background:#5b46ad;border-radius:8px;padding:10px 14px;font-size:15.5px;line-height:1.45;border:2px solid transparent;transition:border-color .3s}.mem li.ok{border-color:var(--green)}.mem li.old{border-color:var(--amber)}.mem li.off{background:none;box-shadow:inset 0 0 0 2px #2c3a69;color:var(--mute)}.mem b{display:inline-block;min-width:4.6em;color:#d9d0ff}.mem s{opacity:.6;margin-inline-end:6px}
+@media(max-width:760px){.scene{grid-template-columns:1fr;gap:10px}.scene h3{margin-bottom:5px}#chat{min-height:228px;padding:10px 12px;gap:6px}#chat .msg{font-size:15px;padding:7px 12px}#mem{min-height:150px;padding:8px;gap:6px}.mem li{padding:6px 11px;font-size:14.5px}}
+</style>
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">Watch what is saved, and what comes back</h2>
+<div class="scene" id="scene"><div><h3 id="when"></h3><div id="chat"></div></div><div><h3>What your code has saved</h3><ul class="mem" id="mem"></ul></div></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>Four words to know</h2>
+<dl class="terms">
+<div><dt>Memory</dt><dd>What your code saves from one chat and adds to a later one. The model itself keeps nothing.</dd></div>
+<div><dt>Note</dt><dd>One saved fact, written as free text.</dd></div>
+<div><dt>Card</dt><dd>A fixed set of fields for each customer, such as address. A new value replaces the old one.</dd></div>
+<div><dt>Stale</dt><dd>True when it was saved, and no longer true. “6 in stock” can be stale by the evening.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>Behind the animation</h2>
+<ul class="more">
+<li><b>Memory is text in the prompt.</b> The code keeps it in a database and adds it to the next chat. It takes up room, like everything else in the <a href="../context/index.html">context window</a>.</li>
+<li><b>Saving is one more model call.</b> When the chat ends, the model reads it once more and writes down what to keep. The code decides whether to store it.</li>
+<li><b>Replacing beats adding.</b> With both addresses saved, the model has to choose. With only the new one, there is nothing to choose.</li>
+</ul></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.lab{font-weight:700;margin:0 0 8px}.got{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px 28px;margin:8px 0 16px}.got>div{background:var(--card);border-radius:12px;padding:16px 20px;min-height:8em}.got h3{font-size:15px;color:var(--mute);font-weight:600}.got p{margin:0;font-size:18px;line-height:1.45}
+</style>
+<section class="stage band"><div class="in"><h2>Change what is saved</h2>
+<p class="lab">What the code has saved</p><div class="pick2" id="qs" role="group" aria-label="What is saved"></div>
+<p class="lab">The customer moved</p><div class="pick2" id="ps" role="group" aria-label="Customer"></div>
+<div class="got"><div><h3>Notes added to the prompt</h3><ul class="mem" id="no" style="min-height:8.6em"></ul></div><div><h3>Which address will you use?</h3><p class="msg a" id="an" style="max-width:none"></p><p id="sn" role="status" style="color:#dbe3f8;margin-top:12px"></p></div></div>
+<p style="color:var(--mute);font-size:15px;margin:0">All 20 answers are real, from Qwen3-4B at temperature 0, saved ahead of time.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>It believes the last note, not the newest one</h2>
+<p>Ten customers moved. We saved the old and the new address in different ways, and asked where the bulbs should go.</p>
+<p>With dates and the new note at the end, all 10 answers were right. We swapped the two notes and kept the dates. Now 1 was right.</p>
+<p>So the dates helped only when the newest note was also the last one. Without dates, new note last, 6 were right.</p>
+<p>With only the new address saved, all 10 were right, and order can’t matter.</p>
+<p style="color:var(--soft);font-size:15px">A small test: one model, one question and two notes for each customer. A larger model may read the dates. Test yours before you trust it.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">New address used, out of 10 customers</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><ul class="more">
+<li><b>It calls the old address the most recent.</b> “I will use the most recent address provided, which is 5 Station Road.” The date beside it was eight months older.</li>
+<li><b>It saves things that end today.</b> In 10 chats with nothing worth keeping, it saved something every time: “Parking is full.”</li>
+<li><b>It fills empty fields.</b> “Please never call me before noon” became bulb B22 and warm light. The customer said neither. B22 was the example in our prompt.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>Run it yourself</h2>
+<p>This is the card from the animation as code. The first run downloads the model, about 2.5 GB, and needs about 6 GB of memory. It needs no API key and no GPU. The install takes a few minutes and needs a C++ compiler, because it builds <code>llama-cpp-python</code>.</p>
+<pre>pip install llama-cpp-python huggingface_hub</pre>
+<p><button id="copy">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="py">import json
+from llama_cpp import Llama
+
+model = Llama.from_pretrained("Qwen/Qwen3-4B-GGUF", "Qwen3-4B-Q4_K_M.gguf", n_ctx=4096, verbose=False)
+
+def ask(system, user):
+    chat = [{"role": "system", "content": system + "\n/no_think"}, {"role": "user", "content": user}]
+    out = model.create_chat_completion(chat, temperature=0, max_tokens=160, repeat_penalty=1.0)
+    return out["choices"][0]["message"]["content"].replace("&lt;think&gt;", "").replace("&lt;/think&gt;", "").strip()
+
+save = """You keep a card for each customer of a lamp shop. Read the chat and fill in only what the customer says about themselves.
+The card has three fields: "address", "bulb" (the bulb type their lamps need) and "light" ("warm" or "cool").
+Reply only with JSON, for example {"bulb": "B22"}. Leave out every field the customer did not talk about. If there is nothing for the card, reply {}."""
+
+# The memory: one card for each customer. In a real shop this is a table in a database
+cards = {"customer 1042": {"address": "5 Station Road"}}
+card = cards["customer 1042"]
+
+# 1. A chat ends. The model writes what to keep, and the code puts it on the card
+chat = """Customer: I moved. My new address is 14 Mill Lane.
+Shop: Thanks, noted.
+Customer: Is the Luna desk lamp in stock?
+Shop: Yes, 6 in stock today."""
+new = json.loads(ask(save, chat))
+said = " ".join(line for line in chat.split("\n") if line.startswith("Customer:"))
+new = {k: v for k, v in new.items() if k in ("address", "bulb", "light") and v in said}     # only what the customer wrote
+card.update(new)                                                                            # a new value replaces the old one
+print("Saved:", new)
+print("Card: ", card)
+
+# 2. Weeks later, a new chat. The model remembers nothing, so the code adds the card to the prompt
+question = "Please send the bulbs to my home. Which address will you use?"
+answer = "You help customers of a lamp shop. Answer in one short sentence."
+print("Without the card:", ask(answer, question))
+print("With the card:   ", ask(answer + "\nWhat we know about this customer: " + json.dumps(card), question))</pre>
+<h3>What it prints</h3>
+<pre>Saved: {'address': '14 Mill Lane'}
+Card:  {'address': '14 Mill Lane'}
+Without the card: I will use the address you provided when placing your order.
+With the card:    I will send the bulbs to 14 Mill Lane.</pre></details>
+<p>Now let the customer say “My desk lamp takes E14 bulbs” in the first chat, and look at the card.</p>
+<p>To repeat the test, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/agent-memory/memory_test.py">memory_test.py</a> from the lesson’s folder. It takes about 14 minutes on 2 CPU cores.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: fields, a check, and a way to delete</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p><b>Use fields for what you act on.</b> Free notes picked up today’s news in 9 of 10 chats. A rule in the prompt (“only what is still true next month”) cut that to 3. A card with three fields: 0.</p>
+<p><b>Check each value before you save it.</b> We ask two things. Did the customer write it? Does it look right for its field? In 4 of 10 chats the model had filled in something the customer never said. The check removed all 4 and kept the 10 real ones.</p>
+<p><b>A card drops what it has no field for.</b> “I am allergic to wool” was lost. The free notes kept 8 of 10 facts like that. Look at what gets dropped, and add the fields you need.</p>
+<p><b>If you keep history, sort it in code</b>, with the newest last.</p>
+<p><b>Memory is personal data.</b> Store it under the right customer, let them see it and delete it, and never save passwords or card numbers.</p></div>
+<div><p class="cap">Chats where today’s news was saved too, of 10</p>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>Free notes</p><div><i style="width:90.0%;background:var(--red)"></i></div><b>9</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>Free notes with a rule</p><div><i style="width:30.0%;background:var(--amber)"></i></div><b>3</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>Card with fields</p><div><i style="width:0.0%;background:var(--green)"></i></div><b>0</b></div>
+<p class="cap" style="margin-top:26px">Nothing worth keeping, and nothing saved, of 10</p>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>Free notes</p><div><i style="width:0.0%;background:var(--red)"></i></div><b>0</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>Free notes with a rule</p><div><i style="width:40.0%;background:var(--amber)"></i></div><b>4</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>Card with fields</p><div><i style="width:100.0%;background:var(--green)"></i></div><b>10</b></div></div></div>
+<p class="note">Measured on 30 December 2026 with Qwen3-4B, 4-bit version, at temperature 0, on 30 short chats that we wrote. All three ways kept the 10 facts that had a field. Longer and messier chats will be harder.</p></div></section>
+
+<section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in Agents:</b> human approval, and which actions should wait for a person. Not ready yet.</p>
+<p style="margin:0">Measured on 30 December 2026 with <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../when-to-stop/index.html">Previous lesson: When to stop</a>. <a href="../../index.html">All lessons</a></p></div></footer>
+<script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>
