@@ -22,7 +22,7 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | [When to stop](lessons/when-to-stop/) | What ends the loop, and what if nothing does? | Ready |
 | [Agent memory](lessons/agent-memory/) | What does it keep after the chat ends? | Ready |
 | [Human approval](lessons/human-approval/) | Which actions should wait for a person? | Ready |
-| Prompt injection | What if a document gives the agent orders? | Planned |
+| [Prompt injection](lessons/prompt-injection/) | What if a document gives the agent orders? | Ready |
 | Testing agents | The result is wrong. Which step went wrong? | Planned |
 | Do you need it? | A better prompt, RAG, or fine-tuning? | Planned |
 | Training data | What makes a good example, and how many do you need? | Planned |
@@ -31,7 +31,7 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | When to stop training | When does it start memorizing the examples? | Planned |
 | Before and after | What got better, and what got worse? | Planned |
 
-The first four are the Foundations track, and the next seven are the RAG track. The Agents track has begun with Tool calling, The agent loop, When to stop, Agent memory and Human approval. Its other two lessons and fine-tuning (six) are planned, and their lists may change.
+The first four are the Foundations track, and the next seven are the RAG track. The Agents track has six of its seven lessons, and Testing agents is the last. It and fine-tuning (six) are planned, and their lists may change.
 
 ## Run it locally
 
@@ -46,7 +46,7 @@ python3 -m http.server 8000
 
 - `index.html`: the home page and the list of lessons
 - `lessons/<name>/`: one folder per lesson, with its page, its script and its Python example
-- `ar/lessons/<name>/`: the Arabic version of a lesson: its page and its words. It uses the same script as the English one. All 16 lessons and the home page have one
+- `ar/lessons/<name>/`: the Arabic version of a lesson: its page and its words. It uses the same script as the English one. All 17 lessons and the home page have one
 - `assets/`: the shared look, the animation player and the in-browser tokenizer
 
 ## Credits
@@ -55,7 +55,7 @@ python3 -m http.server 8000
 
 `assets/vendor/goatcounter.js` is the visit counter from [GoatCounter](https://github.com/arp242/goatcounter) (ISC). `assets/visits.js` loads it on the public site only, so a fork or a local copy counts nothing. It sets no cookies.
 
-The model outputs in the Next token, Context, Attention, RAG, Chunking and Trace lessons come from [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) (Apache 2.0), in the 4-bit version packaged by [llm-smollm2](https://pypi.org/project/llm-smollm2/) 0.1.2. The Tool calling lesson uses the larger [SmolLM2-1.7B-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF) (Apache 2.0), in the 4-bit version from its authors. The agent loop lesson uses it too, next to [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF) (Apache 2.0) by Qwen, also in the 4-bit version from its authors. When to stop, Agent memory and Human approval use Qwen3-4B alone. The scripts download the models, and neither is stored here.
+The model outputs in the Next token, Context, Attention, RAG, Chunking and Trace lessons come from [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) (Apache 2.0), in the 4-bit version packaged by [llm-smollm2](https://pypi.org/project/llm-smollm2/) 0.1.2. The Tool calling lesson uses the larger [SmolLM2-1.7B-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF) (Apache 2.0), in the 4-bit version from its authors. The agent loop lesson uses it too, next to [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF) (Apache 2.0) by Qwen, also in the 4-bit version from its authors. The later Agents lessons use Qwen3-4B alone. The scripts download the models, and neither is stored here.
 
 The Arabic ratio in the Tokens lesson was measured on [NTREX-128](https://github.com/MicrosoftTranslator/NTREX) (CC BY-SA 4.0). The data is not stored here.
 
