@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أول agent: الـ framework يشغّل الدورة | LLMs, animated</title>
+<meta name="claude:search" content="Arabic version of a short lesson on a first agent with Microsoft Agent Framework and a free local model: the framework runs the tool loop, but any sentence without a tool request ends it, so your code must check that the task is finished. It has a step-by-step animation, a tool with real runs, a test with 100 runs, code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="أول agent لك باستخدام Microsoft Agent Framework: ما يفعله لك، ولماذا قد تُنهي جملة واحدة العمل مبكرًا، ومن يقرر أن العمل انتهى. رسم متحرك، وتجارب حقيقية، وكود Python، وسؤالان للمراجعة.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/first-agent/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/first-agent/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/first-agent/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/first-agent/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="أول agent: الـ framework يشغّل الدورة | LLMs, animated">
+<meta property="og:description" content="أول agent لك باستخدام Microsoft Agent Framework: ما يفعله لك، ولماذا قد تُنهي جملة واحدة العمل مبكرًا، ومن يقرر أن العمل انتهى. رسم متحرك، وتجارب حقيقية، وكود Python، وسؤالان للمراجعة.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/first-agent/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/first-agent.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span><bdi>Microsoft Agent Framework</bdi>، الدرس 1 من 8<a class="lang" href="../../../lessons/first-agent/index.html" lang="en" hreflang="en">English</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:88%;font-size:17px;line-height:1.45}.msg.u{background:#284a94;margin-left:auto;border-bottom-right-radius:3px}.msg.a{border-bottom-left-radius:3px}
+.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+</style>
+<header class="stage band"><div class="in">
+<h1>أول agent: الـ framework يشغّل الدورة</h1>
+<p style="font-size:19px;color:#dbe3f8">في دروس Agents كتبنا الدورة بأنفسنا. والـ framework يأتي بها جاهزة. فأعطينا <bdi class="nw" dir="ltr">Microsoft Agent Framework</bdi> متجر المصابيح نفسه والأدوات الثلاث نفسها. استخدم أداة واحدة، وقال ما سيفعله بعدها، ثم توقف. لماذا؟</p>
+<div class="two"><div><h3>تعليمات قصيرة</h3><p class="msg u" dir="ltr" lang="en">I want to buy the lamp from order 30954 again today. Until what time can I come?</p><p class="msg a bad" dir="ltr" lang="en">The lamp from order 30954 is the Nova wall lamp. Now, I need to find out the opening hours of the shop that has this lamp in stock. Let me call the find_shop function with the lamp name.</p></div>
+<div><h3>الـ agent نفسه، والكود يفحصه</h3><p class="msg u" dir="ltr" lang="en">I want to buy the lamp from order 30954 again today. Until what time can I come?</p><p class="msg a good" dir="ltr" lang="en">The shop at Mill Lane is open from 11:00 to 20:00. You can come until 20:00 to buy the Nova wall lamp.</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">تجارب حقيقية من <bdi class="nw" dir="ltr">Qwen3-4B</bdi>، وهو نموذج صغير مفتوح، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. المتجر والمصابيح والطلبيات من تأليفنا.</p>
+</div></header>
+
+
+<style>
+.scene{max-width:1020px;margin:0 auto 18px}.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:20px 44px;align-items:start}.scene h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.mine{background:var(--card);border-radius:12px;padding:16px 18px;font-size:16px}.mine p{margin:0 0 4px;color:var(--mute);font-size:14.5px}.mine div{margin:0 0 14px;line-height:1.5}.mine div:last-child{margin:0}#ins{min-height:3em}#tl{display:flex;flex-wrap:wrap;gap:6px;min-height:72px;align-content:start}#tl code{background:#284a94;border-radius:6px;padding:3px 9px}#chk{opacity:.35;transition:opacity .3s}#chk.on{opacity:1;color:#ffd694}
+.run{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;align-content:start}.scene .run{min-height:328px}.run li{background:var(--card);border-inline-start:4px solid var(--blue);border-radius:8px;padding:6px 12px;line-height:1.4}.run small{display:block;color:var(--mute);font-size:13px}.run p{margin:0;max-width:none;font-size:15.5px;overflow-wrap:anywhere}.run code{font-size:15px}.got .run p{font-size:15px;line-height:1.4}.got .run code{font-size:14px}.run li.s{border-color:var(--amber)}.run li.c{border-color:var(--green)}
+.out{border-radius:10px;padding:10px 16px;font-size:16px;font-weight:600;line-height:1.45;margin:0;min-height:90px;max-width:none;transition:background .3s}.out.good{background:#1c7a46}.out.bad{background:#a33434}.out.wait{background:var(--card);color:var(--mute)}.sum{min-height:1.6em;margin:8px 0 0;color:#dbe3f8;font-weight:600}
+@media(max-width:760px){.cols2{grid-template-columns:1fr;gap:8px}.scene h3{margin-bottom:3px}.mine{padding:8px 12px;font-size:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px}.mine p{font-size:13px;margin:0}.mine div{margin:0;line-height:1.4}#ins{min-height:2.8em}#tl{min-height:25px;gap:4px;flex-wrap:nowrap}#tl code{font-size:11.5px;padding:2px 5px}.run{gap:4px;margin-bottom:6px}.scene .run{min-height:188px}.scene .run small{display:none}.run li{padding:5px 10px}.run p{font-size:13.5px}.run code{font-size:13px}.out{font-size:13.5px;padding:7px 11px;min-height:92px}.sum{font-size:14px;margin:4px 0 0}}
+</style>
+<section class="stage band anim" aria-label="الرسم المتحرك" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">شاهد من يقرر أن العمل انتهى</h2>
+<div class="scene" id="scene"><div class="cols2"><div><h3>ما تكتبه أنت</h3><div class="mine"><p>التعليمات</p><div id="ins" dir="ltr" lang="en"></div><p>الأدوات</p><div id="tl" dir="ltr" lang="en"></div><p>الفحص</p><div id="chk"></div></div></div><div><h3>ما يحدث في التجربة</h3><ol class="run" id="run"></ol><p class="out" id="out" dir="ltr" lang="en"></p><p class="sum" id="sum"></p></div></div></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">السابق</button><button id="play">تشغيل</button><button class="ghost" id="next">التالي</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="خطوة الرسم المتحرك"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>أربعة مصطلحات تحتاج إليها</h2>
+<dl class="terms">
+<div><dt>Framework</dt><dd>كود جاهز للأجزاء التي يحتاج إليها كل agent، مثل الدورة حول الأدوات.</dd></div>
+<div><dt>Tool description</dt><dd>وصف الأداة: ما يعرفه النموذج عن دالتك، أي اسمها ومدخلاتها والتعليق الذي تحتها.</dd></div>
+<div><dt>Run</dt><dd>كل ما يحدث من سؤال واحد حتى الإجابة النهائية من الـ framework.</dd></div>
+<div><dt>Final answer</dt><dd>الإجابة النهائية عند الـ framework: أي رد لا يطلب أداة.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>ما وراء الرسم</h2>
+<ul class="more">
+<li><b>هي الدورة التي تعرفها.</b> اسأل النموذج، شغّل الأداة، أرسل النتيجة، ثم كرّر. كتبناها بأيدينا في درس <a href="../agent-loop/index.html">The agent loop</a>. وهي هنا داخل <code>agent.run()</code>.</li>
+<li><b>تعليقك جزء من الـ prompt.</b> يقرأ <code>@tool</code> الدالة ويرسل إلى النموذج <bdi dir="ltr">“Find the shop that has a lamp in stock.”</bdi>. غيّر هذا السطر، فيتغير ما يعرفه النموذج.</li>
+<li><b>يوجد حد، وهو مرتفع.</b> تتوقف التجربة الواحدة افتراضيًا بعد 40 جولة مع النموذج. راجع درس <a href="../when-to-stop/index.html">When to stop</a>.</li>
+</ul></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.lab{font-weight:700;margin:0 0 8px}.got{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px 28px;margin:8px 0 16px}.got>div{background:var(--card);border-radius:12px;padding:16px 20px;min-height:8em}.got h3{font-size:15px;color:var(--mute);font-weight:600}.got p{margin:0;font-size:18px;line-height:1.45}
+</style>
+<section class="stage band"><div class="in"><h2>اختر سؤالًا ونسخة</h2>
+<p class="lab">يسأل العميل</p><div class="pick2" id="qs" role="group" aria-label="يسأل العميل"></div>
+<p class="lab">نسخة الـ agent</p><div class="pick2" id="ps" role="group" aria-label="نسخة الـ agent"></div>
+<div class="got"><div><h3>السؤال</h3><p id="rq" dir="ltr" lang="en" style="font-size:16px;margin:0 0 14px"></p><h3>الخطوات</h3><ol class="run" id="rs" style="margin:0"></ol></div><div><h3>ما يصل إلى العميل</h3><p class="out" id="ra" dir="ltr" lang="en" style="font-size:16px;margin:0 0 14px"></p><p id="sn" role="status" style="font-size:16px;color:#dbe3f8"></p></div></div>
+<p style="color:var(--mute);font-size:15px;margin:0">التجارب الـ 10 كلها حقيقية، من <bdi class="nw" dir="ltr">Qwen3-4B</bdi> عند <bdi class="nw" dir="ltr">temperature 0</bdi>، ومحفوظة مسبقًا.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>من يتأكد أن العمل انتهى؟</h2>
+<p>سألنا سؤالين عن عشر طلبيات. وكل إجابة تحتاج إلى الخطوات الثلاث كلها.</p>
+<p>مع التعليمات القصيرة، كانت 11 إجابة جيدة من 20. ومع التعليمات الأطول أصبحت 16.</p>
+<p>ثم نظرت أسطر قليلة من الكود إلى الخطوات. إذا لم يبحث الـ agent عن مواعيد العمل، أعادته إلى العمل في المحادثة نفسها. فعلت ذلك ست مرات، وكانت الإجابات الـ 20 كلها جيدة.</p>
+<p>ودالة واحدة للخطوات الثلاث أعطت أيضًا 20 من 20، مع 20 استخدامًا للأدوات بدلًا من 60.</p>
+<p style="color:var(--soft);font-size:15px">اختبار صغير: نموذج واحد وسؤالان، وكل سؤال مرة واحدة لكل طلبية. قد تتوقف النماذج الأكبر مبكرًا مرات أقل. الطلبية 27031 توقفت مبكرًا في النسخة 2 ولم تتوقف في النسخة 3، مع التعليمات نفسها وعند <bdi class="nw" dir="ltr">temperature 0</bdi>.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">الإجابات الجيدة، من 20</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
+<li><b>يَعِد بخطوة ولا ينفذها.</b> جملة <bdi dir="ltr">“Let me call the find_shop function”</bdi> نص فقط. لم تُستدعَ أي أداة.</li>
+<li><b>كلمات أخرى، نتيجة أخرى.</b> مع التعليمات القصيرة، نجح السؤال <bdi class="nw" dir="ltr">“Until what time can I come?”</bdi> مع طلبية واحدة من 10. ونجح <bdi dir="ltr">“What are the opening hours of the shop…?”</bdi> مع الـ 10 كلها. والسؤالان يحتاجان إلى الخطوات نفسها.</li>
+<li><b>يخلط النتيجة.</b> كانت أداتنا الواحدة ترجع أولًا <bdi dir="ltr">“Oslo floor lamp, Station Road, 9:00 to 17:30”</bdi>. في 5 إجابات من 20 أصبح اسم المصباح جزءًا من العنوان، مثل <bdi class="nw" dir="ltr">“Station Road in Oslo”</bdi>. وعندما سمّينا كل خانة (المصباح والمتجر ومواعيد العمل) أصبح العدد 0.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<p>يشغّل هذا الكود طلبية واحدة بتعليمات قصيرة ثم بتعليمات أطول. تحتاج إلى <bdi class="nw" dir="ltr">Python 3.11</bdi> أو أحدث، وإلى <a href="https://ollama.com/download">Ollama</a>، وهو برنامج مجاني يشغّل النماذج على جهازك. حجم النموذج نحو 2.5 جيجابايت، واستخدم هنا نحو 4 جيجابايت من الذاكرة. لا يحتاج إلى API key ولا إلى GPU.</p>
+<pre>pip install agent-framework-core==1.29.0 agent-framework-openai==1.19.1
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py">import asyncio
+from agent_framework import Agent, tool
+from agent_framework.openai import OpenAIChatCompletionClient
+
+# The shop's data. Each tool can look in one table only
+ORDERS = {"48213": "Luna desk lamp", "77120": "Oslo floor lamp"}
+SHOPS = {"Luna desk lamp": "Harbour Street", "Oslo floor lamp": "Station Road"}
+HOURS = {"Harbour Street": "10:00 to 18:00", "Station Road": "9:00 to 17:30"}
+
+@tool
+def get_order(order_id: str) -&gt; str:
+    """Get the lamp in an order."""                     # the model reads this line
+    return ORDERS.get(order_id, "not found")
+
+@tool
+def find_shop(lamp: str) -&gt; str:
+    """Find the shop that has a lamp in stock."""
+    return SHOPS.get(lamp, "not found")
+
+@tool
+def opening_hours(shop: str) -&gt; str:
+    """Get the opening hours of a shop."""
+    return HOURS.get(shop, "not found")
+
+# Ollama runs the model on your computer and answers like the OpenAI API
+client = OpenAIChatCompletionClient(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", base_url="http://localhost:11434/v1", api_key="none")
+short = "You help customers of a lamp shop. Answer with a short sentence."
+longer = "You help customers of a lamp shop. Keep using the tools until you know the answer. Only then write to the customer, in one short sentence."
+
+async def main():
+    for instructions in (short, longer):
+        agent = Agent(client, instructions, tools=[get_order, find_shop, opening_hours], default_options={"temperature": 0, "reasoning_effort": "none"})
+        response = await agent.run("I want to buy the lamp from order 48213 again today. Until what time can I come?")
+        print(instructions)
+        for message in response.messages:               # every step is in the response
+            for part in message.contents:
+                if part.type == "function_call": print("  tool:  ", part.name, part.arguments)
+        print("  answer:", response.text)
+
+asyncio.run(main())</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>You help customers of a lamp shop. Answer with a short sentence.
+  tool:   get_order {"order_id":"48213"}
+  answer: The lamp from order 48213 is the Luna desk lamp. Now, I need to find out the opening hours of the shop that has this lamp in stock. Let me check the shop information.
+You help customers of a lamp shop. Keep using the tools until you know the answer. Only then write to the customer, in one short sentence.
+  tool:   get_order {"order_id":"48213"}
+  tool:   find_shop {"lamp":"Luna desk lamp"}
+  tool:   opening_hours {"shop":"Harbour Street"}
+  answer: You can come until 18:00 today.</pre></details>
+<p>الآن غيّر السطر الذي تحت <code>def find_shop</code> إلى <bdi class="nw" dir="ltr">“Find a shop.”</bdi>، وانظر هل ما زال الـ agent يستخدم الأداة.</p>
+<p>لتكرار الاختبار كله، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/first-agent/first_agent_test.py">first_agent_test.py</a> من مجلد الدرس. يستغرق نحو 35 دقيقة على معالج بنواتين.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: الكود هو الذي يقول إن العمل انتهى</h2>
+<p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
+<div class="cols"><div><p><b>افحص الخطوات، لا الأسلوب.</b> جملة <bdi class="nw" dir="ltr">“Let me check”</bdi> والإجابة الحقيقية متشابهتان عند الـ framework. انظر أي الأدوات عملت.</p>
+<p><b>اكتب دالة إذا كانت الخطوات لا تتغير.</b> تقدم <a href="https://learn.microsoft.com/en-us/agent-framework/overview/">صفحة التعريف</a> من Microsoft النصيحة نفسها. واترك الـ agent للأسئلة التي لا تعرف خطواتها مسبقًا.</p>
+<p><b>أرجِع خانات لها أسماء.</b> في هذا الاختبار أنهى ذلك الخلط.</p>
+<p><b>اختبر أكثر من صياغة.</b> السؤال الثاني وحده كان سيُظهر 10 من 10.</p>
+<p><b>ثبّت أرقام الإصدارات، واقرأ العلامات.</b> في الـ framework جزء جاهز يعيد تشغيل الـ agent حتى ينجح الفحص. وما زال في الإصدار 1.29.0 يحمل علامة <bdi class="nw" dir="ltr">experimental</bdi>، أي تجريبي.</p></div>
+<div><p class="cap"><bdi class="nw" dir="ltr">“Until what time can I come?”</bdi>، الإجابات الجيدة من 10</p>
+<div class="kv"><p>تعليمات قصيرة</p><div><i style="width:10.0%;background:var(--red)"></i></div><b>1</b></div>
+<div class="kv"><p>تعليمات أطول</p><div><i style="width:60.0%;background:var(--amber)"></i></div><b>6</b></div>
+<div class="kv"><p>الكود يعيده إلى العمل</p><div><i style="width:100.0%;background:var(--green)"></i></div><b>10</b></div>
+<div class="kv"><p>أداة واحدة للخطوات الثلاث</p><div><i style="width:100.0%;background:var(--green)"></i></div><b>10</b></div>
+<p class="cap" style="margin-top:26px"><bdi class="nw" dir="ltr">“What are the opening hours…?”</bdi>، الإجابات الجيدة من 10</p>
+<div class="kv"><p>تعليمات قصيرة</p><div><i style="width:100.0%;background:var(--green)"></i></div><b>10</b></div>
+<div class="kv"><p>كل النسخ الأخرى</p><div><i style="width:100.0%;background:var(--green)"></i></div><b>10</b></div></div></div>
+<p class="note">القياس في 1 يناير 2027 باستخدام <bdi dir="ltr">Microsoft Agent Framework 1.29.0</bdi> و<bdi class="nw" dir="ltr">Ollama 0.40.26</bdi> و<bdi class="nw" dir="ltr">Qwen3-4B</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. حمّلنا ملف النموذج نفسه إلى Ollama من القرص. الإجابة جيدة إذا كان فيها موعد الإغلاق الصحيح.</p></div></section>
+
+<section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">التالي في <bdi class="nw" dir="ltr">Microsoft Agent Framework</bdi>:</b> الـ <bdi class="nw" dir="ltr">sessions</bdi>، وكيف يتذكر الـ agent المحادثة. لم يجهز بعد.</p>
+<p style="margin:0">القياس في 1 يناير 2027 باستخدام <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../testing-agents/index.html">الدرس السابق: Testing agents</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/first-agent/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>
