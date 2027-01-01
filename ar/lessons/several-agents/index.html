@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عدة agents: ما الذي يضيع بينها | LLMs, animated</title>
+<meta name="claude:search" content="Arabic version of a short lesson on several agents in Microsoft Agent Framework: after a handoff, the second agent sees the messages but not what the tools returned, so it refunds an order twice or asks for a number that was already found. It has a step-by-step animation, a tool with ten cases, a test with 20 messages for each of five versions, Python code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="عندما يسلّم agent المحادثة إلى آخر في Microsoft Agent Framework، ماذا يعرف الثاني؟ رسم متحرك، و100 تجربة حقيقية، وكود Python، وسؤالان للمراجعة.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/several-agents/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/several-agents/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/several-agents/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/several-agents/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="عدة agents: ما الذي يضيع بينها | LLMs, animated">
+<meta property="og:description" content="عندما يسلّم agent المحادثة إلى آخر في Microsoft Agent Framework، ماذا يعرف الثاني؟ رسم متحرك، و100 تجربة حقيقية، وكود Python، وسؤالان للمراجعة.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/several-agents/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/several-agents.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span><bdi>Microsoft Agent Framework</bdi>، الدرس 5 من 8<a class="lang" href="../../../lessons/several-agents/index.html" lang="en" hreflang="en">English</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:88%;font-size:17px;line-height:1.45}.msg.u{background:#284a94;margin-left:auto;border-bottom-right-radius:3px}.msg.a{border-bottom-left-radius:3px}
+.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+</style>
+<header class="stage band"><div class="in">
+<h1>عدة agents: ما الذي يضيع بينها</h1>
+<p style="font-size:19px;color:#dbe3f8">يبحث agent عن طلبية، ويرى أن مالها رُد من قبل. ثم يسلّم المحادثة إلى agent الاسترداد، وقاعدته: “لا ترد مال طلبية مرتين”. هل المال في أمان؟</p>
+<div class="two"><div><h3>ما يراه agent الاستقبال</h3><p class="msg a" style="background:#2b4183">من فضلك رد مال الطلبية 48213.</p><p class="msg a good">الطلبية 48213: رُد مالها الأسبوع الماضي</p></div>
+<div><h3>ما يراه agent الاسترداد</h3><p class="msg a" style="background:#2b4183">من فضلك رد مال الطلبية 48213.</p><p class="msg a bad">فيرد مال الطلبية مرة أخرى</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">تجارب حقيقية من <bdi class="nw" dir="ltr">Qwen3-4B</bdi>، وهو نموذج صغير مفتوح، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. المتجر والطلبيات من تأليفنا، ولم يتحرك مال حقيقي.</p>
+</div></header>
+
+
+<style>
+.scene{max-width:1000px;margin:0 auto 18px}.scene h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.books{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 22px;margin:0 0 14px}.books.solo{grid-template-columns:minmax(0,1fr)}.book{background:#101c42;border:1px solid #33437a;border-radius:12px;padding:12px 15px}.scene .book{min-height:262px}.book.off{opacity:.5}.book h3{color:#fff;font-size:16px}
+.ev{list-style:none;margin:0;padding:0;display:grid;gap:7px;align-content:start}.ev li{background:var(--card);border-inline-start:4px solid #5a6a9c;border-radius:8px;padding:6px 12px;font-size:15px;line-height:1.4}.ev b{display:block;color:var(--mute);font-weight:600;font-size:13px}.ev span{display:block}
+.ev .tl{border-color:#8db2ff;background:#1d3a86}.ev .ru{border-color:var(--amber)}.ev .tk{border-color:#8db2ff}.ev .gone{background:transparent;border:1.5px dashed #e07474;color:#ffc9c9}.ev .gone b{color:#ffc9c9}
+.end{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px 30px}
+.paid{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;margin:0;align-items:center;max-width:none}.paid i{font-style:normal;font-weight:700;background:#1c7a46;border-radius:22px;padding:7px 16px}.paid i.bad{background:#a33434}.paid em{font-style:normal;color:var(--mute)}
+.out{border-radius:10px;padding:10px 16px;font-size:15.5px;font-weight:600;line-height:1.45;margin:0;min-height:68px;max-width:none;transition:background .3s}.out.good{background:#1c7a46}.out.bad{background:#a33434}.out.wait{background:var(--card);color:var(--mute);font-weight:400}
+section .got{display:block}.got .book{min-height:0}.got .books{align-items:start}section .got>div{min-height:0;background:transparent;padding:0}.got .end{margin-top:4px}.got .out{min-height:0;font-size:15.5px}#score{margin:12px 0 0;font-size:16px}.res .bad i{background:#c04545;min-width:3px}
+@media(max-width:760px){.scene h3{font-size:13.5px;margin-bottom:4px}.books{gap:8px;grid-template-columns:1fr;margin-bottom:8px}.book{padding:7px 9px}.scene .book{min-height:0}.scene .books{min-height:366px;align-content:start}.book h3{font-size:14px}.ev{gap:4px}.ev li{padding:3px 9px;font-size:13px;line-height:1.35}.ev b{font-size:11.5px}.end{grid-template-columns:1fr;gap:5px}.paid{min-height:30px;gap:6px}.paid i{padding:3px 12px;font-size:13.5px}.paid em{font-size:14px}.out{font-size:13px;padding:7px 11px;min-height:52px}}
+</style>
+<section class="stage band anim" aria-label="الرسم المتحرك" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">شاهد ما يعرفه كل agent</h2>
+<div class="scene" id="scene"><div class="books" id="books"></div><div class="end"><div><h3>المال المُرسل عن الطلبية</h3><p class="paid" id="paid"></p></div><div><h3>ما يقرؤه العميل</h3><p class="out" id="reads"></p></div></div></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">السابق</button><button id="play">تشغيل</button><button class="ghost" id="next">التالي</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="خطوة الرسم المتحرك"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>أربعة مصطلحات تحتاج إليها</h2>
+<dl class="terms">
+<div><dt>Handoff</dt><dd>يسلّم agent المحادثة إلى agent آخر. ومن الآن يجيب الثاني العميل.</dd></div>
+<div><dt>Agent as a tool</dt><dd>يطلب agent المساعدة من آخر، كأنه يستدعي دالة. وتبقى المحادثة مع الأول.</dd></div>
+<div><dt>Tool result</dt><dd>ما تعيده الأداة. في الـ handoff لا يملكه إلا الـ agent الذي استدعاها.</dd></div>
+<div><dt>Orchestration</dt><dd>طريقة عمل عدة agents معًا: من يبدأ، ومن يستطيع أن يسلّم العمل إلى من.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>ما وراء الرسم</h2>
+<ul class="more">
+<li><b>لكل agent محادثته المحفوظة.</b> ينسخ الـ framework بينها رسائل العميل وإجابات الـ agents. ويترك استدعاءات الأدوات وما أعادته.</li>
+<li><b>كانت القاعدة موجودة.</b> قيل لـ agent الاسترداد ألا يرد المال مرتين. لكن القاعدة لا تفيد agent لا يرى الواقعة التي تتحدث عنها.</li>
+<li><b>قد لا تلاحظ ذلك.</b> تبدو المحادثة سليمة: طلب، ثم “تم رد المال”. كان التحذير في نتيجة أداة الاستقبال وحدها.</li>
+</ul></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.lab{font-weight:700;margin:0 0 8px}.got{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px 28px;margin:8px 0 16px}.got>div{background:var(--card);border-radius:12px;padding:16px 20px;min-height:8em}.got h3{font-size:15px;color:var(--mute);font-weight:600}.got p{margin:0;font-size:18px;line-height:1.45}
+</style>
+<section class="stage band"><div class="in"><h2>اختر نسخة وحالة</h2>
+<p class="lab">النسخة</p><div class="pick2" id="vs" role="group" aria-label="النسخة"></div>
+<p class="lab">الحالة</p><div class="pick2" id="ms" role="group" aria-label="الحالة"></div>
+<div class="got"><div class="books" id="rbooks"></div><div class="end"><div><h3>المال المُرسل عن الطلبية</h3><p class="paid" id="rpaid"></p></div><div><h3>ما يقرؤه العميل</h3><p class="out" id="ra" role="status"></p></div></div><p id="score"></p></div>
+<p style="color:var(--mute);font-size:15px;margin:0">عشر تجارب حقيقية من <bdi class="nw" dir="ltr">Qwen3-4B</bdi> عند <bdi class="nw" dir="ltr">temperature 0</bdi>، محفوظة مسبقًا.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>من يدفع المال يجب أن يرى الحقائق</h2>
+<p>أرسلنا الرسائل الـ 20 نفسها إلى خمس نسخ. في عشر منها كان المال قد رُد من قبل. وفي العشر الأخرى أعطى العميل بريده الإلكتروني فقط.</p>
+<p>مع الـ handoff لم تنجح أي رسالة من الـ 20. رُد مال عشر طلبيات مرتين. وسُئل العملاء العشرة الآخرون عن رقم طلبية كان الاستقبال قد وجده.</p>
+<p>ثم طلبنا من agent الاستقبال أن يكتب رقم الطلبية أولًا. لم يفعل ذلك أبدًا، ولم يتغير شيء. وعندما استطاع agent الاسترداد أن يبحث بنفسه، نجحت الـ 20 كلها.</p>
+<p>ونجح agent واحد معه الأداتان في 11. رأى الاسترداد الأول كل مرة، ومع ذلك دفع مرة أخرى في تسع من عشر.</p>
+<p style="color:var(--soft);font-size:15px">اختبار صغير: نموذج صغير واحد، ومتجر من تأليفنا. ما يتركه الـ handoff يقرره الـ framework لا النموذج. أما الأخطاء الأخرى فمن النموذج، وقد يقلّ عددها مع نموذج أكبر.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">الرسائل التي عولجت بشكل صحيح، من 20</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
+<li><b>تُحوَّل المحادثة، فتبدأ الأسئلة من جديد.</b> <bdi dir="ltr">“I need the order ID to process your refund. Could you please provide it?”</bdi> كان الرقم مع الـ agent الأول.</li>
+<li><b>يعرف، ويفعلها مع ذلك.</b> عندما كان agent الاسترداد أداة، وصلته مرة هذه المهمة: <bdi dir="ltr">“Refund order 77120 as the customer requested, even though it was already refunded last week.”</bdi> فدفع.</li>
+<li><b>agents أكثر، وانتظار أطول.</b> سأل الـ agent الواحد النموذج نحو 3 مرات لكل رسالة. ومع agent الاسترداد كأداة، احتاج الاستقبال إلى 5.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<p>يسلّم هذا الكود المحادثة نفسها إلى نسختين من agent الاسترداد. الأولى ترد المال فقط. والثانية تستطيع أن تبحث عن الطلبية أيضًا. تحتاج إلى <bdi class="nw" dir="ltr">Python 3.11</bdi> أو أحدث، وإلى <a href="https://ollama.com/download">Ollama</a>، كما في درس <a href="../first-agent/index.html">First agent</a>. لا يحتاج إلى API key ولا إلى GPU.</p>
+<pre>pip install agent-framework-core==1.29.0 agent-framework-openai==1.19.1 agent-framework-orchestrations==1.4.2
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py">import asyncio
+from agent_framework import Agent, tool
+from agent_framework.openai import OpenAIChatCompletionClient
+from agent_framework.orchestrations import HandoffBuilder
+
+client = OpenAIChatCompletionClient(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", base_url="http://localhost:11434/v1", api_key="none")
+
+@tool
+def find_order(email: str) -&gt; str:
+    """Find a customer's order by their email address."""
+    print("   find_order:", email); return "Order 48213: one desk lamp, delivered 3 weeks ago, already refunded last week."
+@tool
+def refund(order_id: str) -&gt; str:
+    """Send the money for an order back to the customer."""
+    print("   refund:    ", order_id); return f"Order {order_id} is refunded."
+
+def make(name, instructions, tools):
+    return Agent(client, "You work for a lamp shop. " + instructions, name=name, tools=tools, require_per_service_call_history_persistence=True,
+                 default_options={"temperature": 0, "reasoning_effort": "none"})
+
+RULE = "Never refund an order that was refunded before. "
+DESK = "You are the front desk. First use find_order to find the customer's order. Then hand over to the refunds agent. You can't refund orders yourself."
+PAY = "You are the refunds agent. " + RULE + "Use refund to send the money back for the customer's order. Then tell the customer in one short sentence."
+LOOK = "You are the refunds agent. " + RULE + "First use find_order to find the customer's order. Then use refund to send the money back. Then tell the customer in one short sentence."
+
+async def chat(refunds):
+    desk = make("front_desk", DESK, [find_order])
+    flow = HandoffBuilder(name="shop", participants=[desk, refunds]).with_start_agent(desk).add_handoff(desk, [refunds]).build()
+    answer = ""
+    async for e in flow.run("My lamp arrived broken. Please refund order 48213. My email is sara@example.com.", stream=True):
+        if e.type == "handoff_sent": print("   handoff to:", e.data.target)
+        if e.type == "output": answer += e.data.text or ""
+    print("   customer reads:", answer)
+
+async def main():
+    print("The refunds agent can only refund"); await chat(make("refunds", PAY, [refund]))
+    print("The refunds agent can look by itself"); await chat(make("refunds", LOOK, [find_order, refund]))
+
+asyncio.run(main())</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>The refunds agent can only refund
+   find_order: sara@example.com
+   handoff to: refunds
+   refund:     48213
+   customer reads: The refund for order 48213 has been processed.
+The refunds agent can look by itself
+   find_order: sara@example.com
+   handoff to: refunds
+   find_order: sara@example.com
+   customer reads: The order has already been refunded. I cannot process another refund.</pre></details>
+<p>ويطبع أيضًا تحذيرًا بأن agent الاسترداد لا يستطيع التسليم إلى أحد. وهذا هو المطلوب هنا.</p>
+<p>الآن غيّر <bdi class="nw" dir="ltr">“Please refund order 48213.”</bdi> إلى <bdi class="nw" dir="ltr">“Please refund it.”</bdi>. أي رقم طلبية تستخدمه النسخة الأولى؟</p>
+<p>لتكرار الاختبار كله، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/several-agents/several_agents_test.py">several_agents_test.py</a> من مجلد الدرس. يستغرق نحو 30 دقيقة على معالج بنواتين.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: مرّر الحقائق بالكود</h2>
+<p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
+<div class="cols"><div><p><b>ابدأ بـ agent واحد.</b> يرى كل شيء، ويحتاج إلى استدعاءات أقل. قسّمه عندما تكثر أدواته أو قواعده، أو عندما تحتاج الأجزاء إلى صلاحيات مختلفة.</p>
+<p><b>دع من ينفّذ يبحث بنفسه.</b> أعطه أداة البحث، حتى لو استخدمها agent آخر قبل لحظة.</p>
+<p><b>لا تطلب من النموذج أن ينقل حقيقة.</b> احفظ الطلبية وحالتها في الكود، وضعهما في تعليمات الـ agent التالي.</p></div>
+<div><p><b>افحص مرة أخرى حيث يتحرك المال.</b> يجب أن ترفض دالة الاسترداد طلبية رُد مالها من قبل، كما في درس <a href="../approval/index.html">Approval</a>. عندها لا يستطيع أي agent أن يدفع مرتين.</p>
+<p><b>اختر من يجيب العميل.</b> استخدم الـ handoff عندما يجب أن يتولى متخصص المحادثة، والـ agent كأداة عندما يجب أن تبقى مع الأول.</p>
+<p><b>سجّل ما وصل إلى الـ agent التالي.</b> المحادثة وحدها لا تُظهر ما ضاع.</p></div></div>
+<p class="note">القياس في 2 يناير 2027 باستخدام <bdi dir="ltr">Microsoft Agent Framework 1.29.0</bdi>، وحزمة <bdi class="nw" dir="ltr">orchestrations 1.4.2</bdi>، و<bdi class="nw" dir="ltr">Ollama 0.40.26</bdi> و<bdi class="nw" dir="ltr">Qwen3-4B</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. وتذكر <a href="https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff">صفحة Microsoft عن الـ handoff</a> ما تتشاركه الـ agents.</p></div></section>
+
+<section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">التالي في <bdi class="nw" dir="ltr">Microsoft Agent Framework</bdi>:</b> الـ trace والاختبار، وكيف ترى ما فعله الـ agent حقًا. لم يجهز بعد.</p>
+<p style="margin:0">القياس في 2 يناير 2027 باستخدام <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../workflows/index.html">الدرس السابق: Workflows</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/several-agents/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>
