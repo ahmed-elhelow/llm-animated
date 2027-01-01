@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Testing agents: find the step that broke | LLMs, animated</title>
+<meta name="claude:search" content="A short lesson on testing agents: find the first wrong step of a run, fix it there, and run every case again, because one fix repaired one case and broke two. It has a step-by-step animation, a tool with real runs, a test with 50 cases and five versions, Python code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="A wrong answer doesn’t say what went wrong. How to find the first wrong step, fix it, and see what the fix broke: an animation, a tool with real runs, Python code and two check questions.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/lessons/testing-agents/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/testing-agents/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/testing-agents/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/testing-agents/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="Testing agents: find the step that broke | LLMs, animated">
+<meta property="og:description" content="A wrong answer doesn’t say what went wrong. How to find the first wrong step, fix it, and see what the fix broke: an animation, a tool with real runs, Python code and two check questions.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/lessons/testing-agents/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/testing-agents.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Agents, lesson 7 of 7<a class="lang" href="../../ar/lessons/testing-agents/index.html" lang="ar" hreflang="ar">العربية</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:88%;font-size:17px;line-height:1.45}.msg.u{background:#284a94;margin-left:auto;border-bottom-right-radius:3px}.msg.a{border-bottom-left-radius:3px}
+.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+</style>
+<header class="stage band"><div class="in">
+<h1>Testing agents: find the step that broke</h1>
+<p style="font-size:19px;color:#dbe3f8">A customer wants the lamp from an old order again, and asks until what time to come. The shop has it, and is open until 17:30. The agent says that it could not find the shop. Where did it go wrong?</p>
+<div class="two"><div><h3>What the customer sees</h3><p class="msg u">I want to buy the lamp from order 65008 again today. Until what time can I come?</p><p class="msg a bad">The shop that has the Vega ceiling lamp in stock could not be found.</p></div>
+<div><h3>What the saved steps show</h3><p class="msg a good" style="max-width:100%"><code>get_order(65008)</code> → Vega ceiling lamp</p><p class="msg a bad" style="max-width:100%"><code>find_shop(Vega)</code> → not found</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">A real run of Qwen3-4B, a small open model, at temperature 0. We made up the shop, its lamps and its orders.</p>
+</div></header>
+
+
+<style>
+.scene{max-width:1020px;margin:0 auto 18px}.cols2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 44px;align-items:start}.scene h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.vr{text-align:center;margin:0 0 16px;max-width:none;color:var(--mute);font-size:16px}.vr b{display:inline-block;background:#284a94;color:#fff;border-radius:8px;padding:4px 14px;margin:0 4px;font-weight:600}
+.run{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px;align-content:start}.scene .run{min-height:252px}.run li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:0 10px;background:var(--card);border-left:4px solid #2c3a69;border-radius:8px;padding:7px 12px;line-height:1.4}
+.run li::before{content:'';grid-row:1/3;font:700 17px/1.4 "DejaVu Sans",sans-serif;color:var(--mute)}.run li.ok{border-color:var(--green)}.run li.ok::before{content:'✓';color:var(--green)}.run li.no{border-color:var(--red)}.run li.no::before{content:'✗';color:var(--red)}.run code{font-size:15.5px;overflow-wrap:anywhere}.run span{grid-column:2;color:#c6d1ee;font-size:14.5px}.run li.q{display:block;color:var(--mute)}
+.out{border-radius:10px;padding:10px 16px;font-size:16.5px;font-weight:600;line-height:1.45;margin:0;min-height:68px;max-width:none;transition:background .3s}.out.good{background:#1c7a46}.out.bad{background:#a33434}
+.sum{font-size:22px;font-weight:800;margin:0 0 10px}.grid p{margin:0 0 4px;font-size:14.5px;color:#dbe3f8}.grid div{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:0 0 10px}.grid i{height:24px;border-radius:4px;background:#1c7a46}.grid i.b{background:#c04545}.grid i{display:grid;place-items:center;font:700 13px/1 Inter,sans-serif;color:#fff}.grid i.b::before{content:'×'}.grid i.me{box-shadow:0 0 0 2px var(--navy),0 0 0 4px #fff}.grid i.b.new{background:var(--amber);color:#0b1530}
+.gk{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--mute);margin:0;max-width:none}.gk i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:#1c7a46}.gk .b i{background:#c04545}.gk .n i{background:var(--amber)}.gk .m i{background:none;border:2px solid #fff}
+.kinds{width:100%;border-collapse:separate;border-spacing:4px;font-size:16px}.kinds th{font-weight:600;text-align:start;color:#dbe3f8;padding:6px 0}.kinds thead th{color:var(--mute)}.kinds thead th+th,.kinds td{text-align:center;width:13%}.kinds td{border-radius:5px;font-weight:700;padding:7px 0}.kinds .g{background:#1c7a46}.kinds .a{background:#8a5a0c}.kinds .r{background:#a33434}
+@media(max-width:760px){.cols2{grid-template-columns:1fr;gap:10px}.vr{margin-bottom:8px;font-size:14px}.scene h3{margin-bottom:4px}.run{gap:4px;margin-bottom:7px}.scene .run{min-height:204px}.cols2>div+div>h3{display:none}.run li{padding:4px 9px;gap:0 7px;line-height:1.35}.run code{font-size:13.5px}.run span{font-size:13px}.out{font-size:14.5px;padding:7px 12px;min-height:78px}.sum{font-size:17px;margin-bottom:4px}.grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;align-items:center;margin-bottom:6px}.grid p{font-size:13px;margin:0}.grid div{margin:0;gap:3px}.grid i{height:15px;font-size:11px}.kinds{font-size:14.5px}.gk{font-size:12.5px;gap:2px 10px}}
+</style>
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">Watch one fix, and what it breaks</h2>
+<div class="scene" id="scene"><p class="vr">Version: <b id="ver"></b></p>
+<div class="cols2"><div><h3>One case: order 65008</h3><ol class="run" id="run"></ol><p class="out" id="ans"></p></div><div><h3>All the cases</h3><p class="sum" id="sum"></p><div class="grid" id="grid"></div><p class="gk"><span><i></i>Good answer</span><span class="b"><i></i>Wrong answer</span><span class="n"><i></i>Worked before this change</span><span class="m"><i></i>Order 65008</span></p></div></div></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>Four words to know</h2>
+<dl class="terms">
+<div><dt>Trace</dt><dd>The saved record of one run: every tool, its input and its result.</dd></div>
+<div><dt>First wrong step</dt><dd>The earliest step that isn’t right. Later steps often fail only because of it.</dd></div>
+<div><dt>Test set</dt><dd>Questions you keep, each with the steps and the answer it needs.</dd></div>
+<div><dt>Regression</dt><dd>A case that worked before your change and fails after it.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>Behind the animation</h2>
+<ul class="more">
+<li><b>Code does the checking.</b> Order 65008 has a Vega ceiling lamp, so step 2 must ask for exactly that. No second model is needed for this.</li>
+<li><b>Check the answer and the steps.</b> In version 5 the agent still asks for “Vega” first, and recovers. The answer is right, and the step is still worth fixing.</li>
+<li><b>It is the same walk as in RAG.</b> In <a href="../trace/index.html">Trace a wrong answer</a> we looked for the chunk that caused it. Here we look for the step.</li>
+</ul></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.lab{font-weight:700;margin:0 0 8px}.got{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px 28px;margin:8px 0 16px}.got>div{background:var(--card);border-radius:12px;padding:16px 20px;min-height:8em}.got h3{font-size:15px;color:var(--mute);font-weight:600}.got p{margin:0;font-size:18px;line-height:1.45}
+</style>
+<section class="stage band"><div class="in"><h2>Open a run and find the first wrong step</h2>
+<p class="lab">Kind of case</p><div class="pick2" id="qs" role="group" aria-label="Kind of case"></div>
+<p class="lab">Version of the agent</p><div class="pick2" id="ps" role="group" aria-label="Version of the agent"></div>
+<div class="got"><div><h3>The question</h3><p id="rq" dir="ltr" lang="en" style="font-size:17px;margin:0 0 14px"></p><h3>The steps</h3><ol class="run" id="rs" dir="ltr" lang="en" style="margin:0"></ol></div><div><h3>The answer</h3><p class="out" id="ra" dir="ltr" lang="en" style="font-size:16.5px;margin:0 0 14px"></p><p id="sn" role="status" style="font-size:16px;color:#dbe3f8;min-height:4.4em"></p></div></div>
+<p style="color:var(--mute);font-size:15px;margin:0">All 25 runs are real, from Qwen3-4B at temperature 0, saved ahead of time.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>One fix repaired one case and broke two</h2>
+<p>We wrote 50 cases, ten of each kind, and ran them on five versions of the agent.</p>
+<p>A rule in the prompt (“don’t guess, ask the customer”) took 29 good answers to 30. It repaired five cases and broke four.</p>
+<p>Clearer errors from the tools took it to 48. “Not found” became “ask for the order number” or “the shop search is down”.</p>
+<p>Then we fixed the error for order 65008. That case passed, and two others now repeat the same request until the step limit. The total moved only from 48 to 47.</p>
+<p style="color:var(--soft);font-size:15px">A small test: one model, each case run once. We wrote the new errors after seeing these 50 cases fail, so new cases may do worse.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">Good answers, out of 50</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><ul class="more">
+<li><b>The same question works for another order.</b> Order 18490 has the same lamp, and there the agent used the full name. Only the order number was different. One good run proves little.</li>
+<li><b>A rule breaks something far away.</b> After “ask the customer”, the agent replied to “You have been very helpful” in plain text and not in JSON. Our code couldn’t read it.</li>
+<li><b>It hides a fault.</b> When the shop search was down, the first version told all ten customers that the shop could not be found. Nobody would know that the search was down.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>Run it yourself</h2>
+<p>This runs two orders, before and after a better error, and names the first wrong step. The first run downloads the model, about 2.5 GB, and needs about 6 GB of memory. It needs no API key and no GPU. The install takes a few minutes and needs a C++ compiler, because it builds <code>llama-cpp-python</code>.</p>
+<pre>pip install llama-cpp-python huggingface_hub</pre>
+<p><button id="copy">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="py">import json
+from llama_cpp import Llama
+
+model = Llama.from_pretrained("Qwen/Qwen3-4B-GGUF", "Qwen3-4B-Q4_K_M.gguf", n_ctx=4096, verbose=False)
+orders = {"48213": "Luna desk lamp", "65008": "Vega ceiling lamp"}
+shops = {"Luna desk lamp": "Harbour Street", "Vega ceiling lamp": "Station Road"}
+hours = {"Harbour Street": "10:00 to 18:00", "Station Road": "9:00 to 17:30"}
+tables = {"get_order": orders, "find_shop": shops, "opening_hours": hours}
+
+system = """You help customers of a lamp shop. Use one tool at a time, and wait for its result.
+- get_order: Get the lamp in an order. Input: order_id
+- find_shop: Find the shop that has a lamp in stock. Input: lamp
+- opening_hours: Get the opening hours of a shop. Input: shop
+When you know the answer, use the tool "answer" with a short sentence.
+Reply only with JSON: {"tool": "...", "input": "..."}
+/no_think"""
+
+def run(question, hint):
+    """One run of the agent. Returns every step, not only the answer."""
+    chat, steps = [{"role": "system", "content": system}, {"role": "user", "content": question}], []
+    for _ in range(8):
+        reply = model.create_chat_completion(chat, temperature=0, max_tokens=80, repeat_penalty=1.0)["choices"][0]["message"]["content"]
+        reply = reply[reply.find("{"):]
+        request = json.loads(reply)
+        if request["tool"] == "answer": return steps, request["input"]
+        result = tables.get(request["tool"], {}).get(request["input"], hint)
+        steps.append((request["tool"], request["input"]))
+        chat += [{"role": "assistant", "content": reply}, {"role": "user", "content": "Result: " + result}]
+    return steps, "too many steps"
+
+# The test set: a question, the steps it needs, and words that a right answer must have
+question = "I want to buy the lamp from order {} again today. Until what time can I come?"
+cases = [(question.format(o), [("get_order", o), ("find_shop", orders[o]), ("opening_hours", shops[orders[o]])], hours[shops[orders[o]]][-5:]) for o in orders]
+
+for name, hint in [("Before", "not found"), ("After", "error: no exact match. Use the full name from the last result")]:
+    print(name)
+    for text, expected, must_have in cases:
+        steps, answer = run(text, hint)
+        # the first step that isn't the expected one
+        wrong = next((f"step {i + 1} was {s}, not {e}" for i, (s, e) in enumerate(zip(steps + [None] * 3, expected)) if s != e), "none")
+        print("  answer", "ok   " if must_have in answer else "WRONG", "| first wrong step:", wrong, "|", answer)</pre>
+<h3>What it prints</h3>
+<pre>Before
+  answer ok    | first wrong step: none | You can come until 18:00 today.
+  answer WRONG | first wrong step: step 2 was ('find_shop', 'Vega'), not ('find_shop', 'Vega ceiling lamp') | The shop that has the Vega ceiling lamp in stock could not be found.
+After
+  answer ok    | first wrong step: none | You can come until 18:00 today.
+  answer ok    | first wrong step: step 2 was ('find_shop', 'Vega'), not ('find_shop', 'Vega ceiling lamp') | You can come until 17:30.</pre></details>
+<p>Now add a case of your own, with the steps it needs, and see if it passes.</p>
+<p>To repeat the whole test, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/testing-agents/agent_test.py">agent_test.py</a> from the lesson’s folder. It takes about 50 minutes on 2 CPU cores.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: compare case by case</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p><b>Save every step.</b> The tool, its input, its result, and the version of the prompt, the tools and the model.</p>
+<p><b>Grow the test set from real failures.</b> Each wrong answer that someone reports becomes a case. Keep a few of every kind, and some where no tool is needed.</p>
+<p><b>Fix where it broke.</b> A new rule in the prompt touches every run. A new error from a tool touches only the runs that reach it.</p>
+<p><b>Don’t trust the total alone.</b> List the cases that began to fail after each change of model, prompt or tool.</p>
+<p><b>Keep some cases unseen.</b> Don’t look at them while you fix things. They show if the fix works on new questions.</p></div>
+<div><p class="cap">Good answers for each kind, of 10</p>
+<table class="kinds"><thead><tr><th scope="col">Kind of case</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr></thead><tbody><tr><th scope="row">Needs three steps</th><td class="g">9</td><td class="g">9</td><td class="g">9</td><td class="g">10</td><td class="g">10</td></tr>
+<tr><th scope="row">Order number missing</th><td class="r">0</td><td class="a">5</td><td class="g">9</td><td class="a">7</td><td class="g">9</td></tr>
+<tr><th scope="row">Order doesn’t exist</th><td class="g">10</td><td class="g">9</td><td class="g">10</td><td class="g">10</td><td class="g">10</td></tr>
+<tr><th scope="row">Shop search is down</th><td class="r">0</td><td class="r">0</td><td class="g">10</td><td class="g">10</td><td class="g">10</td></tr>
+<tr><th scope="row">No tool needed</th><td class="g">10</td><td class="a">7</td><td class="g">10</td><td class="g">10</td><td class="g">10</td></tr></tbody></table>
+<p style="font-size:15px;color:var(--mute);margin:12px 0 0">1: first version. 2: a rule in the prompt. 3: clearer errors. 4: new error for lamp names. 5: the code picks the error.</p></div></div>
+<p class="note">Measured on 1 January 2027 with Qwen3-4B, 4-bit version, at temperature 0. Code checked the answers, and they were also read one by one. The one case that version 5 fails has the right words, but not in JSON.</p></div></section>
+
+<section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">This was the last lesson in Agents.</b> Next: building the same shop agent with a framework. Not ready yet.</p>
+<p style="margin:0">Measured on 1 January 2027 with <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../prompt-injection/index.html">Previous lesson: Prompt injection</a>. <a href="../../index.html">All lessons</a></p></div></footer>
+<script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>

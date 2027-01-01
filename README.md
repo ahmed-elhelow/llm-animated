@@ -23,7 +23,7 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | [Agent memory](lessons/agent-memory/) | What does it keep after the chat ends? | Ready |
 | [Human approval](lessons/human-approval/) | Which actions should wait for a person? | Ready |
 | [Prompt injection](lessons/prompt-injection/) | What if a document gives the agent orders? | Ready |
-| Testing agents | The result is wrong. Which step went wrong? | Planned |
+| [Testing agents](lessons/testing-agents/) | The result is wrong. Which step went wrong? | Ready |
 | Do you need it? | A better prompt, RAG, or fine-tuning? | Planned |
 | Training data | What makes a good example, and how many do you need? | Planned |
 | LoRA | How do you train a big model by changing a small part? | Planned |
@@ -31,7 +31,7 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | When to stop training | When does it start memorizing the examples? | Planned |
 | Before and after | What got better, and what got worse? | Planned |
 
-The first four are the Foundations track, and the next seven are the RAG track. The Agents track has six of its seven lessons, and Testing agents is the last. It and fine-tuning (six) are planned, and their lists may change.
+The first four are the Foundations track, the next seven are the RAG track, and the seven after them are the Agents track. Fine-tuning (six) is planned, and its list may change.
 
 ## Run it locally
 
@@ -46,7 +46,7 @@ python3 -m http.server 8000
 
 - `index.html`: the home page and the list of lessons
 - `lessons/<name>/`: one folder per lesson, with its page, its script and its Python example
-- `ar/lessons/<name>/`: the Arabic version of a lesson: its page and its words. It uses the same script as the English one. All 17 lessons and the home page have one
+- `ar/lessons/<name>/`: the Arabic version of a lesson: its page and its words. It uses the same script as the English one. All 18 lessons and the home page have one
 - `assets/`: the shared look, the animation player and the in-browser tokenizer
 
 ## Credits
