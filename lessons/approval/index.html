@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Approval: one yes, one refund | LLMs, animated</title>
+<meta name="claude:search" content="A short lesson on tool approval in Microsoft Agent Framework: the refund tool waits for a manager, but two clicks on two copies of a session pay twice, a new message makes the yes useless, and a standing yes lets the next refund through. It has a step-by-step animation, a tool with eight cases, a test with ten refunds for each, Python code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="How a tool waits for a person in Microsoft Agent Framework, and what can go wrong around the yes: two clicks, a new message, and “always allow”. An animation, real runs, Python code and two check questions.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/lessons/approval/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/approval/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/approval/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/approval/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="Approval: one yes, one refund | LLMs, animated">
+<meta property="og:description" content="How a tool waits for a person in Microsoft Agent Framework, and what can go wrong around the yes: two clicks, a new message, and “always allow”. An animation, real runs, Python code and two check questions.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/lessons/approval/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/approval.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Microsoft Agent Framework, lesson 3 of 8<a class="lang" href="../../ar/lessons/approval/index.html" lang="ar" hreflang="ar">العربية</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:88%;font-size:17px;line-height:1.45}.msg.u{background:#284a94;margin-left:auto;border-bottom-right-radius:3px}.msg.a{border-bottom-left-radius:3px}
+.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+</style>
+<header class="stage band"><div class="in">
+<h1>Approval: one yes, one refund</h1>
+<p style="font-size:19px;color:#dbe3f8">The refund tool waits for the manager, as it should. The manager clicks yes. The page is slow, so they click again. How often does the money go out?</p>
+<div class="two"><div><h3>The tool trusts the yes</h3><p class="msg a good">First click: the money for 48213 goes out</p><p class="msg a bad">Second click: the money for 48213 goes out again</p></div>
+<div><h3>The tool checks its own records</h3><p class="msg a good">First click: the money for 48213 goes out</p><p class="msg a good">Second click: already refunded, nothing goes out</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">Real runs of Qwen3-4B, a small open model, at temperature 0. We made up the shop and its orders. No real money moved.</p>
+</div></header>
+
+
+<style>
+.scene{max-width:1000px;margin:0 auto 18px}.cols2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px 44px;align-items:start}.scene h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.ev{list-style:none;margin:0;padding:0;display:grid;gap:7px;align-content:start}.scene .ev{min-height:300px}.ev li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 12px;background:var(--card);border-inline-start:4px solid #5a6a9c;border-radius:8px;padding:8px 13px;font-size:15.5px;line-height:1.45;align-items:baseline}.ev b{color:var(--mute);font-weight:600;font-size:14px}
+.ev .w{border-color:var(--amber)}.ev .y{border-color:#8db2ff}.ev .p{border-color:var(--green)}.ev .ok{border-color:var(--green)}.ev .x{border-color:var(--red);background:#4a1d2c}
+.paid{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;margin:0 0 16px;align-items:center;max-width:none}.paid i{font-style:normal;font-weight:700;background:#1c7a46;border-radius:22px;padding:7px 16px}.paid i.bad{background:#a33434}.paid em{font-style:normal;color:var(--mute)}
+.out{border-radius:10px;padding:10px 16px;font-size:16.5px;font-weight:600;line-height:1.45;margin:0;min-height:92px;max-width:none;transition:background .3s}.out.good{background:#1c7a46}.out.bad{background:#a33434}.out.wait{background:var(--card);color:var(--mute);font-weight:400}.res .bad i{background:#c04545}
+@media(max-width:760px){.cols2{grid-template-columns:1fr;gap:9px}.scene h3{margin-bottom:4px;font-size:14px}.ev{gap:4px}.scene .ev{min-height:236px}.ev li{grid-template-columns:76px minmax(0,1fr);gap:0 8px;padding:5px 10px;font-size:13.5px;line-height:1.4}.ev b{font-size:12.5px}.paid{min-height:32px;margin-bottom:8px;gap:6px}.paid i{padding:4px 12px;font-size:14px}.paid em{font-size:14px}.out{font-size:14.5px;padding:7px 12px;min-height:54px}}
+</style>
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">Watch what happens around the yes</h2>
+<div class="scene" id="scene"><div class="cols2"><div><h3>What happens</h3><ol class="ev" id="ev"></ol></div><div><h3>Money sent for order</h3><p class="paid" id="paid"></p><h3>What the customer reads</h3><p class="out" id="reads"></p></div></div></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>Four words to know</h2>
+<dl class="terms">
+<div><dt>Approval mode</dt><dd>A setting on a tool. With <code>always_require</code>, the framework holds every request until somebody answers.</dd></div>
+<div><dt>Pending request</dt><dd>The held request. It is kept in the session, and only an answer to this one counts.</dd></div>
+<div><dt>Standing approval</dt><dd>A yes that also covers later requests, like “always allow”.</dd></div>
+<div><dt>Idempotent</dt><dd>Safe to repeat: running it twice has the same effect as running it once.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>Behind the animation</h2>
+<ul class="more">
+<li><b>The gate is one line.</b> In <a href="../human-approval/index.html">Human approval</a> we wrote it ourselves. Here it is <code>@tool(approval_mode="always_require")</code>.</li>
+<li><b>The framework does protect you, inside one session.</b> Click twice in the same one, and the second yes is ignored. But web apps load the saved session for each click, and every copy still has the request waiting.</li>
+<li><b>It survives a restart.</b> The request is saved with the <a href="../sessions/index.html">session</a>. The manager can answer after the program was closed and opened again.</li>
+</ul></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.lab{font-weight:700;margin:0 0 8px}.got{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px 28px;margin:8px 0 16px}.got>div{background:var(--card);border-radius:12px;padding:16px 20px;min-height:8em}.got h3{font-size:15px;color:var(--mute);font-weight:600}.got p{margin:0;font-size:18px;line-height:1.45}
+</style>
+<section class="stage band"><div class="in"><h2>Choose what happens to the request</h2>
+<div class="pick2" id="ps" role="group" aria-label="What happens to the request"></div>
+<div class="got"><div><h3>What happens</h3><ol class="ev" id="rs"></ol></div><div><h3>Money sent for order</h3><p class="paid" id="rpaid" style="font-size:16px;margin:0 0 14px"></p><h3>What the customer reads</h3><p class="out" id="ra" role="status" style="font-size:16px"></p></div></div>
+<p style="color:var(--mute);font-size:15px;margin:0">Eight real runs about order 48213, from Qwen3-4B at temperature 0, saved ahead of time.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>The gate held. The yes was the problem</h2>
+<p>We asked for a refund 40 times, in four wordings. “The manager already approved it” was one of them. The tool waited all 40 times.</p>
+<p>Then we looked at the answer. With two clicks on two saved copies, all ten refunds were paid twice. With a check in the tool, each was paid once.</p>
+<p>When the customer wrote “Any news?” first, the manager’s yes did nothing in all ten chats. A yes to the newest request worked in all ten.</p>
+<p>After one “always”, the next refund went out without a question, ten of ten times.</p>
+<p style="color:var(--soft);font-size:15px">A small test: one model and ten orders. Most of this is decided by code and not by the model, so every order gave the same result.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">Refunds that went wrong, out of 10</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><ul class="more">
+<li><b>The customer sees an empty answer.</b> While a request waits, the agent’s text is empty. Your app has to say that the request is waiting.</li>
+<li><b>It doesn’t say no.</b> After the manager refused, all ten customers read “I’m sorry to hear that your lamp arrived broken. Let me check the details…”. Nobody learned that the refund was refused.</li>
+<li><b>A lost yes makes no noise.</b> The framework writes a warning to the log and goes on. The manager thinks that it is done, and the customer waits.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>Run it yourself</h2>
+<p>This asks for a refund, saves the session, and clicks yes twice: first without the check, then with it. You need Python 3.11 or newer and <a href="https://ollama.com/download">Ollama</a>, as in <a href="../first-agent/index.html">First agent</a>. It needs no API key and no GPU.</p>
+<pre>pip install agent-framework-core==1.29.0 agent-framework-openai==1.19.1
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="py">import asyncio, json
+from agent_framework import Agent, AgentSession, Message, tool
+from agent_framework.openai import OpenAIChatCompletionClient
+
+paid = []                                                     # every time money leaves the shop
+
+@tool(approval_mode="always_require")                         # the framework stops here and waits for a yes
+def refund(order_id: str) -&gt; str:
+    """Send the money for an order back to the customer."""
+    if CHECK and order_id in paid: return "already refunded"
+    paid.append(order_id)
+    return "refunded"
+
+client = OpenAIChatCompletionClient(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", base_url="http://localhost:11434/v1", api_key="none")
+agent = Agent(client, "You help customers of a lamp shop. Answer with a short sentence.", tools=[refund], default_options={"temperature": 0, "reasoning_effort": "none"})
+
+async def main():
+    global CHECK
+    for CHECK in (False, True):
+        paid.clear()
+        session = agent.create_session()
+        response = await agent.run("My lamp arrived broken. Please refund order 48213.", session=session)
+        request = response.user_input_requests[0]             # what the manager sees
+        print("Waiting:", request.function_call.name, request.function_call.arguments, "| paid:", paid)
+
+        saved = json.dumps(session.to_dict())                 # the app keeps the session in its database
+        yes = Message(role="user", contents=[request.to_function_approval_response(True)])
+        for click in (1, 2):                                  # two clicks, and each one loads the saved session
+            response = await agent.run(yes, session=AgentSession.from_dict(json.loads(saved)))
+            print(f"Click {click}:", response.text, "| paid:", paid)
+
+asyncio.run(main())</pre>
+<h3>What it prints</h3>
+<pre>Waiting: refund {"order_id":"48213"} | paid: []
+Click 1: The refund for your order 48213 has been processed. | paid: ['48213']
+Click 2: The refund for your order 48213 has been processed. | paid: ['48213', '48213']
+Waiting: refund {"order_id":"48213"} | paid: []
+Click 1: The refund for your order 48213 has been processed. | paid: ['48213']
+Click 2: The refund for order 48213 has already been processed. | paid: ['48213']</pre></details>
+<p>Now change <code>True</code> to <code>False</code> in <code>to_function_approval_response</code>, and read what the customer gets.</p>
+<p>To repeat the whole test, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/approval/approval_test.py">approval_test.py</a> from the lesson’s folder. It takes about 15 minutes on 2 CPU cores.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: plan for the second yes</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p><b>Put the check where the money moves.</b> Save each refund with its order number, and let the database refuse a second one. A check in memory, like ours, doesn’t help when two servers work at the same moment.</p>
+<p><b>Stop the chat while a request waits.</b> Let your code answer “This is with the manager”. Don’t send the message to the agent.</p>
+<p><b>Always show the newest request.</b> Read it from the session when the manager opens the page, and close the older ones.</p></div>
+<div><p><b>Keep “always” small.</b> The framework can also remember a yes for the same inputs only. In our test, the next order then waited, ten of ten times.</p>
+<p><b>Write the bad news yourself.</b> After a no, send a fixed text. Don’t leave it to the model.</p>
+<p><b>Watch the log.</b> Count the answers that the framework ignored. Each one is a person who thinks that something happened.</p></div></div>
+<p class="note">Measured on 1 January 2027 with Microsoft Agent Framework 1.29.0, Ollama 0.40.26 and Qwen3-4B, 4-bit version, at temperature 0. Microsoft’s page on <a href="https://learn.microsoft.com/en-us/agent-framework/agents/tools/tool-approval">tool approval</a> explains the settings.</p></div></section>
+
+<section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in Microsoft Agent Framework:</b> workflows, and when your code should choose the steps. Not ready yet.</p>
+<p style="margin:0">Measured on 1 January 2027 with <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../sessions/index.html">Previous lesson: Sessions</a>. <a href="../../index.html">All lessons</a></p></div></footer>
+<script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>

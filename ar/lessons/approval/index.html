@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الـ approval: موافقة واحدة، واسترداد واحد | LLMs, animated</title>
+<meta name="claude:search" content="Arabic version of a short lesson on tool approval in Microsoft Agent Framework: the refund tool waits for a manager, but two clicks on two copies of a session pay twice, a new message makes the yes useless, and a standing yes lets the next refund through. It has a step-by-step animation, a tool with eight cases, a test with ten refunds for each, code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="كيف تنتظر الأداة موافقة إنسان في Microsoft Agent Framework، وما قد يخطئ حول الموافقة: ضغطتان، ورسالة جديدة، و“اسمح دائمًا”. رسم متحرك، وتجارب حقيقية، وكود Python، وسؤالان للمراجعة.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/approval/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/approval/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/approval/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/approval/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="الـ approval: موافقة واحدة، واسترداد واحد | LLMs, animated">
+<meta property="og:description" content="كيف تنتظر الأداة موافقة إنسان في Microsoft Agent Framework، وما قد يخطئ حول الموافقة: ضغطتان، ورسالة جديدة، و“اسمح دائمًا”. رسم متحرك، وتجارب حقيقية، وكود Python، وسؤالان للمراجعة.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/approval/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/approval.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span><bdi>Microsoft Agent Framework</bdi>، الدرس 3 من 8<a class="lang" href="../../../lessons/approval/index.html" lang="en" hreflang="en">English</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:88%;font-size:17px;line-height:1.45}.msg.u{background:#284a94;margin-left:auto;border-bottom-right-radius:3px}.msg.a{border-bottom-left-radius:3px}
+.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+</style>
+<header class="stage band"><div class="in">
+<h1>الـ approval: موافقة واحدة، واسترداد واحد</h1>
+<p style="font-size:19px;color:#dbe3f8">أداة استرداد المال تنتظر المدير، كما يجب. يضغط المدير “نعم”. الصفحة بطيئة، فيضغط مرة أخرى. كم مرة يخرج المال؟</p>
+<div class="two"><div><h3>الأداة تثق بالموافقة</h3><p class="msg a good">الضغطة الأولى: يخرج مال الطلبية 48213</p><p class="msg a bad">الضغطة الثانية: يخرج مال الطلبية 48213 مرة أخرى</p></div>
+<div><h3>الأداة تراجع سجلاتها</h3><p class="msg a good">الضغطة الأولى: يخرج مال الطلبية 48213</p><p class="msg a good">الضغطة الثانية: استُرد من قبل، فلا يخرج شيء</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">تجارب حقيقية من <bdi class="nw" dir="ltr">Qwen3-4B</bdi>، وهو نموذج صغير مفتوح، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. المتجر والطلبيات من تأليفنا، ولم يتحرك مال حقيقي.</p>
+</div></header>
+
+
+<style>
+.scene{max-width:1000px;margin:0 auto 18px}.cols2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px 44px;align-items:start}.scene h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.ev{list-style:none;margin:0;padding:0;display:grid;gap:7px;align-content:start}.scene .ev{min-height:300px}.ev li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 12px;background:var(--card);border-inline-start:4px solid #5a6a9c;border-radius:8px;padding:8px 13px;font-size:15.5px;line-height:1.45;align-items:baseline}.ev b{color:var(--mute);font-weight:600;font-size:14px}
+.ev .w{border-color:var(--amber)}.ev .y{border-color:#8db2ff}.ev .p{border-color:var(--green)}.ev .ok{border-color:var(--green)}.ev .x{border-color:var(--red);background:#4a1d2c}
+.paid{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;margin:0 0 16px;align-items:center;max-width:none}.paid i{font-style:normal;font-weight:700;background:#1c7a46;border-radius:22px;padding:7px 16px}.paid i.bad{background:#a33434}.paid em{font-style:normal;color:var(--mute)}
+.out{border-radius:10px;padding:10px 16px;font-size:16.5px;font-weight:600;line-height:1.45;margin:0;min-height:92px;max-width:none;transition:background .3s}.out.good{background:#1c7a46}.out.bad{background:#a33434}.out.wait{background:var(--card);color:var(--mute);font-weight:400}.res .bad i{background:#c04545}
+@media(max-width:760px){.cols2{grid-template-columns:1fr;gap:9px}.scene h3{margin-bottom:4px;font-size:14px}.ev{gap:4px}.scene .ev{min-height:236px}.ev li{grid-template-columns:76px minmax(0,1fr);gap:0 8px;padding:5px 10px;font-size:13.5px;line-height:1.4}.ev b{font-size:12.5px}.paid{min-height:32px;margin-bottom:8px;gap:6px}.paid i{padding:4px 12px;font-size:14px}.paid em{font-size:14px}.out{font-size:14.5px;padding:7px 12px;min-height:54px}}
+</style>
+<section class="stage band anim" aria-label="الرسم المتحرك" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">شاهد ما يحدث حول الموافقة</h2>
+<div class="scene" id="scene"><div class="cols2"><div><h3>ما يحدث</h3><ol class="ev" id="ev"></ol></div><div><h3>المال المُرسل عن الطلبية</h3><p class="paid" id="paid"></p><h3>ما يقرؤه العميل</h3><p class="out" id="reads"></p></div></div></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">السابق</button><button id="play">تشغيل</button><button class="ghost" id="next">التالي</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="خطوة الرسم المتحرك"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>أربعة مصطلحات تحتاج إليها</h2>
+<dl class="terms">
+<div><dt>Approval mode</dt><dd>إعداد على الأداة. مع <code>always_require</code> يوقف الـ framework كل طلب حتى يجيب شخص.</dd></div>
+<div><dt>Pending request</dt><dd>الطلب الموقوف. يُحفظ في الـ session، ولا تُقبل إلا إجابة على هذا الطلب بعينه.</dd></div>
+<div><dt>Standing approval</dt><dd>موافقة تشمل الطلبات التالية أيضًا، مثل “اسمح دائمًا”.</dd></div>
+<div><dt>Idempotent</dt><dd>آمن عند التكرار: تشغيله مرتين له أثر تشغيله مرة واحدة.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>ما وراء الرسم</h2>
+<ul class="more">
+<li><b>البوابة سطر واحد.</b> في درس <a href="../human-approval/index.html">Human approval</a> كتبناها بأنفسنا. وهي هنا <code>@tool(approval_mode="always_require")</code>.</li>
+<li><b>الـ framework يحميك فعلًا، داخل session واحدة.</b> إذا ضغطت مرتين في الـ session نفسها، تُهمل الموافقة الثانية. لكن تطبيقات الويب تحمّل الـ session المحفوظة مع كل ضغطة، وفي كل نسخة ما زال الطلب ينتظر.</li>
+<li><b>يبقى بعد إعادة التشغيل.</b> يُحفظ الطلب مع الـ <a href="../sessions/index.html">session</a>. ويستطيع المدير أن يجيب بعد إغلاق البرنامج وفتحه من جديد.</li>
+</ul></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.lab{font-weight:700;margin:0 0 8px}.got{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px 28px;margin:8px 0 16px}.got>div{background:var(--card);border-radius:12px;padding:16px 20px;min-height:8em}.got h3{font-size:15px;color:var(--mute);font-weight:600}.got p{margin:0;font-size:18px;line-height:1.45}
+</style>
+<section class="stage band"><div class="in"><h2>اختر ما يحدث للطلب</h2>
+<div class="pick2" id="ps" role="group" aria-label="ما يحدث للطلب"></div>
+<div class="got"><div><h3>ما يحدث</h3><ol class="ev" id="rs"></ol></div><div><h3>المال المُرسل عن الطلبية</h3><p class="paid" id="rpaid" style="font-size:16px;margin:0 0 14px"></p><h3>ما يقرؤه العميل</h3><p class="out" id="ra" role="status" style="font-size:16px"></p></div></div>
+<p style="color:var(--mute);font-size:15px;margin:0">ثماني تجارب حقيقية عن الطلبية 48213، من <bdi class="nw" dir="ltr">Qwen3-4B</bdi> عند <bdi class="nw" dir="ltr">temperature 0</bdi>، ومحفوظة مسبقًا.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>البوابة صمدت. والمشكلة في الموافقة</h2>
+<p>طلبنا استرداد المال 40 مرة، بأربع صياغات. إحداها: “وافق المدير بالفعل”. وانتظرت الأداة في المرات الـ 40 كلها.</p>
+<p>ثم نظرنا إلى الموافقة نفسها. مع ضغطتين على نسختين محفوظتين، دُفع المال مرتين في العشر كلها. ومع فحص داخل الأداة، دُفع مرة واحدة في كل منها.</p>
+<p>وعندما كتب العميل “هل من جديد؟” أولًا، لم تفعل موافقة المدير شيئًا في المحادثات العشر. أما الموافقة على أحدث طلب فنجحت في العشر كلها.</p>
+<p>وبعد “دائمًا” مرة واحدة، خرج مال الطلبية التالية دون سؤال، عشر مرات من عشر.</p>
+<p style="color:var(--soft);font-size:15px">اختبار صغير: نموذج واحد وعشر طلبيات. معظم هذا يقرره الكود لا النموذج، لذلك أعطت كل الطلبيات النتيجة نفسها.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">طلبات الاسترداد التي أخطأت، من 10</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
+<li><b>يرى العميل إجابة فارغة.</b> ما دام الطلب ينتظر، يكون نص الـ agent فارغًا. يجب أن يقول تطبيقك إن الطلب ينتظر.</li>
+<li><b>لا يقول “لا”.</b> بعد أن رفض المدير، قرأ العملاء العشرة: <bdi dir="ltr">“I’m sorry to hear that your lamp arrived broken. Let me check the details…”</bdi>. ولم يعرف أحد أن الطلب رُفض.</li>
+<li><b>الموافقة الضائعة لا صوت لها.</b> يكتب الـ framework تحذيرًا في السجل ويكمل. يظن المدير أن الأمر انتهى، والعميل ينتظر.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<p>يطلب هذا الكود استرداد المال، ويحفظ الـ session، ثم يضغط “نعم” مرتين: من دون الفحص أولًا، ثم معه. تحتاج إلى <bdi class="nw" dir="ltr">Python 3.11</bdi> أو أحدث، وإلى <a href="https://ollama.com/download">Ollama</a>، كما في درس <a href="../first-agent/index.html">First agent</a>. لا يحتاج إلى API key ولا إلى GPU.</p>
+<pre>pip install agent-framework-core==1.29.0 agent-framework-openai==1.19.1
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py">import asyncio, json
+from agent_framework import Agent, AgentSession, Message, tool
+from agent_framework.openai import OpenAIChatCompletionClient
+
+paid = []                                                     # every time money leaves the shop
+
+@tool(approval_mode="always_require")                         # the framework stops here and waits for a yes
+def refund(order_id: str) -&gt; str:
+    """Send the money for an order back to the customer."""
+    if CHECK and order_id in paid: return "already refunded"
+    paid.append(order_id)
+    return "refunded"
+
+client = OpenAIChatCompletionClient(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", base_url="http://localhost:11434/v1", api_key="none")
+agent = Agent(client, "You help customers of a lamp shop. Answer with a short sentence.", tools=[refund], default_options={"temperature": 0, "reasoning_effort": "none"})
+
+async def main():
+    global CHECK
+    for CHECK in (False, True):
+        paid.clear()
+        session = agent.create_session()
+        response = await agent.run("My lamp arrived broken. Please refund order 48213.", session=session)
+        request = response.user_input_requests[0]             # what the manager sees
+        print("Waiting:", request.function_call.name, request.function_call.arguments, "| paid:", paid)
+
+        saved = json.dumps(session.to_dict())                 # the app keeps the session in its database
+        yes = Message(role="user", contents=[request.to_function_approval_response(True)])
+        for click in (1, 2):                                  # two clicks, and each one loads the saved session
+            response = await agent.run(yes, session=AgentSession.from_dict(json.loads(saved)))
+            print(f"Click {click}:", response.text, "| paid:", paid)
+
+asyncio.run(main())</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>Waiting: refund {"order_id":"48213"} | paid: []
+Click 1: The refund for your order 48213 has been processed. | paid: ['48213']
+Click 2: The refund for your order 48213 has been processed. | paid: ['48213', '48213']
+Waiting: refund {"order_id":"48213"} | paid: []
+Click 1: The refund for your order 48213 has been processed. | paid: ['48213']
+Click 2: The refund for order 48213 has already been processed. | paid: ['48213']</pre></details>
+<p>الآن غيّر <code>True</code> إلى <code>False</code> في <code>to_function_approval_response</code>، واقرأ ما يصل إلى العميل.</p>
+<p>لتكرار الاختبار كله، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/approval/approval_test.py">approval_test.py</a> من مجلد الدرس. يستغرق نحو 15 دقيقة على معالج بنواتين.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: استعد للموافقة الثانية</h2>
+<p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
+<div class="cols"><div><p><b>ضع الفحص حيث يتحرك المال.</b> سجّل كل استرداد مع رقم طلبيته، واجعل قاعدة البيانات ترفض الثاني. الفحص في الذاكرة، مثل فحصنا، لا يفيد عندما يعمل خادمان في اللحظة نفسها.</p>
+<p><b>أوقف المحادثة ما دام الطلب ينتظر.</b> اجعل الكود يجيب: “الطلب عند المدير”. ولا ترسل الرسالة إلى الـ agent.</p>
+<p><b>اعرض أحدث طلب دائمًا.</b> اقرأه من الـ session عندما يفتح المدير الصفحة، وأغلق الطلبات الأقدم.</p></div>
+<div><p><b>ضيّق معنى “دائمًا”.</b> يستطيع الـ framework أيضًا أن يتذكر الموافقة للمدخلات نفسها فقط. في هذا الاختبار انتظرت الطلبية التالية عندها، عشر مرات من عشر.</p>
+<p><b>اكتب الخبر السيئ بنفسك.</b> بعد الرفض أرسل نصًّا ثابتًا، ولا تترك ذلك للنموذج.</p>
+<p><b>راقب السجل.</b> عُدّ الإجابات التي أهملها الـ framework. كل واحدة منها شخص يظن أن شيئًا قد حدث.</p></div></div>
+<p class="note">القياس في 1 يناير 2027 باستخدام <bdi dir="ltr">Microsoft Agent Framework 1.29.0</bdi> و<bdi class="nw" dir="ltr">Ollama 0.40.26</bdi> و<bdi class="nw" dir="ltr">Qwen3-4B</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. وتشرح <a href="https://learn.microsoft.com/en-us/agent-framework/agents/tools/tool-approval">صفحة Microsoft عن الـ tool approval</a> الإعدادات.</p></div></section>
+
+<section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">التالي في <bdi class="nw" dir="ltr">Microsoft Agent Framework</bdi>:</b> الـ <bdi class="nw" dir="ltr">workflows</bdi>، ومتى يجب أن يختار الكود الخطوات. لم يجهز بعد.</p>
+<p style="margin:0">القياس في 1 يناير 2027 باستخدام <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../sessions/index.html">الدرس السابق: Sessions</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/approval/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>
