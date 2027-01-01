@@ -98,6 +98,8 @@
 </ul></div></section>
 
 <section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<div class="tabs" role="group" aria-label="المكتبة"><button id="tab-py" aria-pressed="true">Python</button><button id="tab-lc" aria-pressed="false">LangChain</button></div>
+<div id="in-py">
 <p>يقطع هذا الكود الصفحة بطريقتين، ثم يضيف سطرًا ويعُدّ الـ chunks التي تغيرت. يحتاج إلى Python فقط.</p>
 <p><button id="copy">انسخ الكود</button></p>
 <details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py">import re
@@ -149,7 +151,61 @@ by heading: 5 chunks
    '## Opening hours\nThe shop is o' ... 'g to 7 in the evening.'
    after adding one line at the top: 1 of 5 chunks need a new embedding</pre></details>
 <p>الآن غيّر 110 إلى 120. هل ما زال القطع يمر في وسط السعر؟</p>
-<p>في مجلد الدرس أيضًا <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/chunking/size_test.py">size_test.py</a>، واستغرق خمس دقائق ونصفًا على معالج بنواتين، و<a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/chunking/edit_test.py">edit_test.py</a>، ويستغرق بضع ثوانٍ.</p></div></section>
+<p>في مجلد الدرس أيضًا <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/chunking/size_test.py">size_test.py</a>، واستغرق خمس دقائق ونصفًا على معالج بنواتين، و<a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/chunking/edit_test.py">edit_test.py</a>، ويستغرق بضع ثوانٍ.</p></div>
+<div id="in-lc" hidden>
+<p>مقسّمان جاهزان. يفضّل <code>RecursiveCharacterTextSplitter</code> القطع عند الأسطر الفارغة والمسافات، فلا يغيّر السطر المضاف هنا إلا chunk واحدة من 9. لكنه ترك ثلاثة عناوين من دون نصوصها. أما <code>MarkdownHeaderTextSplitter</code> فيُبقي كل جزء مع عنوانه.</p>
+<p>لا يحتاج إلى نموذج ولا إلى API key.</p>
+<pre>pip install langchain-text-splitters==1.2.0</pre>
+<p><button id="copy-lc">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="lc">from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharacterTextSplitter
+
+page = """# Lamp shop guide
+
+## Returns
+You can return a lamp within 45 days of delivery. Keep the box. We send the refund to the same card.
+
+## Repairs
+We repair lamps for free in the first two years. After that, a repair costs 25 euros. Bring the receipt, or a photo of it.
+
+## Delivery
+Standard delivery takes three working days. Express delivery takes one working day and costs 9 euros.
+
+## Opening hours
+The shop is open from Monday to Saturday, from 10 in the morning to 7 in the evening."""
+
+line = "We reviewed this page in December 2026."
+edited = page.replace("guide\n", "guide\n\n" + line + "\n", 1)      # one new line under the title
+
+size = RecursiveCharacterTextSplitter(chunk_size=110, chunk_overlap=0)       # up to 110 characters, and it prefers to cut at an empty line or a space
+heading = MarkdownHeaderTextSplitter([("#", "page"), ("##", "part")], strip_headers=False)
+
+for name, cut in (("up to 110 characters", size.split_text), ("by heading", lambda t: [d.page_content for d in heading.split_text(t)])):
+    before, after = cut(page), cut(edited)
+    new = [c for c in after if c not in before]
+    print(f"\n{name}: {len(before)} chunks")
+    for chunk in before:
+        print("  ", repr(chunk[:30]), "...", repr(chunk[-22:]))
+    print(f"   after adding one line at the top: {len(new)} of {len(after)} chunks need a new embedding")</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>up to 110 characters: 9 chunks
+   '# Lamp shop guide' ... '# Lamp shop guide'
+   '## Returns' ... '## Returns'
+   'You can return a lamp within 4' ... 'fund to the same card.'
+   '## Repairs' ... '## Repairs'
+   'We repair lamps for free in th' ... 'ring the receipt, or a'
+   'photo of it.' ... 'photo of it.'
+   '## Delivery' ... '## Delivery'
+   'Standard delivery takes three ' ... 'day and costs 9 euros.'
+   '## Opening hours\nThe shop is o' ... 'g to 7 in the evening.'
+   after adding one line at the top: 1 of 9 chunks need a new embedding
+
+by heading: 4 chunks
+   '# Lamp shop guide  \n## Returns' ... 'fund to the same card.'
+   '## Repairs\nWe repair lamps for' ... 'ipt, or a photo of it.'
+   '## Delivery\nStandard delivery ' ... 'day and costs 9 euros.'
+   '## Opening hours\nThe shop is o' ... 'g to 7 in the evening.'
+   after adding one line at the top: 2 of 5 chunks need a new embedding</pre></details>
+<p style="color:var(--soft);font-size:15px">شُغّل في 1 يناير 2027 باستخدام <bdi class="nw" dir="ltr">langchain-text-splitters 1.2.0</bdi>. نتائج الاختبار في هذه الصفحة من نسخة Python.</p></div></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: قلّل تكلفة التعديلات</h2>
 <p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>

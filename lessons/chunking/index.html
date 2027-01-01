@@ -97,6 +97,8 @@
 </ul></div></section>
 
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
+<div class="tabs" role="group" aria-label="Library"><button id="tab-py" aria-pressed="true">Python</button><button id="tab-lc" aria-pressed="false">LangChain</button></div>
+<div id="in-py">
 <p>This cuts the page in two ways, then adds a line and counts the chunks that changed. It only needs Python.</p>
 <p><button id="copy">Copy the code</button></p>
 <details class="code"><summary>Show the code and what it prints</summary><pre id="py">import re
@@ -148,7 +150,61 @@ by heading: 5 chunks
    '## Opening hours\nThe shop is o' ... 'g to 7 in the evening.'
    after adding one line at the top: 1 of 5 chunks need a new embedding</pre></details>
 <p>Now change 110 to 120. Does the cut still go through the price?</p>
-<p>The lesson’s folder also has <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/chunking/size_test.py">size_test.py</a>, which took five and a half minutes on 2 CPU cores, and <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/chunking/edit_test.py">edit_test.py</a>, which takes a few seconds.</p></div></section>
+<p>The lesson’s folder also has <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/chunking/size_test.py">size_test.py</a>, which took five and a half minutes on 2 CPU cores, and <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/chunking/edit_test.py">edit_test.py</a>, which takes a few seconds.</p></div>
+<div id="in-lc" hidden>
+<p>Two ready splitters. <code>RecursiveCharacterTextSplitter</code> prefers to cut at empty lines and spaces, so one added line changes only 1 of 9 chunks here. But it left three headings without their text. <code>MarkdownHeaderTextSplitter</code> keeps each part with its heading.</p>
+<p>It needs no model and no API key.</p>
+<pre>pip install langchain-text-splitters==1.2.0</pre>
+<p><button id="copy-lc">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="lc">from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharacterTextSplitter
+
+page = """# Lamp shop guide
+
+## Returns
+You can return a lamp within 45 days of delivery. Keep the box. We send the refund to the same card.
+
+## Repairs
+We repair lamps for free in the first two years. After that, a repair costs 25 euros. Bring the receipt, or a photo of it.
+
+## Delivery
+Standard delivery takes three working days. Express delivery takes one working day and costs 9 euros.
+
+## Opening hours
+The shop is open from Monday to Saturday, from 10 in the morning to 7 in the evening."""
+
+line = "We reviewed this page in December 2026."
+edited = page.replace("guide\n", "guide\n\n" + line + "\n", 1)      # one new line under the title
+
+size = RecursiveCharacterTextSplitter(chunk_size=110, chunk_overlap=0)       # up to 110 characters, and it prefers to cut at an empty line or a space
+heading = MarkdownHeaderTextSplitter([("#", "page"), ("##", "part")], strip_headers=False)
+
+for name, cut in (("up to 110 characters", size.split_text), ("by heading", lambda t: [d.page_content for d in heading.split_text(t)])):
+    before, after = cut(page), cut(edited)
+    new = [c for c in after if c not in before]
+    print(f"\n{name}: {len(before)} chunks")
+    for chunk in before:
+        print("  ", repr(chunk[:30]), "...", repr(chunk[-22:]))
+    print(f"   after adding one line at the top: {len(new)} of {len(after)} chunks need a new embedding")</pre>
+<h3>What it prints</h3>
+<pre>up to 110 characters: 9 chunks
+   '# Lamp shop guide' ... '# Lamp shop guide'
+   '## Returns' ... '## Returns'
+   'You can return a lamp within 4' ... 'fund to the same card.'
+   '## Repairs' ... '## Repairs'
+   'We repair lamps for free in th' ... 'ring the receipt, or a'
+   'photo of it.' ... 'photo of it.'
+   '## Delivery' ... '## Delivery'
+   'Standard delivery takes three ' ... 'day and costs 9 euros.'
+   '## Opening hours\nThe shop is o' ... 'g to 7 in the evening.'
+   after adding one line at the top: 1 of 9 chunks need a new embedding
+
+by heading: 4 chunks
+   '# Lamp shop guide  \n## Returns' ... 'fund to the same card.'
+   '## Repairs\nWe repair lamps for' ... 'ipt, or a photo of it.'
+   '## Delivery\nStandard delivery ' ... 'day and costs 9 euros.'
+   '## Opening hours\nThe shop is o' ... 'g to 7 in the evening.'
+   after adding one line at the top: 2 of 5 chunks need a new embedding</pre></details>
+<p style="color:var(--soft);font-size:15px">Run on 1 January 2027 with langchain-text-splitters 1.2.0. The test results on this page come from the Python version.</p></div></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: make edits cheap</h2>
 <p class="who">For readers who already build with language models.</p>

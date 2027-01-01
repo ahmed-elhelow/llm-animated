@@ -95,6 +95,8 @@
 </ul><p style="color:var(--soft);font-size:15px;margin:22px 0 0">الأرقام من <bdi class="nw" dir="ltr">pgvector 0.8.7</bdi>، مقيسة بالملف <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/filtered-search/filter_test.py">filter_test.py</a>.</p></div></section>
 
 <section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<div class="tabs" role="group" aria-label="المكتبة"><button id="tab-py" aria-pressed="true">Python</button><button id="tab-lc" aria-pressed="false">LangChain</button></div>
+<div id="in-py">
 <p>يوضح هذا الكود الأثر باستخدام 50,000 vector عشوائي. لا يحتاج إلى قاعدة بيانات، وينتهي في بضع ثوانٍ.</p>
 <pre>pip install numpy</pre>
 <p><button id="copy">انسخ الكود</button></p>
@@ -136,7 +138,40 @@ for share in (0.5, 0.1, 0.01, 0.001):
         1.0%     0.5 results             62%                   950
         0.1%     0.0 results             96%                 8,046</pre></details>
 <p>الآن ارفع <code>CANDIDATES</code> إلى 400. أي الفلاتر تحسّنت نتائجها، وأيها لم تتحسن؟</p>
-<p>لاختبار قاعدة بيانات حقيقية، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/filtered-search/filter_test.py">filter_test.py</a> من مجلد الدرس. الأوامر في أول الملف. حساب الـ embeddings استغرق نحو 6 دقائق على معالج بنواتين.</p></div></section>
+<p>لاختبار قاعدة بيانات حقيقية، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/filtered-search/filter_test.py">filter_test.py</a> من مجلد الدرس. الأوامر في أول الملف. حساب الـ embeddings استغرق نحو 6 دقائق على معالج بنواتين.</p></div>
+<div id="in-lc" hidden>
+<p>الأثر نفسه مع 10,000 صف عشوائي. إذا جاء الفلتر بعد البحث، اختفت الصفوف النادرة. وإذا أعطيت الفلتر إلى <code>similarity_search</code>، طبّقه <code>InMemoryVectorStore</code> أولًا. قد تفعل المخازن الأخرى ذلك بطريقة مختلفة، فاختبر المخزن الذي تستخدمه.</p>
+<p>لا يحتاج إلى نموذج ولا إلى قاعدة بيانات ولا إلى API key.</p>
+<pre>pip install langchain-core==1.9.8 numpy</pre>
+<p><button id="copy-lc">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="lc">import random
+from langchain_core.documents import Document
+from langchain_core.embeddings import DeterministicFakeEmbedding
+from langchain_core.vectorstores import InMemoryVectorStore
+
+random.seed(1)
+CANDIDATES, WANT = 40, 10
+SHARES = {"half": 0.5, "tenth": 0.1, "hundredth": 0.01, "thousandth": 0.001}
+
+# 10,000 rows with random vectors. Each row says which filters keep it
+rows = [Document(f"row {i}", metadata={name: random.random() &lt; share for name, share in SHARES.items()}) for i in range(10_000)]
+store = InMemoryVectorStore(DeterministicFakeEmbedding(size=64))
+store.add_documents(rows)
+questions = [f"question {i}" for i in range(20)]
+
+print("filter keeps   40, then filter   came back empty   filter inside the search")
+for name, share in SHARES.items():
+    after = [[d for d in store.similarity_search(q, k=CANDIDATES) if d.metadata[name]][:WANT] for q in questions]
+    inside = [store.similarity_search(q, k=WANT, filter=lambda d: d.metadata[name]) for q in questions]
+    mean = lambda found: sum(map(len, found)) / len(found)
+    print(f"{share:&gt;12.1%}   {mean(after):&gt;7.1f} results   {sum(not a for a in after) / len(after):&gt;15.0%}   {mean(inside):&gt;16.1f} results")</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>filter keeps   40, then filter   came back empty   filter inside the search
+       50.0%      10.0 results                0%               10.0 results
+       10.0%       5.2 results                0%               10.0 results
+        1.0%       0.3 results               65%               10.0 results
+        0.1%       0.1 results               85%               10.0 results</pre></details>
+<p style="color:var(--soft);font-size:15px">شُغّل في 1 يناير 2027 باستخدام <bdi class="nw" dir="ltr">langchain-core 1.9.8</bdi>. نتائج الاختبار في هذه الصفحة من نسخة Python.</p></div></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: اختر الخطة بحسب عدد الصفوف المطابقة</h2>
 <p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>

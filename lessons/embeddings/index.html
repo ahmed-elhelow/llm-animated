@@ -98,6 +98,8 @@
 </ul><p style="color:var(--soft);font-size:15px;margin:22px 0 0">Order scores are middle values too. All three were measured with <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/embeddings/limits_test.py">limits_test.py</a>.</p></div></section>
 
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
+<div class="tabs" role="group" aria-label="Library"><button id="tab-py" aria-pressed="true">Python</button><button id="tab-lc" aria-pressed="false">LangChain</button></div>
+<div id="in-py">
 <p>This is the search from the animation, with all eight pages. The first run downloads the model, about 90 MB. It needs no API key and no GPU.</p>
 <pre>pip install fastembed</pre>
 <p><button id="copy">Copy the code</button></p>
@@ -131,7 +133,44 @@ for score, page in sorted(zip(scores, pages), reverse=True):
 0.06  shared words: 0  Track your delivery
 -0.01  shared words: 0  Opening hours</pre></details>
 <p>Now change the question to something none of these pages can answer, such as “Do you sell gift cards?”. A page still comes first. Look at its score, and decide if you would show it to the customer.</p>
-<p>To repeat the test with bank questions, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/embeddings/search_test.py">search_test.py</a> from the lesson’s folder. It took about a minute on 2 CPU cores.</p></div></section>
+<p>To repeat the test with bank questions, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/embeddings/search_test.py">search_test.py</a> from the lesson’s folder. It took about a minute on 2 CPU cores.</p></div>
+<div id="in-lc" hidden>
+<p>A vector store keeps each text next to its embedding and does the search. <code>InMemoryVectorStore</code> lives in memory, and the stores for real databases are used in the same way. The scores are the same as in the Python version.</p>
+<p>The first run downloads the model from the Python version, about 90 MB. It needs no API key and no GPU.</p>
+<pre>pip install langchain-core==1.9.8 fastembed==0.10.1</pre>
+<p><button id="copy-lc">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="lc">from fastembed import TextEmbedding
+from langchain_core.embeddings import Embeddings
+from langchain_core.vectorstores import InMemoryVectorStore
+
+class FastEmbed(Embeddings):                      # all that LangChain needs from a model: one method for texts, one for a question
+    def __init__(self, name): self.model = TextEmbedding(name)
+    def embed_documents(self, texts): return [v.tolist() for v in self.model.embed(texts)]
+    def embed_query(self, text): return self.embed_documents([text])[0]
+
+pages = ["Refund policy", "Track your delivery", "Reset your password", "Cancel your subscription",
+         "Opening hours", "Change your address", "Report a damaged item", "Contact support"]
+question = "I want my money back"
+
+model = FastEmbed("sentence-transformers/all-MiniLM-L6-v2")
+vector = model.embed_query(question)
+print(len(vector), "numbers, starting with", [round(x, 3) for x in vector[:4]])
+
+store = InMemoryVectorStore(model)                # keeps each text next to its embedding
+store.add_texts(pages)
+for page, score in store.similarity_search_with_score(question, k=len(pages)):
+    print(f"{score:.2f}  {page.page_content}")</pre>
+<h3>What it prints</h3>
+<pre>384 numbers, starting with [-0.059, 0.072, -0.03, -0.013]
+0.52  Refund policy
+0.38  Contact support
+0.37  Cancel your subscription
+0.32  Reset your password
+0.27  Change your address
+0.20  Report a damaged item
+0.06  Track your delivery
+-0.01  Opening hours</pre></details>
+<p style="color:var(--soft);font-size:15px">Run on 1 January 2027 with langchain-core 1.9.8. The test results on this page come from the Python version.</p></div></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: test the model in your users’ language</h2>
 <p class="who">For readers who already build with language models.</p>

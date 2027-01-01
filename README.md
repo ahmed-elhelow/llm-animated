@@ -53,7 +53,7 @@ python3 -m http.server 8000
 ## Folders
 
 - `index.html`: the home page and the list of lessons
-- `lessons/<name>/`: one folder per lesson, with its page, its script and its Python example. The seven Agents lessons have the same example in [LangChain](https://github.com/langchain-ai/langchain) (MIT) too, in the file that ends with `_langchain.py`
+- `lessons/<name>/`: one folder per lesson, with its page, its script and its Python example. The RAG and Agents lessons have the same example in [LangChain](https://github.com/langchain-ai/langchain) (MIT) too, in the file that ends with `_langchain.py`
 - `ar/lessons/<name>/`: the Arabic version of a lesson: its page and its words. It uses the same script as the English one. All 21 lessons and the home page have one
 - `assets/`: the shared look, the animation player and the in-browser tokenizer
 

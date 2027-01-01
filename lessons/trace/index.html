@@ -69,6 +69,8 @@
 <p style="color:var(--soft);margin-bottom:12px">Same, fact in two chunks</p><div class="res" id="r2"></div></div></div></section>
 
 <section class="band"><div class="in"><h2>Run it yourself</h2>
+<div class="tabs" role="group" aria-label="Library"><button id="tab-py" aria-pressed="true">Python</button><button id="tab-lc" aria-pressed="false">LangChain</button></div>
+<div id="in-py">
 <p>This asks about the gift card in both ways and prints every answer. The install takes a few minutes and needs a C++ compiler.</p>
 <pre>pip install llm-smollm2</pre>
 <p><button id="copy">Copy the code</button></p>
@@ -116,7 +118,56 @@ Ask with one chunk alone
   only 3:    A gift card is a type of credit card that can be used to pay for things, but it is not a credit
   only 4:    A gift card is a type of credit card that can be used for various purposes, including a gift card. It is
   only 5:    A gift card is valid for 30 months.</pre></details>
-<p>Then take the fact out of chunk 2 and run it again. To repeat the test with 200 answers, use <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/trace/trace_test.py">trace_test.py</a>, which took 15 minutes on 2 CPU cores.</p></div></section>
+<p>Then take the fact out of chunk 2 and run it again. To repeat the test with 200 answers, use <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/trace/trace_test.py">trace_test.py</a>, which took 15 minutes on 2 CPU cores.</p></div>
+<div id="in-lc" hidden>
+<p><code>batch</code> asks all five questions in one call. This uses Qwen3-4B, a larger model than the Python one. Removing one chunk still hides the cause, because two chunks hold the answer. Asked with one chunk alone, this model says when the answer isn’t there.</p>
+<p>You need Python 3.11 or newer and <a href="https://ollama.com/download">Ollama</a>, a free program that runs models on your computer. The model is about 2.5 GB. It needs no API key and no GPU.</p>
+<pre>pip install langchain==1.7.1 langchain-ollama==1.2.0
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy-lc">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="lc">from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_ollama import ChatOllama
+
+question = "How many months is a gift card valid?"
+chunks = [
+    "Customers have 53 days to ask for a refund. Refunds go back to the original payment card.",
+    "A gift card is valid for 30 months. Standard delivery takes 80 days. A tracking link is sent by email.",
+    "A repair takes 65 weeks. Repairs are done at the main workshop.",
+    "The lamp warranty lasts 23 months. It covers faults, not accidents.",
+    "A gift card is valid for 30 months. Gift cards can be used online and in the shop.",
+]
+
+prompt = ChatPromptTemplate([("system", "Answer the question in one short sentence, using only the passages."),
+                             ("human", "Passages:\n{passages}\n\nQuestion: {question}")])
+answer = prompt | ChatOllama(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", temperature=0, reasoning=False) | StrOutputParser()
+
+def inputs(some): return {"question": question, "passages": "\n".join(f"[{i}] {c}" for i, c in enumerate(some, 1))}
+
+print("All five:", answer.invoke(inputs(chunks)))
+print("\nRemove one chunk, ask again")
+for i, text in enumerate(answer.batch([inputs(chunks[:i] + chunks[i + 1:]) for i in range(5)]), 1):      # batch: many inputs, one call
+    print(f"  without {i}: {text}")
+print("\nAsk with one chunk alone")
+for i, text in enumerate(answer.batch([inputs([c]) for c in chunks]), 1):
+    print(f"  only {i}:    {text}")</pre>
+<h3>What it prints</h3>
+<pre>All five: 30 months.
+
+Remove one chunk, ask again
+  without 1: 30 months.
+  without 2: 30 months.
+  without 3: 30 months.
+  without 4: 30 months.
+  without 5: 30 months.
+
+Ask with one chunk alone
+  only 1:    The passage does not provide information on the validity period of a gift card.
+  only 2:    30 months.
+  only 3:    The passage does not provide information about the validity period of a gift card.
+  only 4:    The passage does not provide information about the validity period of a gift card.
+  only 5:    30 months.</pre></details>
+<p style="color:var(--soft);font-size:15px">Run on 1 January 2027 with LangChain 1.7.1 and Ollama 0.40.26. The test results on this page come from the Python version.</p></div></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: keep what you need to replay the answer</h2>
 <p class="who">For readers who already build with language models.</p>

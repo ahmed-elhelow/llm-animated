@@ -99,6 +99,8 @@
 </ul><p style="color:var(--soft);font-size:15px;margin:22px 0 0">درجات الطلبات قيم وسيطة أيضًا. قيست النقاط الثلاث بالملف <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/embeddings/limits_test.py">limits_test.py</a>.</p></div></section>
 
 <section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<div class="tabs" role="group" aria-label="المكتبة"><button id="tab-py" aria-pressed="true">Python</button><button id="tab-lc" aria-pressed="false">LangChain</button></div>
+<div id="in-py">
 <p>هذا هو البحث الموجود في الرسم، مع الصفحات الثمانية كلها. في أول تشغيل يُحمَّل النموذج، وحجمه نحو 90 ميجابايت. لا تحتاج إلى API key ولا إلى GPU.</p>
 <pre>pip install fastembed</pre>
 <p><button id="copy">انسخ الكود</button></p>
@@ -132,7 +134,44 @@ for score, page in sorted(zip(scores, pages), reverse=True):
 0.06  shared words: 0  Track your delivery
 -0.01  shared words: 0  Opening hours</pre></details>
 <p>الآن غيّر السؤال إلى شيء لا تجيب عنه أي من هذه الصفحات، مثل <bdi class="nw" dir="ltr">“Do you sell gift cards?”</bdi> (هل تبيعون بطاقات هدايا؟). ستأتي صفحة في المركز الأول رغم ذلك. انظر إلى درجتها، وقرّر هل كنت ستعرضها على العميل.</p>
-<p>لتكرار الاختبار على أسئلة البنوك، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/embeddings/search_test.py">search_test.py</a> من مجلد الدرس. استغرق نحو دقيقة على معالج بنواتين.</p></div></section>
+<p>لتكرار الاختبار على أسئلة البنوك، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/embeddings/search_test.py">search_test.py</a> من مجلد الدرس. استغرق نحو دقيقة على معالج بنواتين.</p></div>
+<div id="in-lc" hidden>
+<p>يحتفظ الـ <bdi class="nw" dir="ltr">vector store</bdi> بكل نص بجانب الـ embedding الخاص به، ويقوم بالبحث. يعمل <code>InMemoryVectorStore</code> في الذاكرة، وتُستخدم مخازن قواعد البيانات الحقيقية بالطريقة نفسها. والدرجات هي نفسها في نسخة Python.</p>
+<p>في أول تشغيل يُحمَّل النموذج المستخدم في نسخة Python، وحجمه نحو 90 ميجابايت. لا يحتاج إلى API key ولا إلى GPU.</p>
+<pre>pip install langchain-core==1.9.8 fastembed==0.10.1</pre>
+<p><button id="copy-lc">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="lc">from fastembed import TextEmbedding
+from langchain_core.embeddings import Embeddings
+from langchain_core.vectorstores import InMemoryVectorStore
+
+class FastEmbed(Embeddings):                      # all that LangChain needs from a model: one method for texts, one for a question
+    def __init__(self, name): self.model = TextEmbedding(name)
+    def embed_documents(self, texts): return [v.tolist() for v in self.model.embed(texts)]
+    def embed_query(self, text): return self.embed_documents([text])[0]
+
+pages = ["Refund policy", "Track your delivery", "Reset your password", "Cancel your subscription",
+         "Opening hours", "Change your address", "Report a damaged item", "Contact support"]
+question = "I want my money back"
+
+model = FastEmbed("sentence-transformers/all-MiniLM-L6-v2")
+vector = model.embed_query(question)
+print(len(vector), "numbers, starting with", [round(x, 3) for x in vector[:4]])
+
+store = InMemoryVectorStore(model)                # keeps each text next to its embedding
+store.add_texts(pages)
+for page, score in store.similarity_search_with_score(question, k=len(pages)):
+    print(f"{score:.2f}  {page.page_content}")</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>384 numbers, starting with [-0.059, 0.072, -0.03, -0.013]
+0.52  Refund policy
+0.38  Contact support
+0.37  Cancel your subscription
+0.32  Reset your password
+0.27  Change your address
+0.20  Report a damaged item
+0.06  Track your delivery
+-0.01  Opening hours</pre></details>
+<p style="color:var(--soft);font-size:15px">شُغّل في 1 يناير 2027 باستخدام <bdi class="nw" dir="ltr">langchain-core 1.9.8</bdi>. نتائج الاختبار في هذه الصفحة من نسخة Python.</p></div></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: اختبر النموذج بلغة مستخدميك</h2>
 <p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>

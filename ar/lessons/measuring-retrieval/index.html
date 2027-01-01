@@ -97,6 +97,8 @@
 </ul><p style="color:var(--soft);font-size:15px;margin:22px 0 0">هذه الحدود تضم 95% الوسطى من 10,000 سحبة للبحث بالمعنى، مقيسة بالملف <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/measuring-retrieval/retrieval_test.py">retrieval_test.py</a>.</p></div></section>
 
 <section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<div class="tabs" role="group" aria-label="المكتبة"><button id="tab-py" aria-pressed="true">Python</button><button id="tab-lc" aria-pressed="false">LangChain</button></div>
+<div id="in-py">
 <p>هذا هو الجدول الموجود في الرسم. في أول تشغيل يُحمَّل النموذج، وحجمه نحو 90 ميجابايت. لا يحتاج إلى API key ولا إلى GPU.</p>
 <pre>pip install fastembed</pre>
 <p><button id="copy">انسخ الكود</button></p>
@@ -159,7 +161,79 @@ for k in (1, 3):
 In the first 1: words 3 of 8, meaning 6 of 8
 In the first 3: words 6 of 8, meaning 7 of 8</pre></details>
 <p>الآن ضع مقاطعك وأسئلتك. عشرة أسئلة سألها أشخاص حقيقيون بداية جيدة.</p>
-<p>لتكرار اختبار الـ 1,000 سؤال، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/measuring-retrieval/retrieval_test.py">retrieval_test.py</a> من مجلد الدرس. استغرق 12 دقيقة على معالج بنواتين.</p></div></section>
+<p>لتكرار اختبار الـ 1,000 سؤال، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/measuring-retrieval/retrieval_test.py">retrieval_test.py</a> من مجلد الدرس. استغرق 12 دقيقة على معالج بنواتين.</p></div>
+<div id="in-lc" hidden>
+<p>طريقتا البحث هنا كلتاهما <bdi class="nw" dir="ltr">retriever</bdi>: يدخل سؤال وتخرج مقاطع. لذلك تقيسهما الدالة <code>place</code> نفسها، وتستطيع أن تقيس الـ retriever الخاص بك أيضًا.</p>
+<p>في أول تشغيل يُحمَّل النموذج المستخدم في نسخة Python، وحجمه نحو 90 ميجابايت. لا يحتاج إلى API key ولا إلى GPU.</p>
+<pre>pip install langchain-core==1.9.8 fastembed==0.10.1</pre>
+<p><button id="copy-lc">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="lc">import re
+from fastembed import TextEmbedding
+from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+from langchain_core.runnables import chain
+from langchain_core.vectorstores import InMemoryVectorStore
+
+class FastEmbed(Embeddings):                      # all that LangChain needs from a model: one method for texts, one for a question
+    def __init__(self, name): self.model = TextEmbedding(name)
+    def embed_documents(self, texts): return [v.tolist() for v in self.model.embed(texts)]
+    def embed_query(self, text): return self.embed_documents([text])[0]
+
+passages = [
+    "You can return a lamp within 45 days of delivery. Keep the box.",
+    "A lamp that arrives broken can be returned for free. Send us a photo first.",
+    "We do not take back light bulbs, unless they arrive broken.",
+    "Returns are free in the shop. By post, a return costs 6 euros.",
+    "We repair lamps for free in the first two years. After that, a repair costs 25 euros.",
+    "Refunds go to the same card, about five days after we get the lamp.",
+    "Lamps bought on sale can be changed for another lamp, but we do not refund them.",
+    "Desk lamps take one bulb. Floor lamps take two.",
+]
+# Each question, with the number of the passage that answers it. You write this part by hand
+tests = [
+    ("How much does it cost to return a lamp by post?", 3),
+    ("Can I return a light bulb?", 2),
+    ("Can I return a sale lamp?", 6),
+    ("When do I get my money back?", 5),
+    ("My lamp came in pieces. What now?", 1),
+    ("What does a repair cost in the third year?", 4),
+    ("How many bulbs does a floor lamp need?", 7),
+    ("When does the money reach my card?", 5),
+]
+
+# Two retrievers. Each one takes a question and returns the passages, best first
+words = lambda text: set(re.findall(r"\w+", text.lower()))
+@chain
+def by_words(question):                           # score: how many words they share
+    return [Document(p) for p in sorted(passages, key=lambda p: -len(words(question) &amp; words(p)))]
+
+store = InMemoryVectorStore(FastEmbed("sentence-transformers/all-MiniLM-L6-v2"))
+store.add_texts(passages)
+by_meaning = store.as_retriever(search_kwargs={"k": len(passages)})
+
+def place(retriever, question, right):          # 1 means the right passage came first
+    return [d.page_content for d in retriever.invoke(question)].index(passages[right]) + 1
+
+results = [(q, place(by_words, q, right), place(by_meaning, q, right)) for q, right in tests]
+print("words  meaning")
+for q, w, m in results:
+    print(f"{w:5}  {m:7}   {q}")
+for k in (1, 3):
+    print(f"In the first {k}: words {sum(w &lt;= k for _, w, _ in results)} of {len(tests)}, "
+          f"meaning {sum(m &lt;= k for _, _, m in results)} of {len(tests)}")</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>words  meaning
+    1        5   How much does it cost to return a lamp by post?
+    4        1   Can I return a light bulb?
+    3        3   Can I return a sale lamp?
+    2        1   When do I get my money back?
+    2        1   My lamp came in pieces. What now?
+    1        1   What does a repair cost in the third year?
+    8        1   How many bulbs does a floor lamp need?
+    1        1   When does the money reach my card?
+In the first 1: words 3 of 8, meaning 6 of 8
+In the first 3: words 6 of 8, meaning 7 of 8</pre></details>
+<p style="color:var(--soft);font-size:15px">شُغّل في 1 يناير 2027 باستخدام <bdi class="nw" dir="ltr">langchain-core 1.9.8</bdi>. نتائج الاختبار في هذه الصفحة من نسخة Python.</p></div></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: أسئلتك هي التي تختار الفائز</h2>
 <p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>

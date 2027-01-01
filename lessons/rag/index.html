@@ -94,6 +94,8 @@
 </ul></div></section>
 
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
+<div class="tabs" role="group" aria-label="Library"><button id="tab-py" aria-pressed="true">Python</button><button id="tab-lc" aria-pressed="false">LangChain</button></div>
+<div id="in-py">
 <p>This is the animation as code: search, paste, ask. It needs no API key and no GPU. The install takes a few minutes and needs a C++ compiler, because it builds <code>llama-cpp-python</code>.</p>
 <pre>pip install fastembed llm-smollm2</pre>
 <p><button id="copy">Copy the code</button></p>
@@ -141,7 +143,56 @@ No page:    A repair for a lamp shop can range from $20 to $50, depending on the
 Right page: A repair costs 25 euros after two years.
 Wrong page: A repair can cost 20 euros, and a repair can take 2 years.</pre></details>
 <p>Now put your own text in <code>pages</code> and ask about it. Then ask something your pages don’t cover, and see what the model does.</p>
-<p>To repeat the test with 300 questions, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/rag/rag_test.py">rag_test.py</a> from the lesson’s folder. It took 20 minutes on 2 CPU cores.</p></div></section>
+<p>To repeat the test with 300 questions, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/rag/rag_test.py">rag_test.py</a> from the lesson’s folder. It took 20 minutes on 2 CPU cores.</p></div>
+<div id="in-lc" hidden>
+<p>The same three steps. <code>prompt | model | parser</code> joins them into one chain. This version uses Qwen3-4B, a larger model than the Python one. With the wrong page, it said that the page doesn’t mention the cost. Without a page, it still made up a price.</p>
+<p>You need Python 3.11 or newer and <a href="https://ollama.com/download">Ollama</a>, a free program that runs models on your computer. The model is about 2.5 GB. It needs no API key and no GPU.</p>
+<pre>pip install langchain==1.7.1 langchain-ollama==1.2.0 fastembed==0.10.1
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy-lc">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="lc">from fastembed import TextEmbedding
+from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.vectorstores import InMemoryVectorStore
+from langchain_ollama import ChatOllama
+
+class FastEmbed(Embeddings):                      # all that LangChain needs from a model: one method for texts, one for a question
+    def __init__(self, name): self.model = TextEmbedding(name)
+    def embed_documents(self, texts): return [v.tolist() for v in self.model.embed(texts)]
+    def embed_query(self, text): return self.embed_documents([text])[0]
+
+pages = {
+    "Returns": "You can return a lamp within 45 days of delivery. Keep the box. We send the refund to the same card.",
+    "Delivery": "Standard delivery takes three working days. Express delivery takes one working day and costs 9 euros.",
+    "Repairs": "We repair lamps for free in the first two years. After that, a repair costs 25 euros.",
+    "Opening hours": "The shop is open from Monday to Saturday, from 10 in the morning to 7 in the evening.",
+}
+question = "How much does a repair cost after two years?"
+
+# 1. Search: find the page closest in meaning to the question
+store = InMemoryVectorStore(FastEmbed("sentence-transformers/all-MiniLM-L6-v2"))
+store.add_documents([Document(text, metadata={"title": title}) for title, text in pages.items()])
+found = store.similarity_search_with_score(question, k=4)
+best = found[0][0]
+print("Found:", best.metadata["title"], {d.metadata["title"]: round(s, 2) for d, s in found})
+
+# 2 and 3. Paste the page above the question, then ask the model. The | joins the steps into one chain
+model = ChatOllama(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", temperature=0, reasoning=False)
+shop = "You work for a lamp shop. Answer the question in one short sentence."
+without = ChatPromptTemplate([("system", shop), ("human", "Question: {question}")]) | model | StrOutputParser()
+with_page = ChatPromptTemplate([("system", shop + " Use only the page."), ("human", "Page: {page}\n\nQuestion: {question}")]) | model | StrOutputParser()
+
+print("No page:   ", without.invoke({"question": question}))
+print("Right page:", with_page.invoke({"question": question, "page": best.page_content}))
+print("Wrong page:", with_page.invoke({"question": question, "page": pages["Delivery"]}))</pre>
+<h3>What it prints</h3>
+<pre>Found: Repairs {'Repairs': 0.65, 'Returns': 0.2, 'Delivery': 0.16, 'Opening hours': 0.02}
+No page:    The repair cost after two years is $150.
+Right page: 25 euros.
+Wrong page: The page does not mention the cost of a repair after two years.</pre></details>
+<p style="color:var(--soft);font-size:15px">Run on 1 January 2027 with LangChain 1.7.1 and Ollama 0.40.26. The test results on this page come from the Python version.</p></div></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: score the search and the answer separately</h2>
 <p class="who">For readers who already build with language models.</p>

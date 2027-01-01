@@ -94,6 +94,8 @@
 </ul><p style="color:var(--soft);font-size:15px;margin:22px 0 0">Numbers from pgvector 0.8.7, measured with <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/filtered-search/filter_test.py">filter_test.py</a>.</p></div></section>
 
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
+<div class="tabs" role="group" aria-label="Library"><button id="tab-py" aria-pressed="true">Python</button><button id="tab-lc" aria-pressed="false">LangChain</button></div>
+<div id="in-py">
 <p>This shows the effect with 50,000 random vectors. It needs no database and finishes in a few seconds.</p>
 <pre>pip install numpy</pre>
 <p><button id="copy">Copy the code</button></p>
@@ -135,7 +137,40 @@ for share in (0.5, 0.1, 0.01, 0.001):
         1.0%     0.5 results             62%                   950
         0.1%     0.0 results             96%                 8,046</pre></details>
 <p>Now raise <code>CANDIDATES</code> to 400. Which filters are fixed, and which are not?</p>
-<p>To test a real database, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/filtered-search/filter_test.py">filter_test.py</a> from the lesson’s folder. The commands are at the top of the file. Making the embeddings took about 6 minutes on 2 CPU cores.</p></div></section>
+<p>To test a real database, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/filtered-search/filter_test.py">filter_test.py</a> from the lesson’s folder. The commands are at the top of the file. Making the embeddings took about 6 minutes on 2 CPU cores.</p></div>
+<div id="in-lc" hidden>
+<p>The same effect with 10,000 random rows. Filter after the search, and rare rows disappear. Give the filter to <code>similarity_search</code>, and <code>InMemoryVectorStore</code> applies it first. Other stores may do it in another way, so test yours.</p>
+<p>It needs no model, no database and no API key.</p>
+<pre>pip install langchain-core==1.9.8 numpy</pre>
+<p><button id="copy-lc">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="lc">import random
+from langchain_core.documents import Document
+from langchain_core.embeddings import DeterministicFakeEmbedding
+from langchain_core.vectorstores import InMemoryVectorStore
+
+random.seed(1)
+CANDIDATES, WANT = 40, 10
+SHARES = {"half": 0.5, "tenth": 0.1, "hundredth": 0.01, "thousandth": 0.001}
+
+# 10,000 rows with random vectors. Each row says which filters keep it
+rows = [Document(f"row {i}", metadata={name: random.random() &lt; share for name, share in SHARES.items()}) for i in range(10_000)]
+store = InMemoryVectorStore(DeterministicFakeEmbedding(size=64))
+store.add_documents(rows)
+questions = [f"question {i}" for i in range(20)]
+
+print("filter keeps   40, then filter   came back empty   filter inside the search")
+for name, share in SHARES.items():
+    after = [[d for d in store.similarity_search(q, k=CANDIDATES) if d.metadata[name]][:WANT] for q in questions]
+    inside = [store.similarity_search(q, k=WANT, filter=lambda d: d.metadata[name]) for q in questions]
+    mean = lambda found: sum(map(len, found)) / len(found)
+    print(f"{share:&gt;12.1%}   {mean(after):&gt;7.1f} results   {sum(not a for a in after) / len(after):&gt;15.0%}   {mean(inside):&gt;16.1f} results")</pre>
+<h3>What it prints</h3>
+<pre>filter keeps   40, then filter   came back empty   filter inside the search
+       50.0%      10.0 results                0%               10.0 results
+       10.0%       5.2 results                0%               10.0 results
+        1.0%       0.3 results               65%               10.0 results
+        0.1%       0.1 results               85%               10.0 results</pre></details>
+<p style="color:var(--soft);font-size:15px">Run on 1 January 2027 with langchain-core 1.9.8. The test results on this page come from the Python version.</p></div></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: pick the plan by how rare the filter is</h2>
 <p class="who">For readers who already build with language models.</p>
