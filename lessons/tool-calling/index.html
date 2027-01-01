@@ -94,6 +94,8 @@
 </ul></div></section>
 
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
+<div class="tabs" role="group" aria-label="Library"><button id="tab-py" aria-pressed="true">Python</button><button id="tab-lc" aria-pressed="false">LangChain</button></div>
+<div id="in-py">
 <p>This is the animation as code. The first run downloads the model, about 1 GB. It needs no API key and no GPU. The install takes a few minutes and needs a C++ compiler, because it builds <code>llama-cpp-python</code>.</p>
 <pre>pip install llama-cpp-python huggingface_hub</pre>
 <p><button id="copy">Copy the code</button></p>
@@ -152,7 +154,61 @@ Customer: Where is my order?
 Model:    {"tool": "order_status", "input": "11111"}
 Code:     not run. Ask the customer for the missing part.</pre></details>
 <p>Now add a tool of your own: one more dictionary, one more line in <code>system</code>, and one more example.</p>
-<p>To repeat the test with 120 messages, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/tool-calling/tool_test.py">tool_test.py</a> from the lesson’s folder. It takes about 20 minutes on 2 CPU cores.</p></div></section>
+<p>To repeat the test with 120 messages, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/tool-calling/tool_test.py">tool_test.py</a> from the lesson’s folder. It takes about 20 minutes on 2 CPU cores.</p></div>
+<div id="in-lc" hidden>
+<p><code>bind_tools</code> sends the descriptions of your tools with each message. Checking the request and running the tool is still your code’s job. This version uses Qwen3-4B, a larger model than the Python one. When the order number was missing, it asked for it by itself.</p>
+<p>You need Python 3.11 or newer and <a href="https://ollama.com/download">Ollama</a>, a free program that runs models on your computer. The model is about 2.5 GB. It needs no API key and no GPU.</p>
+<pre>pip install langchain==1.7.1 langchain-ollama==1.2.0
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy-lc">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="lc">from langchain.tools import tool
+from langchain_ollama import ChatOllama
+
+# The shop's own code. The model never sees it and can't run it
+orders = {"48213": "shipped on Monday", "77120": "still being packed"}
+hours = {"Monday": "10:00 to 19:00", "Sunday": "closed"}
+
+@tool
+def order_status(order_id: str) -&gt; str:
+    """Get the status of an order."""
+    return orders.get(order_id, "not found")
+
+@tool
+def opening_hours(day: str) -&gt; str:
+    """Get the opening hours for a day of the week."""
+    return hours.get(day, "not found")
+
+tools = {"order_status": order_status, "opening_hours": opening_hours}
+model = ChatOllama(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", temperature=0, reasoning=False)
+with_tools = model.bind_tools(list(tools.values()))          # sends the names, descriptions and inputs with each message
+system = ("system", "You help customers of a lamp shop. Answer in one short sentence.")
+
+for message in ["Where is my order 77120?", "Where is my order?"]:
+    print("\nCustomer:", message)
+    # 1. The model writes a request. Nothing has run yet
+    reply = with_tools.invoke([system, ("human", message)])
+    if not reply.tool_calls:
+        print("Model:    no request.", reply.content)
+        continue
+    call = reply.tool_calls[0]
+    print("Model:   ", call["name"], call["args"])
+    # 2. The code checks it: every value must be in the customer's message
+    if not all(str(v) in message for v in call["args"].values()):
+        print("Code:     not run. Ask the customer for the missing part.")
+        continue
+    # 3. The code runs it, and 4. the model writes the answer from the result
+    result = tools[call["name"]].invoke(call)
+    print("Code:    ", result.content)
+    print("Answer:  ", with_tools.invoke([system, ("human", message), reply, result]).content)</pre>
+<h3>What it prints</h3>
+<pre>Customer: Where is my order 77120?
+Model:    order_status {'order_id': '77120'}
+Code:     still being packed
+Answer:   Your order 77120 is still being packed.
+
+Customer: Where is my order?
+Model:    no request. I need the order ID to check the status of your order.</pre></details>
+<p style="color:var(--soft);font-size:15px">Run on 1 January 2027 with LangChain 1.7.1 and Ollama 0.40.26. The test results on this page come from the Python version.</p></div></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: let it say no, then count what it refuses</h2>
 <p class="who">For readers who already build with language models.</p>

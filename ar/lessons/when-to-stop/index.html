@@ -92,6 +92,8 @@
 </ul></div></section>
 
 <section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<div class="tabs" role="group" aria-label="المكتبة"><button id="tab-py" aria-pressed="true">Python</button><button id="tab-lc" aria-pressed="false">LangChain</button></div>
+<div id="in-py">
 <p>هذا هو الرسم في صورة كود، وفيه الحدّان. في أول تشغيل يُحمَّل النموذج، وحجمه نحو 2.5 جيجابايت، ويحتاج إلى نحو 6 جيجابايت من الذاكرة. لا يحتاج إلى API key ولا إلى GPU. يستغرق التثبيت بضع دقائق ويحتاج إلى <bdi class="nw" dir="ltr">C++ compiler</bdi>، لأنه يبني <code>llama-cpp-python</code>.</p>
 <pre>pip install llama-cpp-python huggingface_hub</pre>
 <p><button id="copy">انسخ الكود</button></p>
@@ -144,7 +146,48 @@ Step 4: find_shop(Luna desk lamp) = error: the service is busy, try again
 Stopped by the code: the same request failed 3 times
 Answer: I could not find the shop that has the Luna desk lamp in stock, but the lamp from order 48213 is the Luna desk lamp.</pre></details>
 <p>الآن غيّر الخطأ في <code>find_shop</code> إلى <bdi class="nw" dir="ltr">“error: timeout”</bdi>، ولاحظ من ينهي الـ loop.</p>
-<p>لتكرار الاختبار، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/when-to-stop/stop_test.py">stop_test.py</a> من مجلد الدرس. يستغرق نحو 35 دقيقة على معالج بنواتين، و15 دقيقة أخرى للتجربة التي بلا حد.</p></div></section>
+<p>لتكرار الاختبار، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/when-to-stop/stop_test.py">stop_test.py</a> من مجلد الدرس. يستغرق نحو 35 دقيقة على معالج بنواتين، و15 دقيقة أخرى للتجربة التي بلا حد.</p></div>
+<div id="in-lc" hidden>
+<p>الحدّان جاهزان: <code>ToolCallLimitMiddleware</code> لأداة واحدة، و<code>ModelCallLimitMiddleware</code> للتجربة كلها. هنا مُنع الطلب الثالث. ردت الأداة بألا يستدعيها مرة أخرى، فكتب النموذج إلى العميل.</p>
+<p>تحتاج إلى <bdi class="nw" dir="ltr">Python 3.11</bdi> أو أحدث، وإلى <a href="https://ollama.com/download">Ollama</a>، وهو برنامج مجاني يشغّل النماذج على جهازك. حجم النموذج نحو 2.5 جيجابايت. لا يحتاج إلى API key ولا إلى GPU.</p>
+<pre>pip install langchain==1.7.1 langchain-ollama==1.2.0
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy-lc">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="lc">from langchain.agents import create_agent
+from langchain.agents.middleware import ModelCallLimitMiddleware, ToolCallLimitMiddleware
+from langchain.tools import tool
+from langchain_ollama import ChatOllama
+
+@tool
+def get_order(order_id: str) -&gt; str:
+    """Get the lamp in an order."""
+    return {"48213": "Luna desk lamp"}.get(order_id, "not found")
+
+@tool
+def find_shop(lamp: str) -&gt; str:
+    """Find the shop that has a lamp in stock."""
+    return "error: the service is busy, call this tool again"      # broken today
+
+agent = create_agent(
+    ChatOllama(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", temperature=0, reasoning=False),
+    tools=[get_order, find_shop],
+    system_prompt="You help customers of a lamp shop. Keep using the tools until you know the answer. Only then write to the customer, in one short sentence.",
+    middleware=[ToolCallLimitMiddleware(tool_name="find_shop", run_limit=2),      # find_shop runs 2 times at most
+                ModelCallLimitMiddleware(run_limit=8)])                           # and the whole run ends after 8 calls to the model
+
+messages = agent.invoke({"messages": [("human", "Which shop has the lamp from order 48213 in stock?")]})["messages"]
+
+calls = {c["id"]: c for m in messages if m.type == "ai" for c in m.tool_calls}
+for step, m in enumerate((m for m in messages if m.type == "tool"), 1):
+    print(f"Step {step}: {m.name}({', '.join(calls[m.tool_call_id]['args'].values())}) = {m.content}")
+print("Answer:", messages[-1].content)</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>Step 1: get_order(48213) = Luna desk lamp
+Step 2: find_shop(Luna desk lamp) = error: the service is busy, call this tool again
+Step 3: find_shop(Luna desk lamp) = error: the service is busy, call this tool again
+Step 4: find_shop(Luna desk lamp) = Tool call limit exceeded. Do not call 'find_shop' again.
+Answer: The shop that has the Luna desk lamp in stock is currently unavailable. Please try again later.</pre></details>
+<p style="color:var(--soft);font-size:15px">شُغّل في 1 يناير 2027 باستخدام <bdi class="nw" dir="ltr">LangChain 1.7.1</bdi> و<bdi class="nw" dir="ltr">Ollama 0.40.26</bdi>. نتائج الاختبار في هذه الصفحة من نسخة Python.</p></div></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: الأداة تعيد المحاولة، والكود يوقف</h2>
 <p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>

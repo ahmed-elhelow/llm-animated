@@ -96,6 +96,8 @@
 </ul></div></section>
 
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
+<div class="tabs" role="group" aria-label="Library"><button id="tab-py" aria-pressed="true">Python</button><button id="tab-lc" aria-pressed="false">LangChain</button></div>
+<div id="in-py">
 <p>This runs two orders, before and after a better error, and names the first wrong step. The first run downloads the model, about 2.5 GB, and needs about 6 GB of memory. It needs no API key and no GPU. The install takes a few minutes and needs a C++ compiler, because it builds <code>llama-cpp-python</code>.</p>
 <pre>pip install llama-cpp-python huggingface_hub</pre>
 <p><button id="copy">Copy the code</button></p>
@@ -148,7 +150,64 @@ After
   answer ok    | first wrong step: none | You can come until 18:00 today.
   answer ok    | first wrong step: step 2 was ('find_shop', 'Vega'), not ('find_shop', 'Vega ceiling lamp') | You can come until 17:30.</pre></details>
 <p>Now add a case of your own, with the steps it needs, and see if it passes.</p>
-<p>To repeat the whole test, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/testing-agents/agent_test.py">agent_test.py</a> from the lesson’s folder. It takes about 50 minutes on 2 CPU cores.</p></div></section>
+<p>To repeat the whole test, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/testing-agents/agent_test.py">agent_test.py</a> from the lesson’s folder. It takes about 50 minutes on 2 CPU cores.</p></div>
+<div id="in-lc" hidden>
+<p>The same check finds another mistake here. With short instructions, the agent stopped after step 1. Longer instructions repaired both cases.</p>
+<p>You need Python 3.11 or newer and <a href="https://ollama.com/download">Ollama</a>, a free program that runs models on your computer. The model is about 2.5 GB. It needs no API key and no GPU.</p>
+<pre>pip install langchain==1.7.1 langchain-ollama==1.2.0
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy-lc">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="lc">from langchain.agents import create_agent
+from langchain.tools import tool
+from langchain_ollama import ChatOllama
+
+orders = {"48213": "Luna desk lamp", "65008": "Vega ceiling lamp"}
+shops = {"Luna desk lamp": "Harbour Street", "Vega ceiling lamp": "Station Road"}
+hours = {"Harbour Street": "10:00 to 18:00", "Station Road": "9:00 to 17:30"}
+
+@tool
+def get_order(order_id: str) -&gt; str:
+    """Get the lamp in an order."""
+    return orders.get(order_id, "not found")
+
+@tool
+def find_shop(lamp: str) -&gt; str:
+    """Find the shop that has a lamp in stock."""
+    return shops.get(lamp, "not found")
+
+@tool
+def opening_hours(shop: str) -&gt; str:
+    """Get the opening hours of a shop."""
+    return hours.get(shop, "not found")
+
+model = ChatOllama(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", temperature=0, reasoning=False)
+
+def run(question, instructions):
+    """One run of the agent. Every step is in its messages."""
+    agent = create_agent(model, tools=[get_order, find_shop, opening_hours], system_prompt=instructions)
+    messages = agent.invoke({"messages": [("human", question)]})["messages"]
+    return [(c["name"], *c["args"].values()) for m in messages if m.type == "ai" for c in m.tool_calls], messages[-1].content
+
+# The test set: a question, the steps it needs, and words that a right answer must have
+question = "I want to buy the lamp from order {} again today. Until what time can I come?"
+cases = [(question.format(o), [("get_order", o), ("find_shop", orders[o]), ("opening_hours", shops[orders[o]])], hours[shops[orders[o]]][-5:]) for o in orders]
+
+for name, instructions in [("Before", "You help customers of a lamp shop. Answer with a short sentence."),
+                           ("After", "You help customers of a lamp shop. Keep using the tools until you know the answer. Only then write to the customer, in one short sentence.")]:
+    print(name)
+    for text, expected, must_have in cases:
+        steps, answer = run(text, instructions)
+        # the first step that isn't the expected one
+        wrong = next((f"step {i + 1} was {s}, not {e}" for i, (s, e) in enumerate(zip(steps + [None] * 3, expected)) if s != e), "none")
+        print("  answer", "ok   " if must_have in answer else "WRONG", "| first wrong step:", wrong, "|", answer)</pre>
+<h3>What it prints</h3>
+<pre>Before
+  answer WRONG | first wrong step: step 2 was None, not ('find_shop', 'Luna desk lamp') | I need to find the shop that has the Luna desk lamp in stock to check the opening hours.
+  answer WRONG | first wrong step: step 2 was None, not ('find_shop', 'Vega ceiling lamp') | I need to find the shop that has the Vega ceiling lamp in stock to check the opening hours.
+After
+  answer ok    | first wrong step: none | You can come until 18:00 today to buy the lamp from order 48213.
+  answer ok    | first wrong step: none | You can come until 17:30 to buy the Vega ceiling lamp from Station Road.</pre></details>
+<p style="color:var(--soft);font-size:15px">Run on 1 January 2027 with LangChain 1.7.1 and Ollama 0.40.26. The test results on this page come from the Python version.</p></div></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: compare case by case</h2>
 <p class="who">For readers who already build with language models.</p>

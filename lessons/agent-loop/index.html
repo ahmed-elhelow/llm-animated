@@ -92,6 +92,8 @@
 </ul></div></section>
 
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
+<div class="tabs" role="group" aria-label="Library"><button id="tab-py" aria-pressed="true">Python</button><button id="tab-lc" aria-pressed="false">LangChain</button></div>
+<div id="in-py">
 <p>This is the animation as code. The first run downloads the model, about 2.5 GB, and needs about 6 GB of memory. It needs no API key and no GPU. The install takes a few minutes and needs a C++ compiler, because it builds <code>llama-cpp-python</code>.</p>
 <pre>pip install llama-cpp-python huggingface_hub</pre>
 <p><button id="copy">Copy the code</button></p>
@@ -133,7 +135,55 @@ Step 2: find_shop(Luna desk lamp) = Harbour Street
 Step 3: opening_hours(Harbour Street) = 10:00 to 18:00
 Answer: You can come until 18:00 today.</pre></details>
 <p>Now ask about order 77120. Then ask only “Which lamp is in order 77120?”, and count the steps.</p>
-<p>To repeat the test with 60 questions, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/agent-loop/loop_test.py">loop_test.py</a> from the lesson’s folder. It takes about 30 minutes for Qwen3-4B and 11 for SmolLM2-1.7B on 2 CPU cores.</p></div></section>
+<p>To repeat the test with 60 questions, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/agent-loop/loop_test.py">loop_test.py</a> from the lesson’s folder. It takes about 30 minutes for Qwen3-4B and 11 for SmolLM2-1.7B on 2 CPU cores.</p></div>
+<div id="in-lc" hidden>
+<p><code>create_agent</code> has the whole loop inside. You give it the tools and the instructions, and every step is in the messages it returns.</p>
+<p>You need Python 3.11 or newer and <a href="https://ollama.com/download">Ollama</a>, a free program that runs models on your computer. The model is about 2.5 GB. It needs no API key and no GPU.</p>
+<pre>pip install langchain==1.7.1 langchain-ollama==1.2.0
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy-lc">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="lc">from langchain.agents import create_agent
+from langchain.tools import tool
+from langchain_ollama import ChatOllama
+
+# The shop's data. Each tool can look in one table only
+ORDERS = {"48213": "Luna desk lamp", "77120": "Oslo floor lamp"}
+SHOPS = {"Luna desk lamp": "Harbour Street", "Oslo floor lamp": "Station Road"}
+HOURS = {"Harbour Street": "10:00 to 18:00", "Station Road": "9:00 to 17:30"}
+
+@tool
+def get_order(order_id: str) -&gt; str:
+    """Get the lamp in an order."""
+    return ORDERS.get(order_id, "not found")
+
+@tool
+def find_shop(lamp: str) -&gt; str:
+    """Find the shop that has a lamp in stock."""
+    return SHOPS.get(lamp, "not found")
+
+@tool
+def opening_hours(shop: str) -&gt; str:
+    """Get the opening hours of a shop."""
+    return HOURS.get(shop, "not found")
+
+agent = create_agent(                                        # the loop is inside
+    ChatOllama(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", temperature=0, reasoning=False),
+    tools=[get_order, find_shop, opening_hours],
+    system_prompt="You help customers of a lamp shop. Keep using the tools until you know the answer. Only then write to the customer, in one short sentence.")
+
+question = "I want to buy the lamp from order 48213 again today. Until what time can I come?"
+messages = agent.invoke({"messages": [("human", question)]})["messages"]
+
+calls = {c["id"]: c for m in messages if m.type == "ai" for c in m.tool_calls}
+for step, m in enumerate((m for m in messages if m.type == "tool"), 1):
+    print(f"Step {step}: {m.name}({', '.join(calls[m.tool_call_id]['args'].values())}) = {m.content}")
+print("Answer:", messages[-1].content)</pre>
+<h3>What it prints</h3>
+<pre>Step 1: get_order(48213) = Luna desk lamp
+Step 2: find_shop(Luna desk lamp) = Harbour Street
+Step 3: opening_hours(Harbour Street) = 10:00 to 18:00
+Answer: You can come until 18:00 today.</pre></details>
+<p style="color:var(--soft);font-size:15px">Run on 1 January 2027 with LangChain 1.7.1 and Ollama 0.40.26. The test results on this page come from the Python version.</p></div></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: count steps, not questions</h2>
 <p class="who">For readers who already build with language models.</p>

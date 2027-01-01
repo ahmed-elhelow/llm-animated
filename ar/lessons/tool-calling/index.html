@@ -95,6 +95,8 @@
 </ul></div></section>
 
 <section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<div class="tabs" role="group" aria-label="المكتبة"><button id="tab-py" aria-pressed="true">Python</button><button id="tab-lc" aria-pressed="false">LangChain</button></div>
+<div id="in-py">
 <p>هذا هو الرسم في صورة كود. في أول تشغيل يُحمَّل النموذج، وحجمه نحو 1 جيجابايت. لا يحتاج إلى API key ولا إلى GPU. يستغرق التثبيت بضع دقائق ويحتاج إلى <bdi class="nw" dir="ltr">C++ compiler</bdi>، لأنه يبني <code>llama-cpp-python</code>.</p>
 <pre>pip install llama-cpp-python huggingface_hub</pre>
 <p><button id="copy">انسخ الكود</button></p>
@@ -153,7 +155,61 @@ Customer: Where is my order?
 Model:    {"tool": "order_status", "input": "11111"}
 Code:     not run. Ask the customer for the missing part.</pre></details>
 <p>الآن أضف أداة من عندك: dictionary جديد، وسطر جديد في <code>system</code>، ومثال جديد.</p>
-<p>لتكرار اختبار الـ 120 رسالة، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/tool-calling/tool_test.py">tool_test.py</a> من مجلد الدرس. يستغرق نحو 20 دقيقة على معالج بنواتين.</p></div></section>
+<p>لتكرار اختبار الـ 120 رسالة، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/tool-calling/tool_test.py">tool_test.py</a> من مجلد الدرس. يستغرق نحو 20 دقيقة على معالج بنواتين.</p></div>
+<div id="in-lc" hidden>
+<p>يرسل <code>bind_tools</code> وصف أدواتك مع كل رسالة. أما فحص الطلب وتشغيل الأداة فما زالا مهمة الكود. تستخدم هذه النسخة <bdi class="nw" dir="ltr">Qwen3-4B</bdi>، وهو نموذج أكبر من نموذج نسخة Python. وعندما نقص رقم الطلبية، سأل عنه بنفسه.</p>
+<p>تحتاج إلى <bdi class="nw" dir="ltr">Python 3.11</bdi> أو أحدث، وإلى <a href="https://ollama.com/download">Ollama</a>، وهو برنامج مجاني يشغّل النماذج على جهازك. حجم النموذج نحو 2.5 جيجابايت. لا يحتاج إلى API key ولا إلى GPU.</p>
+<pre>pip install langchain==1.7.1 langchain-ollama==1.2.0
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy-lc">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="lc">from langchain.tools import tool
+from langchain_ollama import ChatOllama
+
+# The shop's own code. The model never sees it and can't run it
+orders = {"48213": "shipped on Monday", "77120": "still being packed"}
+hours = {"Monday": "10:00 to 19:00", "Sunday": "closed"}
+
+@tool
+def order_status(order_id: str) -&gt; str:
+    """Get the status of an order."""
+    return orders.get(order_id, "not found")
+
+@tool
+def opening_hours(day: str) -&gt; str:
+    """Get the opening hours for a day of the week."""
+    return hours.get(day, "not found")
+
+tools = {"order_status": order_status, "opening_hours": opening_hours}
+model = ChatOllama(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", temperature=0, reasoning=False)
+with_tools = model.bind_tools(list(tools.values()))          # sends the names, descriptions and inputs with each message
+system = ("system", "You help customers of a lamp shop. Answer in one short sentence.")
+
+for message in ["Where is my order 77120?", "Where is my order?"]:
+    print("\nCustomer:", message)
+    # 1. The model writes a request. Nothing has run yet
+    reply = with_tools.invoke([system, ("human", message)])
+    if not reply.tool_calls:
+        print("Model:    no request.", reply.content)
+        continue
+    call = reply.tool_calls[0]
+    print("Model:   ", call["name"], call["args"])
+    # 2. The code checks it: every value must be in the customer's message
+    if not all(str(v) in message for v in call["args"].values()):
+        print("Code:     not run. Ask the customer for the missing part.")
+        continue
+    # 3. The code runs it, and 4. the model writes the answer from the result
+    result = tools[call["name"]].invoke(call)
+    print("Code:    ", result.content)
+    print("Answer:  ", with_tools.invoke([system, ("human", message), reply, result]).content)</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>Customer: Where is my order 77120?
+Model:    order_status {'order_id': '77120'}
+Code:     still being packed
+Answer:   Your order 77120 is still being packed.
+
+Customer: Where is my order?
+Model:    no request. I need the order ID to check the status of your order.</pre></details>
+<p style="color:var(--soft);font-size:15px">شُغّل في 1 يناير 2027 باستخدام <bdi class="nw" dir="ltr">LangChain 1.7.1</bdi> و<bdi class="nw" dir="ltr">Ollama 0.40.26</bdi>. نتائج الاختبار في هذه الصفحة من نسخة Python.</p></div></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: اسمح له بأن يقول لا، ثم احسب ما يرفضه</h2>
 <p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>

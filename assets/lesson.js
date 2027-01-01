@@ -7,11 +7,18 @@ const UI = document.documentElement.lang === 'ar'
 const tr = (s, ...v) => ((window.lessonWords || {})[s] || s).replace(/\{(\d)\}/g, (_, i) => v[i]);
 const chips = (el, list) => list.forEach(t => { const i = document.createElement('i'); i.textContent = t; el.append(i); });
 
-if ($('copy')) $('copy').onclick = async () => {
-  try { await navigator.clipboard.writeText($('py').textContent); $('copy').textContent = UI.copied; }
-  catch { $('copy').textContent = UI.select; }
-  setTimeout(() => $('copy').textContent = UI.copy, 2000);
+for (const [button, code] of [['copy', 'py'], ['copy-lc', 'lc']]) if ($(button)) $(button).onclick = async () => {
+  try { await navigator.clipboard.writeText($(code).textContent); $(button).textContent = UI.copied; }
+  catch { $(button).textContent = UI.select; }
+  setTimeout(() => $(button).textContent = UI.copy, 2000);
 };
+
+// Python or LangChain: some lessons show their code in both. The choice is kept for the next lesson
+if ($('tab-lc')) {
+  const choose = lib => ['py', 'lc'].forEach(x => { $('in-' + x).hidden = x !== lib; $('tab-' + x).setAttribute('aria-pressed', x === lib); });
+  ['py', 'lc'].forEach(x => $('tab-' + x).onclick = () => { choose(x); try { localStorage.setItem('library', x); } catch {} });
+  try { if (localStorage.getItem('library') === 'lc') choose('lc'); } catch {}
+}
 
 // Each question: { q: question, o: options, a: index of the right one, y: why }
 function makeQuiz(quiz) {

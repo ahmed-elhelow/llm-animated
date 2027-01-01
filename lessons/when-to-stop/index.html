@@ -91,6 +91,8 @@
 </ul></div></section>
 
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
+<div class="tabs" role="group" aria-label="Library"><button id="tab-py" aria-pressed="true">Python</button><button id="tab-lc" aria-pressed="false">LangChain</button></div>
+<div id="in-py">
 <p>This is the animation as code, with both limits in it. The first run downloads the model, about 2.5 GB, and needs about 6 GB of memory. It needs no API key and no GPU. The install takes a few minutes and needs a C++ compiler, because it builds <code>llama-cpp-python</code>.</p>
 <pre>pip install llama-cpp-python huggingface_hub</pre>
 <p><button id="copy">Copy the code</button></p>
@@ -143,7 +145,48 @@ Step 4: find_shop(Luna desk lamp) = error: the service is busy, try again
 Stopped by the code: the same request failed 3 times
 Answer: I could not find the shop that has the Luna desk lamp in stock, but the lamp from order 48213 is the Luna desk lamp.</pre></details>
 <p>Now change the error in <code>find_shop</code> to “error: timeout”, and see who ends the loop.</p>
-<p>To repeat the test, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/when-to-stop/stop_test.py">stop_test.py</a> from the lesson’s folder. It takes about 35 minutes on 2 CPU cores, and 15 more for the run without a limit.</p></div></section>
+<p>To repeat the test, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/when-to-stop/stop_test.py">stop_test.py</a> from the lesson’s folder. It takes about 35 minutes on 2 CPU cores, and 15 more for the run without a limit.</p></div>
+<div id="in-lc" hidden>
+<p>The two limits come ready: <code>ToolCallLimitMiddleware</code> for one tool, and <code>ModelCallLimitMiddleware</code> for the whole run. Here the third request is blocked. The tool answers “Do not call again”, and the model writes to the customer.</p>
+<p>You need Python 3.11 or newer and <a href="https://ollama.com/download">Ollama</a>, a free program that runs models on your computer. The model is about 2.5 GB. It needs no API key and no GPU.</p>
+<pre>pip install langchain==1.7.1 langchain-ollama==1.2.0
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy-lc">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="lc">from langchain.agents import create_agent
+from langchain.agents.middleware import ModelCallLimitMiddleware, ToolCallLimitMiddleware
+from langchain.tools import tool
+from langchain_ollama import ChatOllama
+
+@tool
+def get_order(order_id: str) -&gt; str:
+    """Get the lamp in an order."""
+    return {"48213": "Luna desk lamp"}.get(order_id, "not found")
+
+@tool
+def find_shop(lamp: str) -&gt; str:
+    """Find the shop that has a lamp in stock."""
+    return "error: the service is busy, call this tool again"      # broken today
+
+agent = create_agent(
+    ChatOllama(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", temperature=0, reasoning=False),
+    tools=[get_order, find_shop],
+    system_prompt="You help customers of a lamp shop. Keep using the tools until you know the answer. Only then write to the customer, in one short sentence.",
+    middleware=[ToolCallLimitMiddleware(tool_name="find_shop", run_limit=2),      # find_shop runs 2 times at most
+                ModelCallLimitMiddleware(run_limit=8)])                           # and the whole run ends after 8 calls to the model
+
+messages = agent.invoke({"messages": [("human", "Which shop has the lamp from order 48213 in stock?")]})["messages"]
+
+calls = {c["id"]: c for m in messages if m.type == "ai" for c in m.tool_calls}
+for step, m in enumerate((m for m in messages if m.type == "tool"), 1):
+    print(f"Step {step}: {m.name}({', '.join(calls[m.tool_call_id]['args'].values())}) = {m.content}")
+print("Answer:", messages[-1].content)</pre>
+<h3>What it prints</h3>
+<pre>Step 1: get_order(48213) = Luna desk lamp
+Step 2: find_shop(Luna desk lamp) = error: the service is busy, call this tool again
+Step 3: find_shop(Luna desk lamp) = error: the service is busy, call this tool again
+Step 4: find_shop(Luna desk lamp) = Tool call limit exceeded. Do not call 'find_shop' again.
+Answer: The shop that has the Luna desk lamp in stock is currently unavailable. Please try again later.</pre></details>
+<p style="color:var(--soft);font-size:15px">Run on 1 January 2027 with LangChain 1.7.1 and Ollama 0.40.26. The test results on this page come from the Python version.</p></div></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: the tool retries, the code stops</h2>
 <p class="who">For readers who already build with language models.</p>

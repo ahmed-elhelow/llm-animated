@@ -90,6 +90,8 @@
 </ul></div></section>
 
 <section class="band field"><div class="in"><h2>Run it yourself</h2>
+<div class="tabs" role="group" aria-label="Library"><button id="tab-py" aria-pressed="true">Python</button><button id="tab-lc" aria-pressed="false">LangChain</button></div>
+<div id="in-py">
 <p>This is the card from the animation as code. The first run downloads the model, about 2.5 GB, and needs about 6 GB of memory. It needs no API key and no GPU. The install takes a few minutes and needs a C++ compiler, because it builds <code>llama-cpp-python</code>.</p>
 <pre>pip install llama-cpp-python huggingface_hub</pre>
 <p><button id="copy">Copy the code</button></p>
@@ -134,7 +136,55 @@ Card:  {'address': '14 Mill Lane'}
 Without the card: I will use the address you provided when placing your order.
 With the card:    I will send the bulbs to 14 Mill Lane.</pre></details>
 <p>Now let the customer say “My desk lamp takes E14 bulbs” in the first chat, and look at the card.</p>
-<p>To repeat the test, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/agent-memory/memory_test.py">memory_test.py</a> from the lesson’s folder. It takes about 14 minutes on 2 CPU cores.</p></div></section>
+<p>To repeat the test, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/agent-memory/memory_test.py">memory_test.py</a> from the lesson’s folder. It takes about 14 minutes on 2 CPU cores.</p></div>
+<div id="in-lc" hidden>
+<p><code>with_structured_output</code> makes the model fill in the card, and a LangGraph store keeps one card for each customer. The check that the customer really wrote it is still our own line.</p>
+<p>You need Python 3.11 or newer and <a href="https://ollama.com/download">Ollama</a>, a free program that runs models on your computer. The model is about 2.5 GB. It needs no API key and no GPU.</p>
+<pre>pip install langchain==1.7.1 langchain-ollama==1.2.0
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy-lc">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="lc">import json
+from typing import Literal
+from langchain_ollama import ChatOllama
+from langgraph.store.memory import InMemoryStore
+from pydantic import BaseModel, Field
+
+model = ChatOllama(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", temperature=0, reasoning=False)
+
+class Card(BaseModel):
+    """What the customer says about themselves. Leave out every field they did not talk about."""
+    address: str | None = Field(None, description="the customer's address")
+    bulb: str | None = Field(None, description="the bulb type their lamps need")
+    light: Literal["warm", "cool"] | None = Field(None, description="the colour of light they like")
+
+# The memory: one card for each customer. In a real shop, use a store that keeps its data in a database
+store = InMemoryStore()
+store.put(("customers",), "1042", {"address": "5 Station Road"})
+
+# 1. A chat ends. The model fills in the card, and the code keeps only what the customer wrote
+chat = """Customer: I moved. My new address is 14 Mill Lane.
+Shop: Thanks, noted.
+Customer: Is the Luna desk lamp in stock?
+Shop: Yes, 6 in stock today."""
+new = model.with_structured_output(Card).invoke("Fill in the card from this chat.\n\n" + chat).model_dump(exclude_none=True)
+said = " ".join(line for line in chat.split("\n") if line.startswith("Customer:"))
+new = {k: v for k, v in new.items() if v in said}
+store.put(("customers",), "1042", {**store.get(("customers",), "1042").value, **new})       # a new value replaces the old one
+card = store.get(("customers",), "1042").value
+print("Saved:", new)
+print("Card: ", card)
+
+# 2. Weeks later, a new chat. The model remembers nothing, so the code adds the card to the prompt
+question = ("human", "Please send the bulbs to my home. Which address will you use?")
+answer = "You help customers of a lamp shop. Answer in one short sentence."
+print("Without the card:", model.invoke([("system", answer), question]).content)
+print("With the card:   ", model.invoke([("system", answer + "\nWhat we know about this customer: " + json.dumps(card)), question]).content)</pre>
+<h3>What it prints</h3>
+<pre>Saved: {'address': '14 Mill Lane'}
+Card:  {'address': '14 Mill Lane'}
+Without the card: I'll use the address you provided on your account.
+With the card:    I will use the address provided, 14 Mill Lane, to send the bulbs to your home.</pre></details>
+<p style="color:var(--soft);font-size:15px">Run on 1 January 2027 with LangChain 1.7.1 and Ollama 0.40.26. The test results on this page come from the Python version.</p></div></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: fields, a check, and a way to delete</h2>
 <p class="who">For readers who already build with language models.</p>
