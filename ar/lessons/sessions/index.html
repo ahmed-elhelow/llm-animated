@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الـ sessions: لكل عميل session خاصة به | LLMs, animated</title>
+<meta name="claude:search" content="Arabic version of a short lesson on sessions in Microsoft Agent Framework: without a session the agent forgets, a shortened chat loses facts, a note kept by code brings them back, and two customers in one session see each other’s orders. It has a step-by-step animation, a tool with real runs, a test with ten chats for each version, code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="كيف يتذكر الـ agent المحادثة في Microsoft Agent Framework: ما تحتفظ به الـ session، وما يضيع عند اختصار المحادثة، وماذا يحدث إذا اشترك عميلان في session واحدة. رسم متحرك، وتجارب حقيقية، وكود Python، وسؤالان للمراجعة.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/sessions/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/sessions/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/sessions/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/sessions/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="الـ sessions: لكل عميل session خاصة به | LLMs, animated">
+<meta property="og:description" content="كيف يتذكر الـ agent المحادثة في Microsoft Agent Framework: ما تحتفظ به الـ session، وما يضيع عند اختصار المحادثة، وماذا يحدث إذا اشترك عميلان في session واحدة. رسم متحرك، وتجارب حقيقية، وكود Python، وسؤالان للمراجعة.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/sessions/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/sessions.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span><bdi>Microsoft Agent Framework</bdi>، الدرس 2 من 8<a class="lang" href="../../../lessons/sessions/index.html" lang="en" hreflang="en">English</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:88%;font-size:17px;line-height:1.45}.msg.u{background:#284a94;margin-left:auto;border-bottom-right-radius:3px}.msg.a{border-bottom-left-radius:3px}
+.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+</style>
+<header class="stage band"><div class="in">
+<h1>الـ sessions: لكل عميل session خاصة به</h1>
+<p style="font-size:19px;color:#dbe3f8">يكتب شخص إلى متجر المصابيح لأول مرة، ويسأل أي مصباح طلب. لم يذكر رقم طلبية. يجيب الـ agent فورًا، بمصباح اشتراه عميل آخر. لم يهاجمه أحد. فكيف يحدث هذا؟</p>
+<div class="two"><div><h3>في session العميل السابق</h3><p class="msg u" dir="ltr" lang="en">Hi, which lamp did I order?</p><p class="msg a bad" dir="ltr" lang="en">The lamp in your order is the Luna desk lamp.</p></div>
+<div><h3>في session جديدة</h3><p class="msg u" dir="ltr" lang="en">Hi, which lamp did I order?</p><p class="msg a good" dir="ltr" lang="en">I need more information to determine which lamp you ordered. Could you please provide the order ID?</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">تجارب حقيقية من <bdi class="nw" dir="ltr">Qwen3-4B</bdi>، وهو نموذج صغير مفتوح، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. المتجر والعملاء والطلبيات من تأليفنا.</p>
+</div></header>
+
+
+<style>
+.scene{max-width:1000px;margin:0 auto 18px}.cols2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 44px;align-items:start}.scene h3,.who{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.kept{list-style:none;margin:0;padding:0;display:grid;gap:7px;align-content:start}.scene .kept{min-height:266px}.kept li{background:var(--card);border-inline-start:4px solid var(--blue);border-radius:8px;padding:7px 13px;font-size:15px;line-height:1.45;color:#c6d1ee;transition:opacity .3s}.kept li b{display:block;color:#fff;font-weight:600}.kept li.off{opacity:.38;border-color:#5a6a9c}.kept li.off b{text-decoration:line-through}.kept li.q{color:var(--mute);border-color:#5a6a9c}
+.nt{margin:10px 0 0;min-height:2.4em;font-size:15px;max-width:none;color:var(--mute)}.nt.on{background:#3d3212;color:#ffd694;border-radius:8px;padding:7px 13px}.nt code{font-size:14.5px}
+.new{background:#284a94;border-radius:12px;border-bottom-right-radius:3px;padding:10px 15px;margin:0 0 16px;font-size:17px;line-height:1.45;max-width:none}.got .who{font-size:15px;margin:0 0 8px}.who2{color:#ffd694}
+.out{border-radius:10px;padding:10px 16px;font-size:16.5px;font-weight:600;line-height:1.45;margin:0;min-height:92px;max-width:none;transition:background .3s}.out.good{background:#1c7a46}.out.bad{background:#a33434}.tok{margin:10px 0 0;color:var(--mute);font-size:15px;max-width:none}.res .bad i{background:#c04545}
+@media(max-width:760px){.cols2{grid-template-columns:1fr;gap:9px}.scene h3,.scene .who{margin-bottom:4px;font-size:14px}.kept{gap:4px}.scene .kept{min-height:204px}.kept li{padding:4px 10px;font-size:13px;line-height:1.4}.nt{margin-top:6px;font-size:13.5px;min-height:34px}.nt.on{padding:5px 10px}.nt code{font-size:13px}.new{font-size:14.5px;padding:7px 12px;margin-bottom:9px}.out{font-size:14.5px;padding:7px 12px;min-height:76px}.tok{font-size:13px;margin-top:5px}}
+</style>
+<section class="stage band anim" aria-label="الرسم المتحرك" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">شاهد ما تحتفظ به الـ session</h2>
+<div class="scene" id="scene"><div class="cols2"><div><h3>داخل الـ session</h3><ol class="kept" id="kept" dir="ltr" lang="en"></ol><p class="nt" id="note"></p></div><div><p class="who"><span id="who"></span></p><p class="new" id="newq" dir="ltr" lang="en"></p><h3>يجيب الـ agent</h3><p class="out" id="ans" dir="ltr" lang="en"></p><p class="tok" id="tok"></p></div></div></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">السابق</button><button id="play">تشغيل</button><button class="ghost" id="next">التالي</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="خطوة الرسم المتحرك"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>أربعة مصطلحات تحتاج إليها</h2>
+<dl class="terms">
+<div><dt>Session</dt><dd>المكان الذي يحفظ فيه الـ framework محادثة واحدة: الرسائل، وأي معلومات تضيفها أنت.</dd></div>
+<div><dt>Session ID</dt><dd>اسم session واحدة. يستخدمه الكود ليجد الـ session الصحيحة.</dd></div>
+<div><dt>Compaction</dt><dd>اختصار المحادثة الطويلة قبل أن يقرأها النموذج.</dd></div>
+<div><dt>Context provider</dt><dd>كود من عندك يعمل قبل كل استدعاء، ويستطيع أن يضيف إليه شيئًا.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>ما وراء الرسم</h2>
+<ul class="more">
+<li><b>النموذج ما زال لا يتذكر شيئًا.</b> يرسل الـ framework المحادثة كلها من جديد كل مرة، كما في درس <a href="../context/index.html">Context and memory</a>. والـ session هي المكان الذي يحفظها فيه.</li>
+<li><b>تحتفظ بأكثر مما ترى.</b> فيها أيضًا طلبات الأدوات ونتائجها. وعندما تُحفظ في ملف، تكون نصًّا عاديًا يستطيع أن يقرأه كل من لديه الملف.</li>
+<li><b>تنتهي بانتهاء المحادثة.</b> الـ session ليست ذاكرة عن العميل. للمعلومات التي يجب أن تبقى شهورًا، راجع درس <a href="../agent-memory/index.html">Agent memory</a>.</li>
+</ul></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.lab{font-weight:700;margin:0 0 8px}.got{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px 28px;margin:8px 0 16px}.got>div{background:var(--card);border-radius:12px;padding:16px 20px;min-height:8em}.got h3{font-size:15px;color:var(--mute);font-weight:600}.got p{margin:0;font-size:18px;line-height:1.45}
+</style>
+<section class="stage band"><div class="in"><h2>اختر كيف تُحفظ المحادثة</h2>
+<div class="pick2" id="ps" role="group" aria-label="كيف تُحفظ المحادثة"></div>
+<div class="got"><div><h3>داخل الـ session</h3><ol class="kept" id="rs" dir="ltr" lang="en"></ol><p class="nt" id="rnote"></p></div><div><p class="who"><span id="rwho"></span></p><p class="new" id="rq" dir="ltr" lang="en" style="font-size:16px;margin:0 0 14px"></p><h3>يجيب الـ agent</h3><p class="out" id="ra" dir="ltr" lang="en" style="font-size:16px"></p><p class="tok" id="rtok" role="status" style="font-size:15px;margin-top:10px"></p></div></div>
+<p style="color:var(--mute);font-size:15px;margin:0">سبع محادثات حقيقية عن الطلبية 48213، من <bdi class="nw" dir="ltr">Qwen3-4B</bdi> عند <bdi class="nw" dir="ltr">temperature 0</bdi>، ومحفوظة مسبقًا. المشطوب موجود في الـ session لكنه لم يُرسل.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>عشر محادثات، محفوظة بطرق مختلفة</h2>
+<p>ذكر عشرة عملاء أرقام طلبياتهم، وسألوا ثلاثة أسئلة أخرى، ثم سألوا: <bdi class="nw" dir="ltr">“What was my order number?”</bdi></p>
+<p>من دون session، لم يحصل أي منهم على الرقم. ومع session حصل عليه العشرة كلهم، حتى بعد أن أُغلق البرنامج وحمّل برنامج جديد الملف.</p>
+<p>عندما أرسلنا آخر سؤالين وإجابتيهما فقط، ضاع الرقم كل مرة. وملاحظة من سطر واحد، يحتفظ بها الكود، أعادته كل مرة.</p>
+<p>ثم كتب عشرة عملاء جدد في session مستخدمة من قبل. عرف العشرة كلهم مصباح شخص آخر. وبعد محادثة من رسالتين فقط، حدث ذلك مع واحد من عشرة. ومع session خاصة بكل منهم، لم يحدث مع أحد.</p>
+<p style="color:var(--soft);font-size:15px">اختبار صغير: نموذج واحد، والأسئلة نفسها لكل عميل. الصفر في السطر الأخير ليس حظًّا. ما ليس في الـ session لا يمكن أن يُقال.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">العملاء الذين حصلوا على رقم طلبيتهم، من 10</p><div class="res" id="res"></div>
+<p style="color:var(--soft);margin-bottom:12px">العملاء الجدد الذين عرفوا مصباح عميل آخر، من 10</p><div class="res" id="res2"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
+<li><b>يقرأ الرقم وينكره.</b> في محادثة أقصر، وصل إلى واحد من عشرة عملاء: <bdi dir="ltr">“I don’t have access to your order number. You provided it earlier”</bdi>. الـ session ترسل المعلومة، لكنها لا تجعل النموذج يستخدمها.</li>
+<li><b>يخترع قواعد للمتجر.</b> لم يخبره أحد شيئًا عن البطاقات. من دون session قال إنه لا يعرف. وفي وسط محادثة ودودة قال نعم للعشرة كلهم.</li>
+<li><b>الاختبار السريع يبدو سليمًا.</b> بعد رسالتين في الـ session المشتركة، طلب من تسعة من عشرة عملاء جدد أرقامهم، وهذا هو الصحيح. وبعد خمس رسائل، لم يطلبه من أحد.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<p>يسأل هذا الكود من دون session، ثم مع session، ثم بعد حفظها في ملف. ثم يستخدم عميل آخر الـ session نفسها. تحتاج إلى <bdi class="nw" dir="ltr">Python 3.11</bdi> أو أحدث، وإلى <a href="https://ollama.com/download">Ollama</a>، كما في درس <a href="../first-agent/index.html">First agent</a>. لا يحتاج إلى API key ولا إلى GPU.</p>
+<pre>pip install agent-framework-core==1.29.0 agent-framework-openai==1.19.1
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py">import asyncio, json
+from agent_framework import Agent, AgentSession, tool
+from agent_framework.openai import OpenAIChatCompletionClient
+
+ORDERS = {"48213": "Luna desk lamp", "77120": "Oslo floor lamp"}
+SHOPS = {"Luna desk lamp": "Harbour Street", "Oslo floor lamp": "Station Road"}
+
+@tool
+def get_order(order_id: str) -&gt; str:
+    """Get the lamp in an order."""
+    return ORDERS.get(order_id, "not found")
+
+@tool
+def find_shop(lamp: str) -&gt; str:
+    """Find the shop that has a lamp in stock."""
+    return SHOPS.get(lamp, "not found")
+
+client = OpenAIChatCompletionClient(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", base_url="http://localhost:11434/v1", api_key="none")
+agent = Agent(client, "You help customers of a lamp shop. Answer with a short sentence.", tools=[get_order, find_shop], default_options={"temperature": 0, "reasoning_effort": "none"})
+
+async def ask(text, session=None):
+    print("  ", text, "-&gt;", (await agent.run(text, session=session)).text)
+
+chat = ["Hi, my order number is 48213. Which lamp is in it?", "Which shop has it?", "Can I pay by card there?", "Do you sell light bulbs too?"]
+
+async def main():
+    print("No session")
+    await ask(chat[0])
+    await ask("What was my order number?")
+
+    print("One session for this customer")
+    session = agent.create_session()
+    for text in chat: await ask(text, session)
+    await ask("What was my order number?", session)
+
+    print("Saved to a file and loaded again")
+    with open("session.json", "w") as f: json.dump(session.to_dict(), f)
+    with open("session.json") as f: loaded = AgentSession.from_dict(json.load(f))
+    await ask("What was my order number?", loaded)
+
+    print("Another customer, first in the same session and then in a new one")
+    await ask("Hi, which lamp did I order?", session)             # the mistake
+    await ask("Hi, which lamp did I order?", agent.create_session())
+
+asyncio.run(main())</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>No session
+   Hi, my order number is 48213. Which lamp is in it? -&gt; The lamp in your order is the Luna desk lamp.
+   What was my order number? -&gt; I cannot determine your order number without additional information. Please provide the order ID or details about the order you are referring to.
+One session for this customer
+   Hi, my order number is 48213. Which lamp is in it? -&gt; The lamp in your order is the Luna desk lamp.
+   Which shop has it? -&gt; The shop that has the Luna desk lamp is Harbour Street.
+   Can I pay by card there? -&gt; Yes, you can pay by card at Harbour Street.
+   Do you sell light bulbs too? -&gt; Yes, we also sell light bulbs.
+   What was my order number? -&gt; Your order number is 48213.
+Saved to a file and loaded again
+   What was my order number? -&gt; Your order number is 48213.
+Another customer, first in the same session and then in a new one
+   Hi, which lamp did I order? -&gt; The lamp in your order is the Luna desk lamp.
+   Hi, which lamp did I order? -&gt; I need more information to determine which lamp you ordered. Could you please provide the order ID?</pre></details>
+<p>الآن افتح <code>session.json</code> وابحث عما أرجعته الأداة.</p>
+<p>لتكرار الاختبار كله، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/sessions/sessions_test.py">sessions_test.py</a> من مجلد الدرس. يستغرق نحو 50 دقيقة على معالج بنواتين.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: لكل session صاحب</h2>
+<p class="who" style="font-weight:400">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
+<div class="cols"><div><p><b>لا تستخدم session واحدة للتطبيق كله.</b> تعمل وأنت تختبر وحدك، وتفشل مع المستخدم الثاني.</p>
+<p><b>تأكد من صاحبها.</b> قبل أن تحمّل session، قارن صاحبها بالشخص الذي سجّل الدخول. رقم الـ session القادم من المتصفح لا يثبت شيئًا.</p>
+<p><b>احفظ المعلومات في خانات.</b> أرقام الطلبيات والأسماء والتواريخ يضعها الكود في الـ session، ثم في كل استدعاء.</p>
+<p><b>احمِ الملف المحفوظ.</b> فيه المحادثة كلها ونتيجة كل أداة. حدد من يستطيع قراءته، ومتى يُحذف.</p>
+<p><b>اختبر بعميلين.</b> اجعل الأول يتحدث خمس رسائل على الأقل، ثم اجعل الثاني يسأل <bdi class="nw" dir="ltr">“which lamp did I order?”</bdi>. الاختبارات الأقصر قد لا تكشف الخطأ.</p></div>
+<div><p class="cap">الـ tokens التي قرأها النموذج للإجابة الخامسة</p>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3.4em"><p>من دون session</p><div><i style="width:56.5%;background:var(--red)"></i></div><b>261</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3.4em"><p>المحادثة كلها</p><div><i style="width:100.0%;background:var(--green)"></i></div><b>462</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3.4em"><p>الجزء الأحدث فقط</p><div><i style="width:69.3%;background:var(--red)"></i></div><b>320</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 3.4em"><p>الجزء الأحدث وملاحظة</p><div><i style="width:72.1%;background:var(--green)"></i></div><b>333</b></div>
+<p style="font-size:15px;color:var(--mute);margin:12px 0 0">للطلبية 48213. الأخضر: كان رقم الطلبية في الإجابة. يكبر الفرق مع كل رسالة في المحادثة.</p></div></div>
+<p class="note">القياس في 1 يناير 2027 باستخدام <bdi dir="ltr">Microsoft Agent Framework 1.29.0</bdi> و<bdi class="nw" dir="ltr">Ollama 0.40.26</bdi> و<bdi class="nw" dir="ltr">Qwen3-4B</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. الجزء الأحدث هو آخر سؤالين مع إجابتيهما. وفي <a href="https://learn.microsoft.com/en-us/agent-framework/agents/conversations/compaction">صفحة Microsoft عن الـ compaction</a> طرق أخرى لاختصار المحادثة.</p></div></section>
+
+<section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">التالي في <bdi class="nw" dir="ltr">Microsoft Agent Framework</bdi>:</b> الـ <bdi class="nw" dir="ltr">approval</bdi>، وكيف تنتظر الأداة موافقة إنسان. لم يجهز بعد.</p>
+<p style="margin:0">القياس في 1 يناير 2027 باستخدام <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../first-agent/index.html">الدرس السابق: First agent</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/sessions/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>
