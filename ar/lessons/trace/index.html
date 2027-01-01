@@ -121,7 +121,7 @@ Ask with one chunk alone
   only 5:    A gift card is valid for 30 months.</pre></details>
 <p>بعد ذلك احذف المعلومة من chunk 2 وشغّله مرة أخرى. ولتكرار اختبار الـ 200 إجابة، استخدم <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/trace/trace_test.py">trace_test.py</a>، واستغرق 15 دقيقة على معالج بنواتين.</p></div>
 <div id="in-lc" hidden>
-<p>يسأل <code>batch</code> الأسئلة الخمسة في استدعاء واحد. تستخدم هذه النسخة <bdi class="nw" dir="ltr">Qwen3-4B</bdi>، وهو نموذج أكبر من نموذج نسخة Python. ما زال حذف chunk واحدة يُخفي السبب، لأن الإجابة موجودة في اثنتين. ومع chunk واحدة فقط، يقول هذا النموذج إن الإجابة غير موجودة.</p>
+<p>يسأل <code>batch</code> الأسئلة الخمسة في استدعاء واحد. تستخدم هذه النسخة <bdi class="nw" dir="ltr">Qwen3-4B</bdi>، وهو نموذج أكبر من نموذج نسخة Python. ما زال حذف chunk واحد يُخفي السبب، لأن الإجابة موجودة في اثنين. ومع chunk واحد فقط، يقول هذا النموذج إن الإجابة غير موجودة.</p>
 <p>تحتاج إلى <bdi class="nw" dir="ltr">Python 3.11</bdi> أو أحدث، وإلى <a href="https://ollama.com/download">Ollama</a>، وهو برنامج مجاني يشغّل النماذج على جهازك. حجم النموذج نحو 2.5 جيجابايت. لا يحتاج إلى API key ولا إلى GPU.</p>
 <pre>pip install langchain==1.7.1 langchain-ollama==1.2.0
 ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>

@@ -153,7 +153,7 @@ by heading: 5 chunks
 <p>الآن غيّر 110 إلى 120. هل ما زال القطع يمر في وسط السعر؟</p>
 <p>في مجلد الدرس أيضًا <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/chunking/size_test.py">size_test.py</a>، واستغرق خمس دقائق ونصفًا على معالج بنواتين، و<a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/chunking/edit_test.py">edit_test.py</a>، ويستغرق بضع ثوانٍ.</p></div>
 <div id="in-lc" hidden>
-<p>مقسّمان جاهزان. يفضّل <code>RecursiveCharacterTextSplitter</code> القطع عند الأسطر الفارغة والمسافات، فلا يغيّر السطر المضاف هنا إلا chunk واحدة من 9. لكنه ترك ثلاثة عناوين من دون نصوصها. أما <code>MarkdownHeaderTextSplitter</code> فيُبقي كل جزء مع عنوانه.</p>
+<p>مقسّمان جاهزان. يفضّل <code>RecursiveCharacterTextSplitter</code> القطع عند الأسطر الفارغة والمسافات، فلا يغيّر السطر المضاف هنا إلا chunk واحد من 9. لكنه ترك ثلاثة عناوين من دون نصوصها. أما <code>MarkdownHeaderTextSplitter</code> فيُبقي كل جزء مع عنوانه.</p>
 <p>لا يحتاج إلى نموذج ولا إلى API key.</p>
 <pre>pip install langchain-text-splitters==1.2.0</pre>
 <p><button id="copy-lc">انسخ الكود</button></p>
