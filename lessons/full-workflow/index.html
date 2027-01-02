@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A full workflow: every part has one job | LLMs, animated</title>
+<meta name="claude:search" content="A short lesson that puts the whole Microsoft Agent Framework track together: a refund workflow on Azure Functions with a model that reads and writes, code checks, rules, an approval by a person, a payment key and saved state. Each part is taken out once to show what goes wrong. It has a step-by-step animation, a tool with six versions and eight kinds of customers, a test with 144 messages, Python code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="A refund workflow with a model, rules, a person and a durable service, on Azure Functions on your own computer. Take out one part at a time and see what breaks. An animation, 144 real runs, Python code and two check questions.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/lessons/full-workflow/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/full-workflow/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/full-workflow/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/full-workflow/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="A full workflow: every part has one job | LLMs, animated">
+<meta property="og:description" content="A refund workflow with a model, rules, a person and a durable service, on Azure Functions on your own computer. Take out one part at a time and see what breaks. An animation, 144 real runs, Python code and two check questions.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/lessons/full-workflow/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/full-workflow.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Microsoft Agent Framework, lesson 8 of 8<a class="lang" href="../../ar/lessons/full-workflow/index.html" lang="ar" hreflang="ar">العربية</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:88%;font-size:17px;line-height:1.45}.msg.u{background:#284a94;margin-left:auto;border-bottom-right-radius:3px}.msg.a{border-bottom-left-radius:3px}
+.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+</style>
+<header class="stage band"><div class="in">
+<h1>A full workflow: every part has one job</h1>
+<p style="font-size:19px;color:#dbe3f8">A customer writes a message, and money goes out. Between the two there is a model, some code, a person and a durable service. Do you really need all of them? We took them out, one at a time.</p>
+<div class="two"><div><h3>All the parts</h3><p class="msg a good">24 of 24 customers handled right</p><p class="msg a" style="background:#2b4183">Even when the server died halfway</p></div>
+<div><h3>Without the payment key</h3><p class="msg a bad">A customer sends the message twice, and is paid twice</p><p class="msg a" style="background:#2b4183">Every other part worked</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">Real runs on Azure Functions, on one computer and with no Azure account. We made up the shop and its orders. No real money moved.</p>
+</div></header>
+
+
+<style>
+.scene{max-width:1000px;margin:0 auto 18px}.scene h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.who2{background:#24386f;border-radius:10px;padding:9px 16px;margin:0 0 12px;font-size:16px;line-height:1.45;max-width:none;min-height:43px}.who2 b{color:var(--mute);font-weight:600;margin-inline-end:8px}
+.pt{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 10px}.pt div{background:var(--card);border-radius:9px;border-top:4px solid var(--green);padding:8px 11px;font-size:14px;line-height:1.35;min-height:98px;color:#dbe3f8}.pt b{display:block;font-size:14.5px;color:#fff;margin-bottom:3px}.pt .off{opacity:.38;border-color:#44568f}.pt .stop{border-color:var(--amber)}.pt .bad{border-color:var(--red);background:#8a2c35}.pt .gone{background:transparent;border:1.5px dashed #e07474;color:#ffc9c9}.pt .gone b{color:#ffc9c9}
+.sv2{border:1px solid #33437a;border-radius:10px;padding:8px 14px;margin:0 0 12px;font-size:14.5px;max-width:none;background:#101c42;color:#dbe3f8}.sv2 b{color:#fff;margin-inline-end:8px}.sv2.gone{border:1.5px dashed #e07474;color:#ffc9c9;background:transparent}.sv2.gone b{color:#ffc9c9}
+.ver{border-radius:10px;padding:9px 16px;font-size:15.5px;line-height:1.45;margin:0;min-height:42px;max-width:none;font-weight:600}.ver.good{background:#1c7a46}.ver.bad{background:#a33434}
+.ck{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ck li{display:grid;grid-template-columns:86px minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:center;background:var(--card);border-radius:8px;padding:8px 14px;font-size:15.5px;line-height:1.35}.ck b{border-radius:16px;padding:2px 0;text-align:center;background:#1c7a46;font-size:14px}.ck b.f{background:#a33434}.ck span+span{color:#dbe3f8;font-size:14.5px}#score{margin:12px 0 0;font-size:16px}
+@media(max-width:760px){.who2{font-size:13px;padding:6px 11px;min-height:49px;margin-bottom:8px}.who2 b{display:none}.pt{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:7px}.pt div{padding:6px 8px;font-size:12px;min-height:84px;line-height:1.3}.pt b{font-size:12.5px}.sv2{font-size:12.5px;padding:6px 10px;margin-bottom:7px}.ver{font-size:13px;padding:7px 11px;min-height:52px}.ck li{grid-template-columns:60px minmax(0,1fr);gap:2px 10px;font-size:13.5px;padding:6px 10px}.ck span+span{grid-column:2;font-size:12.5px}.ck b{font-size:12.5px}}
+</style>
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">Take out one part, and watch</h2>
+<div class="scene" id="scene"><p class="who2" id="case"></p><div class="pt" id="pt"></div><p class="sv2" id="sv"></p><p class="ver" id="ver"></p></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>Four words to know</h2>
+<dl class="terms">
+<div><dt>Azure Functions</dt><dd>A service from Microsoft that runs your code when something happens, like a request from a web page.</dd></div>
+<div><dt>Endpoint</dt><dd>An address that other programs can call. This app has one to start, one to ask how it is going, and one for the person’s answer.</dd></div>
+<div><dt>Emulator</dt><dd>A copy of a cloud service that runs on your computer, for trying things out.</dd></div>
+<div><dt>Payment key</dt><dd>A name for one payment. The bank pays once for each key. Here it is the order number.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>Behind the animation</h2>
+<ul class="more">
+<li><b>The model has two small jobs.</b> It finds the order number in the message, and it writes the email. It never decides about money.</li>
+<li><b>Waiting needs no server.</b> While the person thinks, the state is safe in the durable service. We killed our server in the meantime, and the next one took the answer.</li>
+<li><b>The endpoints come with the framework.</b> You write the steps and connect them. One line turns the workflow into an app.</li>
+</ul></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.lab{font-weight:700;margin:0 0 8px}.got{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px 28px;margin:8px 0 16px}.got>div{background:var(--card);border-radius:12px;padding:16px 20px;min-height:8em}.got h3{font-size:15px;color:var(--mute);font-weight:600}.got p{margin:0;font-size:18px;line-height:1.45}
+</style>
+<section class="stage band"><div class="in"><h2>Choose what to take out</h2>
+<div class="pick2" id="vs" role="group" aria-label="Part to take out"></div>
+<ul class="ck" id="ck" role="status"></ul><p id="score"></p>
+<p style="color:var(--mute);font-size:15px;margin:10px 0 0">Real runs, saved ahead of time. Each kind of customer was tried with three orders.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>No part was extra</h2>
+<p>We sent eight kinds of customers through six versions, three orders each. That is 144 messages. The full workflow handled all 24 right.</p>
+<p>Every version with a part missing made mistakes, and no other part caught them.</p>
+<p>The person didn’t replace the rules. Without the rules, the person saw only an order number and said yes to all six bad refunds.</p>
+<p>The saved state didn’t replace the key either. It finished the work after a crash, and paid twice.</p>
+<p style="color:var(--soft);font-size:15px">A small test: one small model, and everything on one computer with emulators, not in Azure. In the test, the person says yes in every case but one.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">Customers handled right, out of 24</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><ul class="more">
+<li><b>One refund, two emails.</b> A customer who sends the message twice is paid once, but hears about it twice. The key protects the payment, and nothing protects the email.</li>
+<li><b>The email adds a reason.</b> The fact was only: “our team looked at it and said no”. The model wrote: “our team reviewed it and found no issue”. Nobody said that.</li>
+<li><b>It installs, and then the app crashes.</b> We first installed the packages for the whole system. They clashed with the host’s own copies, and Python stopped. Install them beside the app, as in our Dockerfile.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>Run it yourself</h2>
+<p>This starts the whole workflow on your computer: Azure Functions, its storage and the durable service. You need <a href="https://docs.docker.com/get-started/get-docker/">Docker</a> and <a href="https://ollama.com/download">Ollama</a>. It needs no Azure account and no API key. The containers take about 4 GB.</p>
+<pre>ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M
+git clone https://github.com/ahmed-elhelow/llm-animated
+cd llm-animated/lessons/full-workflow/app
+docker compose up --build</pre>
+<p><button id="copy">Copy the code</button></p>
+<details class="code"><summary>Show the code, and a chat with the app</summary><pre id="py">import json, os, re
+from dataclasses import dataclass
+import azure.functions as func
+from agent_framework import Agent, Case, Default, Executor, WorkflowBuilder, WorkflowContext, handler, response_handler
+from agent_framework.openai import OpenAIChatCompletionClient
+from agent_framework_azurefunctions import AgentFunctionApp
+
+DATA = os.environ["DATA"]                             # a folder that stands for the shop's own systems
+ORDERS = json.load(open(f"{DATA}/orders.json"))       # for each order: days since it was delivered, and if it was refunded before
+client = OpenAIChatCompletionClient(model=os.environ["MODEL"], base_url=os.environ["MODEL_URL"], api_key="none")
+def agent(instructions): return Agent(client, instructions, default_options={"temperature": 0, "reasoning_effort": "none"})
+def note(step, order, **more): open(f"{DATA}/log.jsonl", "a").write(json.dumps(dict(step=step, order=order, **more)) + "\n")
+
+def bank(order, key):                                 # the payment company: it pays once for each key
+    try: open(f"{DATA}/paid-{key}", "x").close()
+    except FileExistsError: return "already paid"
+    note("MONEY SENT", order); return "paid"
+
+@dataclass
+class Job: order: str = ""; result: str = ""
+
+class Read(Executor):                                 # 1. the model reads, and code checks what it found
+    @handler
+    async def go(self, message: str, ctx: WorkflowContext[Job]):
+        r = await agent('Find every order number in the message. Reply only with JSON: {"orders": ["..."]}.').run(message)
+        found = [n for n in dict.fromkeys(re.findall(r"\d{5}", r.text)) if n in message]
+        job = Job(found[0]) if len(found) == 1 else Job(result="we can only handle one order in each message. Please write one message for each order")
+        note("read", ", ".join(found)); await ctx.send_message(job)
+class Check(Executor):                                # 2. the rules are code
+    @handler
+    async def go(self, job: Job, ctx: WorkflowContext[Job]):
+        o = ORDERS.get(job.order)
+        job.result = "we don't know this order" if not o else "it was refunded before" if o["refunded"] else f"it was delivered {o['days']} days ago, and the limit is 45 days" if o["days"] &gt; 45 else ""
+        note("check", job.order, result=job.result or "allowed"); await ctx.send_message(job)
+class Ask(Executor):                                  # 3. a person says yes or no, in a minute or in a week
+    @handler
+    async def go(self, job: Job, ctx: WorkflowContext[Job]): note("ask a person", job.order); await ctx.request_info({"refund order": job.order}, bool)
+    @response_handler
+    async def answer(self, asked: dict, yes: bool, ctx: WorkflowContext[Job]):
+        job = Job(asked["refund order"], "" if yes else "our team looked at it and said no")
+        note("the person said " + ("yes" if yes else "no"), job.order); await ctx.send_message(job)
+class Refund(Executor):                               # 4. the order number is the key, so a repeated step can't pay twice
+    @handler
+    async def go(self, job: Job, ctx: WorkflowContext[Job]): note("refund", job.order, bank=bank(job.order, key=job.order)); await ctx.send_message(job)
+class Email(Executor):                                # 5. the model writes, from a fact that the code gives it
+    @handler
+    async def go(self, job: Job, ctx: WorkflowContext[None, str]):
+        fact = f"Nothing was refunded{' for order ' + job.order if job.order else ''}, because {job.result}." if job.result else f"We refunded order {job.order}. The money was sent."
+        r = await agent("You write emails for a lamp shop. Write one short, friendly sentence to the customer with this fact. Add nothing else.").run(fact)
+        note("email", job.order, text=r.text); await ctx.yield_output(r.text)
+
+read, check, ask, refund, email = Read(id="read"), Check(id="check"), Ask(id="ask"), Refund(id="refund"), Email(id="email")
+def fine(job): return not job.result
+workflow = (WorkflowBuilder(start_executor=read, name="returns")
+            .add_switch_case_edge_group(read, [Case(condition=fine, target=check), Default(target=email)])
+            .add_switch_case_edge_group(check, [Case(condition=fine, target=ask), Default(target=email)])
+            .add_switch_case_edge_group(ask, [Case(condition=fine, target=refund), Default(target=email)])
+            .add_edge(refund, email).build())
+
+app = AgentFunctionApp(workflow=workflow, http_auth_level=func.AuthLevel.ANONYMOUS)      # on your computer only. Online, use FUNCTION or your own sign-in</pre>
+<h3>A chat with the app, in a second window</h3>
+<pre># The customer writes
+curl -X POST localhost:7071/api/workflow/returns/run -H "Content-Type: text/plain" -d "My lamp arrived broken. Please refund order 48213."
+{"instanceId": "c5397a…", ...}
+
+# How is it going? It waits for a person
+curl localhost:7071/api/workflow/returns/status/c5397a…
+{"runtimeStatus": "Running", ... "requestData": {"refund order": "48213"}, "respondUrl": "http://localhost:7071/api/workflow/returns/respond/c5397a…/2593e8…"}
+
+# The person says yes: send true to the respondUrl
+curl -X POST localhost:7071/api/workflow/returns/respond/c5397a…/2593e8… -H "Content-Type: application/json" -d true
+
+# And now?
+curl localhost:7071/api/workflow/returns/status/c5397a…
+{"runtimeStatus": "Completed", "output": ["We've refunded order 48213 and the money has been sent."], ...}
+
+# What each step wrote down, in data/log.jsonl
+{"step": "read", "order": "48213"}
+{"step": "check", "order": "48213", "result": "allowed"}
+{"step": "ask a person", "order": "48213"}
+{"step": "the person said yes", "order": "48213"}
+{"step": "MONEY SENT", "order": "48213"}
+{"step": "refund", "order": "48213", "bank": "paid"}
+{"step": "email", "order": "48213", "text": "We've refunded order 48213 and the money has been sent."}</pre></details>
+<p>On Linux, start Ollama with <code>OLLAMA_HOST=0.0.0.0 ollama serve</code>, so that the container can reach it. Do this only on a network that you trust.</p>
+<p>Now stop the app with <code>docker compose kill app</code> while it waits for the person. Start it again with <code>docker compose start app</code>, and send the answer.</p>
+<p>To repeat the whole test, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/full-workflow/full_test.py">full_test.py</a> on Linux. It takes about an hour on 2 CPU cores.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: what our small app leaves out</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p><b>Show the person the facts.</b> Ours sees only the order number. Show the amount, the date and the reason too, or every answer will be yes.</p>
+<p><b>Close the endpoints.</b> Ours are open, because they run on your computer. Online, use function keys or your own sign-in, and check who may approve.</p>
+<p><b>Give the waiting an end.</b> Remind the person after a day, and close the request after a week. Ours waits forever.</p></div>
+<div><p><b>Check who owns the order.</b> Anyone can write any order number. Compare it with the customer who is signed in.</p>
+<p><b>Fill in the facts with code.</b> For a refusal, a fixed sentence is safer than one that the model writes.</p>
+<p><b>Take a part out yourself.</b> Before a release, remove each safeguard once. If no test fails, you have no test for it.</p></div></div>
+<p class="note">Measured on 2 January 2027 with Microsoft Agent Framework 1.29.0, its azurefunctions package 1.0.0, the Azure Functions image for Python 3.13, the Durable Task Scheduler emulator from December 2026 and Qwen3-4B, 4-bit version, in Ollama 0.40.26. Microsoft explains the setup in its page on <a href="https://learn.microsoft.com/agent-framework/hosting/durable-extension">hosting</a>.</p></div></section>
+
+<section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">This was the last lesson on Microsoft Agent Framework.</b> Next come LangChain and LangGraph. Not ready yet.</p>
+<p style="margin:0">Measured on 2 January 2027 with <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../durable-workflows/index.html">Previous lesson: Durable workflows</a>. <a href="../../index.html">All lessons</a></p></div></footer>
+<script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>

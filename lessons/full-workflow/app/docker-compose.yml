@@ -1,0 +1,23 @@
+services:
+  storage:                     # Azure Storage, on your computer
+    image: mcr.microsoft.com/azure-storage/azurite
+    command: azurite --silent --skipApiVersionCheck --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0
+  scheduler:                   # the durable service, on your computer
+    image: mcr.microsoft.com/dts/dts-emulator:latest
+    ports: ["127.0.0.1:8082:8082"]       # its dashboard
+  app:                         # Azure Functions, with our workflow
+    build: .
+    depends_on: [storage, scheduler]
+    ports: ["127.0.0.1:7071:80"]
+    volumes: ["./data:/data"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    environment:
+      DATA: /data
+      MODEL: ${MODEL:-hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M}
+      MODEL_URL: http://host.docker.internal:11434/v1
+      ASPNETCORE_URLS: http://0.0.0.0:80
+      WEBSITE_HOSTNAME: localhost:7071
+      AZURE_FUNCTIONS_ENVIRONMENT: Development
+      AzureWebJobsStorage: DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://storage:10000/devstoreaccount1;QueueEndpoint=http://storage:10001/devstoreaccount1;TableEndpoint=http://storage:10002/devstoreaccount1;
+      DURABLE_TASK_SCHEDULER_CONNECTION_STRING: Endpoint=http://scheduler:8080;TaskHub=default;Authentication=None
+      DURABLE_AGENTS_DEPLOYMENT_MODE: isolated_v2

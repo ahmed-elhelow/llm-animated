@@ -31,7 +31,7 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | [Several agents](lessons/several-agents/) | How does one agent hand the work to another? | Ready |
 | [Trace and test](lessons/trace-and-test/) | How do you record every step and check it? | Ready |
 | [Durable workflows](lessons/durable-workflows/) | The server stops halfway. What happens to the work? | Ready |
-| A full workflow | How do all these parts work together? | Planned |
+| [A full workflow](lessons/full-workflow/) | How do all these parts work together? | Ready |
 | Agent or graph | When is a ready agent enough, and when do you draw the steps? | Planned |
 | State | What does each step see, and what can it change? | Planned |
 | Checkpoints | How does it remember the chat, and go on after a stop? | Planned |
@@ -46,7 +46,7 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | When to stop training | When does it start memorizing the examples? | Planned |
 | Before and after | What got better, and what got worse? | Planned |
 
-The first four are the Foundations track, the next seven are the RAG track, and the seven after them are the Agents track. The next eight use Microsoft Agent Framework, and the first seven of them are ready. The LangChain and LangGraph track (seven) and the Fine-tuning track (six) are planned. Both lists may change.
+The first four are the Foundations track, the next seven are the RAG track, and the seven after them are the Agents track. The next eight use Microsoft Agent Framework. All of these are ready. The LangChain and LangGraph track (seven) and the Fine-tuning track (six) are planned. Both lists may change.
 
 ## Run it locally
 
@@ -61,7 +61,7 @@ python3 -m http.server 8000
 
 - `index.html`: the home page and the list of lessons
 - `lessons/<name>/`: one folder per lesson, with its page, its script and its Python example. The RAG and Agents lessons have the same example in [LangChain](https://github.com/langchain-ai/langchain) (MIT) too, in the file that ends with `_langchain.py`
-- `ar/lessons/<name>/`: the Arabic version of a lesson: its page and its words. It uses the same script as the English one. All 25 lessons and the home page have one
+- `ar/lessons/<name>/`: the Arabic version of a lesson: its page and its words. It uses the same script as the English one. All 26 lessons and the home page have one
 - `assets/`: the shared look, the animation player and the in-browser tokenizer
 
 ## Credits

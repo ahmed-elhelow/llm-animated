@@ -1,0 +1,5 @@
+agent-framework-core==1.29.0
+agent-framework-openai==1.19.1
+agent-framework-durabletask==1.0.0
+agent-framework-azurefunctions==1.0.0
+azure-functions-durable==2.0.0rc6
