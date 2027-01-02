@@ -42,4 +42,3 @@ for message in ["My lamp arrived broken. Please refund order 41873.",
 
 print("Waiting: ", waiting)
 print("Manager approves:      ", approve("91347"))
-print("Manager clicks again:  ", approve("91347"))

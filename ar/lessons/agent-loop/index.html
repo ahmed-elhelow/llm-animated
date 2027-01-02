@@ -62,7 +62,7 @@
 <section class="band"><div class="in"><h2>ما وراء الرسم</h2>
 <ul class="more">
 <li><b>الـ loop كود عادي.</b> جملة <code>for</code> تستدعي النموذج، وتنفّذ <a href="../tool-calling/index.html">tool call</a> واحدًا، وتضيف النتيجة إلى المحادثة. النموذج لا يرى الـ loop أبدًا.</li>
-<li><b>لم يكتب أحد ترتيب الخطوات.</b> يختار النموذج كل خطوة مما قرأه حتى الآن. هذا هو الفرق بين الـ agent وبرنامج ثابت الخطوات.</li>
+<li><b>لا كود يثبّت ترتيب الخطوات.</b> يختار النموذج كل خطوة مما قرأه حتى الآن. هذا هو الفرق بين الـ agent وبرنامج ثابت الخطوات.</li>
 <li><b>كل خطوة تقرأ كل شيء من جديد.</b> النموذج لا يتذكر شيئًا بين الاستدعاءات، كما في <a href="../context/index.html">درس Context</a>. لذلك يجب أن تحمل المحادثة كل النتائج.</li>
 </ul></div></section>
 
@@ -138,7 +138,7 @@ Answer: You can come until 18:00 today.</pre></details>
 <p>الآن اسأل عن الطلبية 77120. ثم اسأل فقط <bdi class="nw" dir="ltr">“Which lamp is in order 77120?”</bdi>، وعُدّ الخطوات.</p>
 <p>لتكرار اختبار الـ 60 سؤالًا، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/agent-loop/loop_test.py">loop_test.py</a> من مجلد الدرس. يستغرق نحو 30 دقيقة مع <bdi class="nw" dir="ltr">Qwen3-4B</bdi> و11 مع <bdi class="nw" dir="ltr">SmolLM2-1.7B</bdi> على معالج بنواتين.</p></div>
 <div id="in-lc" hidden>
-<p>الدورة كلها داخل <code>create_agent</code>. تعطيه الأدوات والتعليمات، وكل خطوة موجودة في الرسائل التي يرجعها.</p>
+<p>الـ loop كله داخل <code>create_agent</code>. تعطيه الأدوات والتعليمات، وكل خطوة موجودة في الرسائل التي يرجعها.</p>
 <p>تحتاج إلى <bdi class="nw" dir="ltr">Python 3.11</bdi> أو أحدث، وإلى <a href="https://ollama.com/download">Ollama</a>، وهو برنامج مجاني يشغّل النماذج على جهازك. حجم النموذج نحو 2.5 جيجابايت. لا يحتاج إلى API key ولا إلى GPU.</p>
 <pre>pip install langchain==1.7.1 langchain-ollama==1.2.0
 ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>

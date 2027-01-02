@@ -57,7 +57,7 @@ section .got{display:block}section .got>div{min-height:0}.got>.ln{background:#10
 <div><dt>Durable workflow</dt><dd>A workflow whose state is saved outside the server, after every step.</dd></div>
 <div><dt>Worker</dt><dd>A server process that takes the next step and runs it. If it dies, another worker can go on.</dd></div>
 <div><dt>At least once</dt><dd>What a durable service promises for each step: it runs until it reports back. So it may run twice.</dd></div>
-<div><dt>Idempotent</dt><dd>A step that you can run twice with the same result as once. A refund that looks first is idempotent.</dd></div>
+<div><dt>Idempotent</dt><dd>A step that you can run twice with the same result as once. Marking an order as refunded is idempotent. Sending money is not.</dd></div>
 </dl></div></section>
 
 <section class="band"><div class="in"><h2>Behind the animation</h2>
@@ -158,7 +158,7 @@ The refund step looks first
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: make every step safe to repeat</h2>
 <p class="who">For readers who already build with language models.</p>
-<div class="cols"><div><p><b>Send a key with each payment.</b> Looking first leaves a small gap when two servers look at the same moment. Many payment companies accept a key, such as the order number, and refuse the second payment with it.</p>
+<div class="cols"><div><p><b>Send a key with each payment.</b> Looking first leaves a small gap when two servers look at the same moment. Many payment companies accept a key, and repeat their first answer instead of paying again. Some <a href="https://docs.stripe.com/api/idempotent_requests">forget the key</a> after a day, so keep your own record of each refund too.</p>
 <p><b>One outside action per step.</b> If a step pays and sends an email, a crash between the two repeats both.</p>
 <p><b>Don’t change the steps under a running workflow.</b> A saved run expects the steps that it started with. Let old runs end on the old version.</p></div>
 <div><p><b>The emulator forgets.</b> Microsoft’s page says that it keeps its state in memory, and isn’t for production. There you need the service in Azure, which costs money.</p>

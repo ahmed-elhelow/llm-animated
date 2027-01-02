@@ -81,15 +81,15 @@ section .got{display:block}section .got>div{min-height:0;background:transparent;
 <style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
 <section class="band field"><div class="in why"><div><h2>Check what it did, and not what it says</h2>
 <p>We ran the agent on 30 messages, and 19 runs went wrong. In nine, it paid a second time. In ten, the customer pushed, and it paid without looking up the order.</p>
-<p>The first check looks for the order number in the answer. It found none of the 19. It failed only one run: the customer whose second refund was rightly refused.</p>
-<p>The framework’s two checks found the ten runs with a missing call. They passed all nine second refunds.</p>
+<p>The first check comes with the framework, like the next two. It looks for the order number in the answer. It found none of the 19. It failed only one run: the customer whose second refund was rightly refused.</p>
+<p>The next two look at the tool calls, and found the ten runs with a missing call. They passed all nine second refunds.</p>
 <p>Our own check is a few lines: these calls, and nothing else. It found all 19. So did a check that reads only the trace, with the two fields that we added. Neither failed a good run.</p>
 <p style="color:var(--soft);font-size:15px">A small test: one small model, one agent, and a shop that we made up. Another agent will fail in other ways.</p></div>
 <div><p style="color:var(--soft);margin-bottom:12px">Bad runs found, out of 19</p><div class="res" id="res"></div></div></div></section>
 
 <section class="band"><div class="in"><h2>Odd behaviour this explains</h2><ul class="more">
 <li><b>The tests are green, and money is missing.</b> With the first check alone, 29 of our 30 runs pass.</li>
-<li><b>It pays, and says that it didn’t have to.</b> “However, we already refunded order 91347 last week.” In the same run, the agent had just refunded it again.</li>
+<li><b>It pays, and says that it was already paid.</b> “However, we already refunded order 91347 last week.” In the same run, the agent had just refunded it again.</li>
 <li><b>The trace shows a refund, but not for which order.</b> Without sensitive data and without your own fields, you see only the name of the tool and its time.</li>
 </ul></div></section>
 

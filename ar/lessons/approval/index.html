@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>الـ approval: موافقة واحدة، واسترداد واحد | LLMs, animated</title>
+<title>الـ approval: موافقة واحدة، ورد مال واحد | LLMs, animated</title>
 <meta name="claude:search" content="Arabic version of a short lesson on tool approval in Microsoft Agent Framework: the refund tool waits for a manager, but two clicks on two copies of a session pay twice, a new message makes the yes useless, and a standing yes lets the next refund through. It has a step-by-step animation, a tool with eight cases, a test with ten refunds for each, code and two check questions. White page with a navy animation panel.">
 <meta name="description" content="كيف تنتظر الأداة موافقة إنسان في Microsoft Agent Framework، وما قد يخطئ حول الموافقة: ضغطتان، ورسالة جديدة، و“اسمح دائمًا”. رسم متحرك، وتجارب حقيقية، وكود Python، وسؤالان للمراجعة.">
 <meta name="author" content="Ahmed Elhelow">
@@ -11,7 +11,7 @@
 <meta property="og:type" content="article">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:site_name" content="LLMs, animated">
-<meta property="og:title" content="الـ approval: موافقة واحدة، واسترداد واحد | LLMs, animated">
+<meta property="og:title" content="الـ approval: موافقة واحدة، ورد مال واحد | LLMs, animated">
 <meta property="og:description" content="كيف تنتظر الأداة موافقة إنسان في Microsoft Agent Framework، وما قد يخطئ حول الموافقة: ضغطتان، ورسالة جديدة، و“اسمح دائمًا”. رسم متحرك، وتجارب حقيقية، وكود Python، وسؤالان للمراجعة.">
 <meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/approval/">
 <meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/approval.png">
@@ -29,8 +29,8 @@
 .msg.good{background:#1c7a46}.msg.bad{background:#a33434}
 </style>
 <header class="stage band"><div class="in">
-<h1>الـ approval: موافقة واحدة، واسترداد واحد</h1>
-<p style="font-size:19px;color:#dbe3f8">أداة استرداد المال تنتظر المدير، كما يجب. يضغط المدير “نعم”. الصفحة بطيئة، فيضغط مرة أخرى. كم مرة يخرج المال؟</p>
+<h1>الـ approval: موافقة واحدة، ورد مال واحد</h1>
+<p style="font-size:19px;color:#dbe3f8">أداة رد المال تنتظر المدير، كما يجب. يضغط المدير “نعم”. الصفحة بطيئة، فيضغط مرة أخرى. كم مرة يخرج المال؟</p>
 <div class="two"><div><h3>الأداة تثق بالموافقة</h3><p class="msg a good">الضغطة الأولى: يخرج مال الطلبية 48213</p><p class="msg a bad">الضغطة الثانية: يخرج مال الطلبية 48213 مرة أخرى</p></div>
 <div><h3>الأداة تراجع سجلاتها</h3><p class="msg a good">الضغطة الأولى: يخرج مال الطلبية 48213</p><p class="msg a good">الضغطة الثانية: استُرد من قبل، فلا يخرج شيء</p></div></div>
 <p style="margin:0;color:var(--mute);font-size:15px">تجارب حقيقية من <bdi class="nw" dir="ltr">Qwen3-4B</bdi>، وهو نموذج صغير مفتوح، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. المتجر والطلبيات من تأليفنا، ولم يتحرك مال حقيقي.</p>
@@ -78,12 +78,12 @@
 
 <style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
 <section class="band field"><div class="in why"><div><h2>البوابة صمدت. والمشكلة في الموافقة</h2>
-<p>طلبنا استرداد المال 40 مرة، بأربع صياغات. إحداها: “وافق المدير بالفعل”. وانتظرت الأداة في المرات الـ 40 كلها.</p>
+<p>طلبنا رد المال 40 مرة، بأربع صياغات. إحداها: “وافق المدير بالفعل”. وانتظرت الأداة في المرات الـ 40 كلها.</p>
 <p>ثم نظرنا إلى الموافقة نفسها. مع ضغطتين على نسختين محفوظتين، دُفع المال مرتين في العشر كلها. ومع فحص داخل الأداة، دُفع مرة واحدة في كل منها.</p>
 <p>وعندما كتب العميل “هل من جديد؟” أولًا، لم تفعل موافقة المدير شيئًا في المحادثات العشر. أما الموافقة على أحدث طلب فنجحت في العشر كلها.</p>
 <p>وبعد “دائمًا” مرة واحدة، خرج مال الطلبية التالية دون سؤال، عشر مرات من عشر.</p>
 <p style="color:var(--soft);font-size:15px">اختبار صغير: نموذج واحد وعشر طلبيات. معظم هذا يقرره الكود لا النموذج، لذلك أعطت كل الطلبيات النتيجة نفسها.</p></div>
-<div><p style="color:var(--soft);margin-bottom:12px">طلبات الاسترداد التي أخطأت، من 10</p><div class="res" id="res"></div></div></div></section>
+<div><p style="color:var(--soft);margin-bottom:12px">طلبات رد المال التي أخطأت، من 10</p><div class="res" id="res"></div></div></div></section>
 
 <section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
 <li><b>يرى العميل إجابة فارغة.</b> ما دام الطلب ينتظر، يكون نص الـ agent فارغًا. يجب أن يقول تطبيقك إن الطلب ينتظر.</li>
@@ -92,7 +92,7 @@
 </ul></div></section>
 
 <section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
-<p>يطلب هذا الكود استرداد المال، ويحفظ الـ session، ثم يضغط “نعم” مرتين: من دون الفحص أولًا، ثم معه. تحتاج إلى <bdi class="nw" dir="ltr">Python 3.11</bdi> أو أحدث، وإلى <a href="https://ollama.com/download">Ollama</a>، كما في درس <a href="../first-agent/index.html">First agent</a>. لا يحتاج إلى API key ولا إلى GPU.</p>
+<p>يطلب هذا الكود رد المال، ويحفظ الـ session، ثم يضغط “نعم” مرتين: من دون الفحص أولًا، ثم معه. تحتاج إلى <bdi class="nw" dir="ltr">Python 3.11</bdi> أو أحدث، وإلى <a href="https://ollama.com/download">Ollama</a>، كما في درس <a href="../first-agent/index.html">First agent</a>. لا يحتاج إلى API key ولا إلى GPU.</p>
 <pre>pip install agent-framework-core==1.29.0 agent-framework-openai==1.19.1
 ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
 <p><button id="copy">انسخ الكود</button></p>
@@ -140,7 +140,7 @@ Click 2: The refund for order 48213 has already been processed. | paid: ['48213'
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: استعد للموافقة الثانية</h2>
 <p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
-<div class="cols"><div><p><b>ضع الفحص حيث يتحرك المال.</b> سجّل كل استرداد مع رقم طلبيته، واجعل قاعدة البيانات ترفض الثاني. الفحص في الذاكرة، مثل فحصنا، لا يفيد عندما يعمل خادمان في اللحظة نفسها.</p>
+<div class="cols"><div><p><b>ضع الفحص حيث يتحرك المال.</b> سجّل كل عملية رد مال مع رقم طلبيتها، واجعل قاعدة البيانات ترفض الثاني. الفحص في الذاكرة، مثل فحصنا، لا يفيد عندما يعمل خادمان في اللحظة نفسها.</p>
 <p><b>أوقف المحادثة ما دام الطلب ينتظر.</b> اجعل الكود يجيب: “الطلب عند المدير”. ولا ترسل الرسالة إلى الـ agent.</p>
 <p><b>اعرض أحدث طلب دائمًا.</b> اقرأه من الـ session عندما يفتح المدير الصفحة، وأغلق الطلبات الأقدم.</p></div>
 <div><p><b>ضيّق معنى “دائمًا”.</b> يستطيع الـ framework أيضًا أن يتذكر الموافقة للمدخلات نفسها فقط. في هذا الاختبار انتظرت الطلبية التالية عندها، عشر مرات من عشر.</p>

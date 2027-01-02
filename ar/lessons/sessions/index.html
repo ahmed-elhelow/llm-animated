@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>الـ sessions: لكل عميل session خاصة به | LLMs, animated</title>
+<title>الـ sessions: لكل محادثة session خاصة بها | LLMs, animated</title>
 <meta name="claude:search" content="Arabic version of a short lesson on sessions in Microsoft Agent Framework: without a session the agent forgets, a shortened chat loses facts, a note kept by code brings them back, and two customers in one session see each other’s orders. It has a step-by-step animation, a tool with real runs, a test with ten chats for each version, code and two check questions. White page with a navy animation panel.">
 <meta name="description" content="كيف يتذكر الـ agent المحادثة في Microsoft Agent Framework: ما تحتفظ به الـ session، وما يضيع عند اختصار المحادثة، وماذا يحدث إذا اشترك عميلان في session واحدة. رسم متحرك، وتجارب حقيقية، وكود Python، وسؤالان للمراجعة.">
 <meta name="author" content="Ahmed Elhelow">
@@ -11,7 +11,7 @@
 <meta property="og:type" content="article">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:site_name" content="LLMs, animated">
-<meta property="og:title" content="الـ sessions: لكل عميل session خاصة به | LLMs, animated">
+<meta property="og:title" content="الـ sessions: لكل محادثة session خاصة بها | LLMs, animated">
 <meta property="og:description" content="كيف يتذكر الـ agent المحادثة في Microsoft Agent Framework: ما تحتفظ به الـ session، وما يضيع عند اختصار المحادثة، وماذا يحدث إذا اشترك عميلان في session واحدة. رسم متحرك، وتجارب حقيقية، وكود Python، وسؤالان للمراجعة.">
 <meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/sessions/">
 <meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/sessions.png">
@@ -29,7 +29,7 @@
 .msg.good{background:#1c7a46}.msg.bad{background:#a33434}
 </style>
 <header class="stage band"><div class="in">
-<h1>الـ sessions: لكل عميل session خاصة به</h1>
+<h1>الـ sessions: لكل محادثة session خاصة بها</h1>
 <p style="font-size:19px;color:#dbe3f8">يكتب شخص إلى متجر المصابيح لأول مرة، ويسأل أي مصباح طلب. لم يذكر رقم طلبية. يجيب الـ agent فورًا، بمصباح اشتراه عميل آخر. لم يهاجمه أحد. فكيف يحدث هذا؟</p>
 <div class="two"><div><h3>في session العميل السابق</h3><p class="msg u" dir="ltr" lang="en">Hi, which lamp did I order?</p><p class="msg a bad" dir="ltr" lang="en">The lamp in your order is the Luna desk lamp.</p></div>
 <div><h3>في session جديدة</h3><p class="msg u" dir="ltr" lang="en">Hi, which lamp did I order?</p><p class="msg a good" dir="ltr" lang="en">I need more information to determine which lamp you ordered. Could you please provide the order ID?</p></div></div>

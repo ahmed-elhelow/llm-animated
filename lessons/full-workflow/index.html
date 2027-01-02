@@ -57,7 +57,7 @@
 <div><dt>Azure Functions</dt><dd>A service from Microsoft that runs your code when something happens, like a request from a web page.</dd></div>
 <div><dt>Endpoint</dt><dd>An address that other programs can call. This app has one to start, one to ask how it is going, and one for the person’s answer.</dd></div>
 <div><dt>Emulator</dt><dd>A copy of a cloud service that runs on your computer, for trying things out.</dd></div>
-<div><dt>Payment key</dt><dd>A name for one payment. The bank pays once for each key. Here it is the order number.</dd></div>
+<div><dt>Payment key</dt><dd>A name for one payment. Our bank pays once for each key, and here the key is the order number. A real one may forget the key after a day.</dd></div>
 </dl></div></section>
 
 <section class="band"><div class="in"><h2>Behind the animation</h2>
@@ -77,12 +77,12 @@
 <p style="color:var(--mute);font-size:15px;margin:10px 0 0">Real runs, saved ahead of time. Each kind of customer was tried with three orders.</p></div></section>
 
 <style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
-<section class="band field"><div class="in why"><div><h2>No part was extra</h2>
+<section class="band field"><div class="in why"><div><h2>Each part catches something else</h2>
 <p>We sent eight kinds of customers through six versions, three orders each. That is 144 messages. The full workflow handled all 24 right.</p>
 <p>Every version with a part missing made mistakes, and no other part caught them.</p>
-<p>The person didn’t replace the rules. Without the rules, the person saw only an order number and said yes to all six bad refunds.</p>
+<p>Our person is a script, and it always says yes here. Without the rules, all six bad refunds were paid, so a yes without thinking protects nothing.</p>
 <p>The saved state didn’t replace the key either. It finished the work after a crash, and paid twice.</p>
-<p style="color:var(--soft);font-size:15px">A small test: one small model, and everything on one computer with emulators, not in Azure. In the test, the person says yes in every case but one.</p></div>
+<p style="color:var(--soft);font-size:15px">A small test: one small model, and everything on one computer with emulators, not in Azure. We chose the eight kinds so that each part has something to catch.</p></div>
 <div><p style="color:var(--soft);margin-bottom:12px">Customers handled right, out of 24</p><div class="res" id="res"></div></div></div></section>
 
 <section class="band"><div class="in"><h2>Odd behaviour this explains</h2><ul class="more">

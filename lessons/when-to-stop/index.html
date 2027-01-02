@@ -147,7 +147,7 @@ Answer: I could not find the shop that has the Luna desk lamp in stock, but the 
 <p>Now change the error in <code>find_shop</code> to “error: timeout”, and see who ends the loop.</p>
 <p>To repeat the test, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/when-to-stop/stop_test.py">stop_test.py</a> from the lesson’s folder. It takes about 35 minutes on 2 CPU cores, and 15 more for the run without a limit.</p></div>
 <div id="in-lc" hidden>
-<p>The two limits come ready: <code>ToolCallLimitMiddleware</code> for one tool, and <code>ModelCallLimitMiddleware</code> for the whole run. Here the third request is blocked. The tool answers “Do not call again”, and the model writes to the customer.</p>
+<p>Two similar limits come ready. <code>ToolCallLimitMiddleware</code> counts every call to one tool, also with a new input. <code>ModelCallLimitMiddleware</code> ends the run with a technical message, so your code has to write to the customer. Here the third request is blocked. The tool answers “Do not call again”, and the model writes to the customer.</p>
 <p>You need Python 3.11 or newer and <a href="https://ollama.com/download">Ollama</a>, a free program that runs models on your computer. The model is about 2.5 GB. It needs no API key and no GPU.</p>
 <pre>pip install langchain==1.7.1 langchain-ollama==1.2.0
 ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
@@ -191,7 +191,7 @@ Answer: The shop that has the Luna desk lamp in stock is currently unavailable. 
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: the tool retries, the code stops</h2>
 <p class="who">For readers who already build with language models.</p>
 <div class="cols"><div><p><b>Put the retry inside the tool.</b> The code waits a moment and tries again, before the model sees anything. No model call is spent on waiting. Do this only where a second try does no harm: looking up an order, yes; charging a card, no.</p>
-<p><b>Use two limits.</b> A step limit has to fit your longest task, so a stuck agent can waste all of it. A repeat limit catches it after three.</p>
+<p><b>Use two limits.</b> A step limit has to fit your longest task, so a stuck agent can waste all of it. A repeat limit catches it after three. Don’t rely on the framework: <code>create_agent</code> in LangChain 1.7.1 stops after 9,999 steps.</p>
 <p><b>Tell the model what to do next.</b> We changed the error to “the shop search is down today. Answer the customer that the search is down”. All 10 runs stopped at once and told the customer the truth.</p>
 <p><b>Give it one last turn.</b> When a limit ends the loop, ask for an answer without tools. And log which limit it was.</p></div>
 <div><p class="cap">Tokens read for 10 questions when the search never works</p>

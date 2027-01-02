@@ -53,8 +53,8 @@ function show() {
 Object.keys(versions).forEach(x => $('v-' + x).onclick = () => { v = x; show(); }); Object.keys(customers).forEach(x => $('m-' + x).onclick = () => { k = x; show(); }); show();
 
 // 3. Measured with several_agents_test.py
-$('res').innerHTML = Object.entries({"one": 11, "handoff": 0, "told": 0, "looks": 20, "as_tool": 10}).map(([x, n]) =>
-  `<div class="${n === 20 ? '' : 'w'}"><p>${tr(versions[x])}</p><span><i style="width:${n * 5}%"></i><b>${n}</b></span></div>`).join('');
+$('res').innerHTML = Object.entries({"one": 11, "named": 20, "handoff": 0, "told": 0, "looks": 20, "as_tool": 10}).map(([x, n]) =>
+  `<div class="${n === 20 ? '' : 'w'}"><p>${tr(versions[x] || 'One agent, and “You are the refunds agent.”')}</p><span><i style="width:${n * 5}%"></i><b>${n}</b></span></div>`).join('');
 
 // 4. Questions
 makeQuiz([
@@ -63,5 +63,5 @@ makeQuiz([
     y: 'The framework shares what the customer and the agents wrote. Tool calls and their results stay with the agent that made them.' },
   { q: 'The refunds agent must know if an order was already refunded. What is the safest way?', a: 0,
     o: ['Let it look up the order, and let the refund function check too', 'Ask the front desk agent to mention it', 'Repeat the rule in its prompt'],
-    y: 'Looking by itself fixed all 20 messages in our test. And when the function checks too, a mistake of the model can’t send the money twice.' }]);
+    y: 'An agent that saw the first refund still paid again in nine of ten of our runs. When the function checks too, a mistake of the model can’t send the money twice.' }]);
 }

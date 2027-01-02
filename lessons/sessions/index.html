@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sessions: one customer, one session | LLMs, animated</title>
+<title>Sessions: one chat, one session | LLMs, animated</title>
 <meta name="claude:search" content="A short lesson on sessions in Microsoft Agent Framework: without a session the agent forgets, a shortened chat loses facts, a note kept by code brings them back, and two customers in one session see each other’s orders. It has a step-by-step animation, a tool with real runs, a test with ten chats for each version, Python code and two check questions. White page with a navy animation panel.">
 <meta name="description" content="How an agent remembers a chat in Microsoft Agent Framework: what a session keeps, what is lost when you shorten the chat, and what happens when two customers share one. An animation, real runs, Python code and two check questions.">
 <meta name="author" content="Ahmed Elhelow">
@@ -10,7 +10,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/sessions/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="LLMs, animated">
-<meta property="og:title" content="Sessions: one customer, one session | LLMs, animated">
+<meta property="og:title" content="Sessions: one chat, one session | LLMs, animated">
 <meta property="og:description" content="How an agent remembers a chat in Microsoft Agent Framework: what a session keeps, what is lost when you shorten the chat, and what happens when two customers share one. An animation, real runs, Python code and two check questions.">
 <meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/lessons/sessions/">
 <meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/sessions.png">
@@ -28,7 +28,7 @@
 .msg.good{background:#1c7a46}.msg.bad{background:#a33434}
 </style>
 <header class="stage band"><div class="in">
-<h1>Sessions: one customer, one session</h1>
+<h1>Sessions: one chat, one session</h1>
 <p style="font-size:19px;color:#dbe3f8">Somebody writes to the lamp shop for the first time and asks which lamp they ordered. They gave no order number. The agent answers at once, with a lamp that another customer bought. Nobody attacked it. How can this happen?</p>
 <div class="two"><div><h3>In the last customer’s session</h3><p class="msg u">Hi, which lamp did I order?</p><p class="msg a bad">The lamp in your order is the Luna desk lamp.</p></div>
 <div><h3>In a new session</h3><p class="msg u">Hi, which lamp did I order?</p><p class="msg a good">I need more information to determine which lamp you ordered. Could you please provide the order ID?</p></div></div>

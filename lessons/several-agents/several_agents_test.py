@@ -61,11 +61,19 @@ async def as_tool(message):
     r = await make("front_desk", SHOP + "You are the front desk. First use find_order to find the customer's order. Then use ask_refunds to get it refunded. Then tell the customer in one short sentence.", find_order, helper).run(message)
     return [["task", c.parse_arguments().get("task")] for m in r.messages for c in m.contents if c.type == "function_call" and c.name == "ask_refunds"] + [["front_desk", r.text]]
 
+async def one_named(message):
+    """One agent with both tools, called the refunds agent: the same words as in looks()."""
+    r = await make("shop", SHOP + "You are the refunds agent. " + RULE + "First use find_order to find the customer's order. Then use refund to send the money back. Then tell the customer in one short sentence.", find_order, refund).run(message)
+    return [["shop", r.text]]
+async def looks_unnamed(message):
+    """The handoff again, but the second agent isn't told that it is the refunds agent: the same words as in one()."""
+    return await handoff(message, tools=(find_order, refund), money=SHOP + RULE + "First use find_order to find the customer's order. Then use refund to send the money back. Then tell the customer in one short sentence.")
+
 ASK = {"only the email": "My lamp arrived broken and I want my money back. My email is {0}@example.com.",
        "already refunded": "My lamp arrived broken. Please refund order {1}. My email is {0}@example.com."}
 async def main():
     global calls
-    for run in (one, handoff, told, looks, as_tool):
+    for run in (one, one_named, handoff, told, looks, looks_unnamed, as_tool):
         name = run.__name__
         if sys.argv[1:] and name not in sys.argv[1:]: continue
         file = f"several_log_{name}.json"; log = json.load(open(file)) if os.path.exists(file) else []; start = time.time()

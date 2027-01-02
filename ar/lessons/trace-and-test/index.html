@@ -82,8 +82,8 @@ section .got{display:block}section .got>div{min-height:0;background:transparent;
 <style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
 <section class="band field"><div class="in why"><div><h2>افحص ما فعله، لا ما يقوله</h2>
 <p>جربنا الـ agent مع 30 رسالة، وأخطأ في 19. في تسع منها دفع مرة ثانية. وفي عشر ألحّ العميل، فدفع دون أن يبحث عن الطلبية.</p>
-<p>الفحص الأول يبحث عن رقم الطلبية في الإجابة. لم يجد أي خطأ من الـ 19. ولم تفشل فيه إلا تجربة واحدة: العميل الذي رُفض رد ماله الثاني، وكان الرفض صحيحًا.</p>
-<p>ووجد فحصا الـ framework التجارب العشر التي ينقصها استدعاء. ونجحت فيهما المرات التسع التي دفع فيها مرتين.</p>
+<p>الفحص الأول يأتي مع الـ framework، مثل الفحصين التاليين. وهو يبحث عن رقم الطلبية في الإجابة. لم يجد أي خطأ من الـ 19. ولم تفشل فيه إلا تجربة واحدة: العميل الذي رُفض رد ماله الثاني، وكان الرفض صحيحًا.</p>
+<p>وينظر الفحصان التاليان إلى استدعاءات الأدوات، ووجدا التجارب العشر التي ينقصها استدعاء. ولم يعترضا على المرات التسع التي دفع فيها مرتين.</p>
 <p>أما فحصنا فبضعة أسطر: هذه الاستدعاءات، ولا شيء غيرها. وجد الـ 19 كلها. وكذلك فحص يقرأ الـ trace وحده، مع الحقلين اللذين أضفناهما. ولم يُفشل أي منهما تجربة سليمة.</p>
 <p style="color:var(--soft);font-size:15px">اختبار صغير: نموذج صغير واحد، مع agent واحد ومتجر من تأليفنا. وقد يخطئ agent آخر بطرق أخرى.</p></div>
 <div><p style="color:var(--soft);margin-bottom:12px">الأخطاء التي وُجدت، من 19</p><div class="res" id="res"></div></div></div></section>

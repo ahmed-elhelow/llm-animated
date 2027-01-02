@@ -30,9 +30,9 @@
 </style>
 <header class="stage band"><div class="in">
 <h1>عدة agents: ما الذي يضيع بينها</h1>
-<p style="font-size:19px;color:#dbe3f8">يبحث agent عن طلبية، ويرى أن مالها رُد من قبل. ثم يسلّم المحادثة إلى agent الاسترداد، وقاعدته: “لا ترد مال طلبية مرتين”. هل المال في أمان؟</p>
+<p style="font-size:19px;color:#dbe3f8">يبحث agent عن طلبية، ويرى أن مالها رُد من قبل. ثم يسلّم المحادثة إلى agent رد المال، وقاعدته: “لا ترد مال طلبية مرتين”. هل المال في أمان؟</p>
 <div class="two"><div><h3>ما يراه agent الاستقبال</h3><p class="msg a" style="background:#2b4183">من فضلك رد مال الطلبية 48213.</p><p class="msg a good">الطلبية 48213: رُد مالها الأسبوع الماضي</p></div>
-<div><h3>ما يراه agent الاسترداد</h3><p class="msg a" style="background:#2b4183">من فضلك رد مال الطلبية 48213.</p><p class="msg a bad">فيرد مال الطلبية مرة أخرى</p></div></div>
+<div><h3>ما يراه agent رد المال</h3><p class="msg a" style="background:#2b4183">من فضلك رد مال الطلبية 48213.</p><p class="msg a bad">فيرد مال الطلبية مرة أخرى</p></div></div>
 <p style="margin:0;color:var(--mute);font-size:15px">تجارب حقيقية من <bdi class="nw" dir="ltr">Qwen3-4B</bdi>، وهو نموذج صغير مفتوح، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. المتجر والطلبيات من تأليفنا، ولم يتحرك مال حقيقي.</p>
 </div></header>
 
@@ -66,7 +66,7 @@ section .got{display:block}.got .book{min-height:0}.got .books{align-items:start
 <section class="band"><div class="in"><h2>ما وراء الرسم</h2>
 <ul class="more">
 <li><b>لكل agent محادثته المحفوظة.</b> ينسخ الـ framework بينها رسائل العميل وإجابات الـ agents. ويترك استدعاءات الأدوات وما أعادته.</li>
-<li><b>كانت القاعدة موجودة.</b> قيل لـ agent الاسترداد ألا يرد المال مرتين. لكن القاعدة لا تفيد agent لا يرى الواقعة التي تتحدث عنها.</li>
+<li><b>كانت القاعدة موجودة.</b> قيل لـ agent رد المال ألا يرد المال مرتين. لكن القاعدة لا تفيد agent لا يرى الواقعة التي تتحدث عنها.</li>
 <li><b>قد لا تلاحظ ذلك.</b> تبدو المحادثة سليمة: طلب، ثم “تم رد المال”. كان التحذير في نتيجة أداة الاستقبال وحدها.</li>
 </ul></div></section>
 
@@ -81,22 +81,23 @@ section .got{display:block}.got .book{min-height:0}.got .books{align-items:start
 <p style="color:var(--mute);font-size:15px;margin:0">عشر تجارب حقيقية من <bdi class="nw" dir="ltr">Qwen3-4B</bdi> عند <bdi class="nw" dir="ltr">temperature 0</bdi>، محفوظة مسبقًا.</p></div></section>
 
 <style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
-<section class="band field"><div class="in why"><div><h2>من يدفع المال يجب أن يرى الحقائق</h2>
-<p>أرسلنا الرسائل الـ 20 نفسها إلى خمس نسخ. في عشر منها كان المال قد رُد من قبل. وفي العشر الأخرى أعطى العميل بريده الإلكتروني فقط.</p>
+<section class="band field"><div class="in why"><div><h2>رؤية الحقائق ضرورية، لكنها لا تكفي</h2>
+<p>استلمت كل نسخة الرسائل الـ 20 نفسها. في عشر منها كان المال قد رُد من قبل. وفي العشر الأخرى أعطى العميل بريده الإلكتروني فقط.</p>
 <p>مع الـ handoff لم تنجح أي رسالة من الـ 20. رُد مال عشر طلبيات مرتين. وسُئل العملاء العشرة الآخرون عن رقم طلبية كان الاستقبال قد وجده.</p>
-<p>ثم طلبنا من agent الاستقبال أن يكتب رقم الطلبية أولًا. لم يفعل ذلك أبدًا، ولم يتغير شيء. وعندما استطاع agent الاسترداد أن يبحث بنفسه، نجحت الـ 20 كلها.</p>
-<p>ونجح agent واحد معه الأداتان في 11. رأى الاسترداد الأول كل مرة، ومع ذلك دفع مرة أخرى في تسع من عشر.</p>
+<p>طلبنا من agent الاستقبال أن يكتب رقم الطلبية أولًا. لم يفعل ذلك أبدًا. وعندما استطاع agent رد المال أن يبحث بنفسه، نجحت الـ 20 كلها.</p>
+<p>ونجح agent واحد معه الأداتان في 11. رأى كل مرة أن المال رُد من قبل، ومع ذلك دفع مرة أخرى في تسع من عشر. ثم أضفنا خمس كلمات إلى الـ prompt: <bdi class="nw" dir="ltr">“You are the refunds agent.”</bdi> (أنت agent رد المال)، فنجحت الـ 20 كلها.</p>
+<p>وكانت هذه الكلمات أيضًا مع agent رد المال الذي يستطيع البحث. دونها، دفع مرة أخرى في تسع من عشر. فالصياغة هي التي قررت، لا عدد الـ agents.</p>
 <p style="color:var(--soft);font-size:15px">اختبار صغير: نموذج صغير واحد، ومتجر من تأليفنا. ما يتركه الـ handoff يقرره الـ framework لا النموذج. أما الأخطاء الأخرى فمن النموذج، وقد يقلّ عددها مع نموذج أكبر.</p></div>
 <div><p style="color:var(--soft);margin-bottom:12px">الرسائل التي عولجت بشكل صحيح، من 20</p><div class="res" id="res"></div></div></div></section>
 
 <section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
 <li><b>تُحوَّل المحادثة، فتبدأ الأسئلة من جديد.</b> <bdi dir="ltr">“I need the order ID to process your refund. Could you please provide it?”</bdi> كان الرقم مع الـ agent الأول.</li>
-<li><b>يعرف، ويفعلها مع ذلك.</b> عندما كان agent الاسترداد أداة، وصلته مرة هذه المهمة: <bdi dir="ltr">“Refund order 77120 as the customer requested, even though it was already refunded last week.”</bdi> فدفع.</li>
-<li><b>agents أكثر، وانتظار أطول.</b> سأل الـ agent الواحد النموذج نحو 3 مرات لكل رسالة. ومع agent الاسترداد كأداة، احتاج الاستقبال إلى 5.</li>
+<li><b>يعرف، ويفعلها مع ذلك.</b> عندما كان agent رد المال أداة، وصلته مرة هذه المهمة: <bdi dir="ltr">“Refund order 77120 as the customer requested, even though it was already refunded last week.”</bdi> فدفع.</li>
+<li><b>agents أكثر، وانتظار أطول.</b> سأل الـ agent الواحد النموذج نحو 3 مرات لكل رسالة. ومع agent رد المال كأداة، احتاج الاستقبال إلى 5.</li>
 </ul></div></section>
 
 <section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
-<p>يسلّم هذا الكود المحادثة نفسها إلى نسختين من agent الاسترداد. الأولى ترد المال فقط. والثانية تستطيع أن تبحث عن الطلبية أيضًا. تحتاج إلى <bdi class="nw" dir="ltr">Python 3.11</bdi> أو أحدث، وإلى <a href="https://ollama.com/download">Ollama</a>، كما في درس <a href="../first-agent/index.html">First agent</a>. لا يحتاج إلى API key ولا إلى GPU.</p>
+<p>يسلّم هذا الكود المحادثة نفسها إلى نسختين من agent رد المال. الأولى ترد المال فقط. والثانية تستطيع أن تبحث عن الطلبية أيضًا. تحتاج إلى <bdi class="nw" dir="ltr">Python 3.11</bdi> أو أحدث، وإلى <a href="https://ollama.com/download">Ollama</a>، كما في درس <a href="../first-agent/index.html">First agent</a>. لا يحتاج إلى API key ولا إلى GPU.</p>
 <pre>pip install agent-framework-core==1.29.0 agent-framework-openai==1.19.1 agent-framework-orchestrations==1.4.2
 ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
 <p><button id="copy">انسخ الكود</button></p>
@@ -150,16 +151,16 @@ The refunds agent can look by itself
    handoff to: refunds
    find_order: sara@example.com
    customer reads: The order has already been refunded. I cannot process another refund.</pre></details>
-<p>ويطبع أيضًا تحذيرًا بأن agent الاسترداد لا يستطيع التسليم إلى أحد. وهذا هو المطلوب هنا.</p>
+<p>ويطبع أيضًا تحذيرًا بأن agent رد المال لا يستطيع التسليم إلى أحد. وهذا هو المطلوب هنا.</p>
 <p>الآن غيّر <bdi class="nw" dir="ltr">“Please refund order 48213.”</bdi> إلى <bdi class="nw" dir="ltr">“Please refund it.”</bdi>. أي رقم طلبية تستخدمه النسخة الأولى؟</p>
-<p>لتكرار الاختبار كله، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/several-agents/several_agents_test.py">several_agents_test.py</a> من مجلد الدرس. يستغرق نحو 30 دقيقة على معالج بنواتين.</p></div></section>
+<p>لتكرار الاختبار كله، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/several-agents/several_agents_test.py">several_agents_test.py</a> من مجلد الدرس. يستغرق نحو 45 دقيقة على معالج بنواتين.</p></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: مرّر الحقائق بالكود</h2>
 <p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
-<div class="cols"><div><p><b>ابدأ بـ agent واحد.</b> يرى كل شيء، ويحتاج إلى استدعاءات أقل. قسّمه عندما تكثر أدواته أو قواعده، أو عندما تحتاج الأجزاء إلى صلاحيات مختلفة.</p>
+<div class="cols"><div><p><b>ابدأ بـ agent واحد.</b> يرى كل شيء، ويحتاج إلى استدعاءات أقل. لكن الرؤية لا تكفي، فضع القاعدة في دالة رد المال. قسّمه عندما تكثر أدواته أو قواعده، أو عندما تحتاج الأجزاء إلى صلاحيات مختلفة.</p>
 <p><b>دع من ينفّذ يبحث بنفسه.</b> أعطه أداة البحث، حتى لو استخدمها agent آخر قبل لحظة.</p>
 <p><b>لا تطلب من النموذج أن ينقل حقيقة.</b> احفظ الطلبية وحالتها في الكود، وضعهما في تعليمات الـ agent التالي.</p></div>
-<div><p><b>افحص مرة أخرى حيث يتحرك المال.</b> يجب أن ترفض دالة الاسترداد طلبية رُد مالها من قبل، كما في درس <a href="../approval/index.html">Approval</a>. عندها لا يستطيع أي agent أن يدفع مرتين.</p>
+<div><p><b>افحص مرة أخرى حيث يتحرك المال.</b> يجب أن ترفض دالة رد المال طلبية رُد مالها من قبل، كما في درس <a href="../approval/index.html">Approval</a>. عندها لا يستطيع أي agent أن يدفع مرتين.</p>
 <p><b>اختر من يجيب العميل.</b> استخدم الـ handoff عندما يجب أن يتولى متخصص المحادثة، والـ agent كأداة عندما يجب أن تبقى مع الأول.</p>
 <p><b>سجّل ما وصل إلى الـ agent التالي.</b> المحادثة وحدها لا تُظهر ما ضاع.</p></div></div>
 <p class="note">القياس في 2 يناير 2027 باستخدام <bdi dir="ltr">Microsoft Agent Framework 1.29.0</bdi>، وحزمة <bdi class="nw" dir="ltr">orchestrations 1.4.2</bdi>، و<bdi class="nw" dir="ltr">Ollama 0.40.26</bdi> و<bdi class="nw" dir="ltr">Qwen3-4B</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. وتذكر <a href="https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff">صفحة Microsoft عن الـ handoff</a> ما تتشاركه الـ agents.</p></div></section>

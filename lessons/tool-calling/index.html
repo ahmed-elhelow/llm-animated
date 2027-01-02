@@ -80,9 +80,9 @@
 <p style="color:var(--mute);font-size:15px;margin:0">All 12 requests are real, from SmolLM2-1.7B at temperature 0, saved ahead of time.</p></div></section>
 
 <style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
-<section class="band field"><div class="in why"><div><h2>Good at asking, bad at not asking</h2>
+<section class="band field"><div class="in why"><div><h2>It asks, even when there is nothing to ask for</h2>
 <p>We sent 60 messages that had everything a tool needs. The model picked the right tool with the right input for 57.</p>
-<p>Then 60 messages with nothing to run: half had no order number, product or date, and half were like “Good morning.” It asked for a tool in 59. In 47 of those, the input was copied from an example in its own prompt.</p>
+<p>Then 60 messages with nothing to run: half had no order number, product or date, and half were like “Good morning.” Our prompt had no way to say “no tool”, and it asked for one in 59. In 47 of those, the input was copied from an example in its own prompt.</p>
 <p>A few lines of code stopped all 59, and the 3 wrong requests from the first group too.</p>
 <p style="color:var(--soft);font-size:15px">We wrote the 120 messages and the four tools, so they are tidier than real ones. The check knew the shop’s products. Expect some to get past it with real customers. A larger model should ask for fewer.</p></div>
 <div><p style="color:var(--soft);margin-bottom:12px">Out of 60 messages each</p><div class="res" id="res"></div></div></div></section>

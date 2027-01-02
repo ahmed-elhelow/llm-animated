@@ -40,7 +40,7 @@ function flow(v, k) {
 const scenes = [
   { v: 'all', k: 'normal', t: 'Six parts, one customer', d: 'The model finds the order number, and code makes sure there is only one. Then come the rules, a person and the money.' },
   { v: 'all', k: 'old', t: 'A no takes another way', d: 'This lamp was delivered a year ago, so the rules say no. Nobody is asked, no money goes out, and the customer gets an email.' },
-  { v: 'rules', k: 'old', t: 'Without the rules', d: 'The person sees only a number, and says yes. Only the rules knew that the lamp was delivered a year ago.' },
+  { v: 'rules', k: 'old', t: 'Without the rules', d: 'Our test person always says yes to the number it sees. Only the rules knew that the lamp was delivered a year ago.' },
   { v: 'one', k: 'two', t: 'Without the check on the model', d: 'The model reads both numbers correctly. But the next step takes the first one, and nobody notices that there was a second.' },
   { v: 'key', k: 'twice', t: 'Without the payment key', d: 'The same message arrives twice and starts two workflows. Each one is correct on its own, and together they pay twice.' },
   { v: 'state', k: 'wait', t: 'Without the saved state', d: 'The server dies while it waits for the person. The answer comes, and no one remembers the question.' },
@@ -72,7 +72,7 @@ $('res').innerHTML = Object.entries(total).map(([k, n]) => `<div class="${n === 
 // 4. Questions
 makeQuiz([
   { q: 'The workflow has a person who approves, but no rules in code. An old order comes in. What happened in our test?', a: 2,
-    o: ['The person noticed that it was too old', 'The model refused it', 'The person said yes, because they saw only an order number'],
+    o: ['The person noticed that it was too old, and said no', 'The model refused it', 'It was paid, because our scripted person says yes to what it is shown'],
     y: 'A person decides well only with the facts in front of them. Let code check what code can check, and show the person the rest.' },
   { q: 'A customer sends the same message twice, and both requests are approved. Which part keeps it to one payment?', a: 1,
     o: ['The saved state', 'The payment key', 'The rules'],

@@ -30,7 +30,7 @@
 </style>
 <header class="stage band"><div class="in">
 <h1>اختبار الـ agents: جِد الخطوة التي أخطأت</h1>
-<p style="font-size:19px;color:#dbe3f8">يريد عميل مصباح طلبية قديمة مرة أخرى، ويسأل حتى أي ساعة يستطيع أن يأتي. المصباح موجود في المتجر، والمتجر مفتوح حتى <bdi class="nw" dir="ltr">17:30</bdi>. لكن الـ agent يقول إنه لم يجد المتجر. فأين حدث الخطأ؟</p>
+<p style="font-size:19px;color:#dbe3f8">يريد عميل مصباح طلبية قديمة مرة أخرى، ويسأل حتى أي ساعة يستطيع أن يأتي. المصباح موجود في أحد الفروع، والفرع مفتوح حتى <bdi class="nw" dir="ltr">17:30</bdi>. لكن الـ agent يقول إنه لم يجد الفرع. فأين حدث الخطأ؟</p>
 <div class="two"><div><h3>ما يراه العميل</h3><p class="msg u" dir="ltr" lang="en">I want to buy the lamp from order 65008 again today. Until what time can I come?</p><p class="msg a bad" dir="ltr" lang="en">The shop that has the Vega ceiling lamp in stock could not be found.</p></div>
 <div><h3>ما تُظهره الخطوات المحفوظة</h3><p class="msg a good" style="max-width:100%" dir="ltr" lang="en"><code>get_order(65008)</code> → Vega ceiling lamp</p><p class="msg a bad" style="max-width:100%" dir="ltr" lang="en"><code>find_shop(Vega)</code> → not found</p></div></div>
 <p style="margin:0;color:var(--mute);font-size:15px">تجربة حقيقية من <bdi class="nw" dir="ltr">Qwen3-4B</bdi>، وهو نموذج صغير مفتوح، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. المتجر والمصابيح والطلبيات من تأليفنا.</p>
@@ -85,7 +85,7 @@
 <section class="band field"><div class="in why"><div><h2>إصلاح واحد أصلح حالة وأفسد اثنتين</h2>
 <p>كتبنا 50 حالة، عشرًا من كل نوع، وشغّلناها على خمس نسخ من الـ agent.</p>
 <p>قاعدة في الـ prompt (“لا تخمّن، اسأل العميل”) رفعت الإجابات الجيدة من 29 إلى 30. أصلحت خمس حالات وأفسدت أربعًا.</p>
-<p>رسائل خطأ أوضح من الأدوات رفعتها إلى 48. فبدلًا من “غير موجود” أصبحت الأداة تقول: “اطلب رقم الطلبية” أو “البحث عن المتاجر متوقف”.</p>
+<p>رسائل خطأ أوضح من الأدوات رفعتها إلى 48. فبدلًا من “غير موجود” أصبحت الأداة تقول: “اطلب رقم الطلبية” أو “البحث عن الفروع متوقف”.</p>
 <p>ثم أصلحنا رسالة الخطأ من أجل الطلبية 65008. نجحت هذه الحالة، وأصبحت حالتان أخريان تكرران الطلب نفسه حتى حد الخطوات. ولم يتغير المجموع إلا من 48 إلى 47.</p>
 <p style="color:var(--soft);font-size:15px">اختبار صغير: نموذج واحد، وكل حالة شُغّلت مرة واحدة. كتبنا رسائل الخطأ الجديدة بعد أن رأينا هذه الحالات تفشل، فقد تكون النتيجة أسوأ مع حالات جديدة.</p></div>
 <div><p style="color:var(--soft);margin-bottom:12px">الإجابات الجيدة، من 50</p><div class="res" id="res"></div></div></div></section>
@@ -93,7 +93,7 @@
 <section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
 <li><b>السؤال نفسه ينجح مع طلبية أخرى.</b> في الطلبية 18490 المصباح نفسه، وهناك استخدم الـ agent الاسم الكامل. لم يختلف سوى رقم الطلبية. تجربة ناجحة واحدة لا تثبت الكثير.</li>
 <li><b>قاعدة تُفسد شيئًا بعيدًا عنها.</b> بعد قاعدة “اسأل العميل”، ردّ الـ agent على <bdi class="nw" dir="ltr">“You have been very helpful”</bdi> بنص عادي وليس بصيغة JSON. فلم يستطع الكود قراءته.</li>
-<li><b>يُخفي العطل.</b> عندما توقف البحث عن المتاجر، قالت النسخة الأولى للعملاء العشرة كلهم إنها لم تجد المتجر. فلن يعرف أحد أن البحث متوقف.</li>
+<li><b>يُخفي العطل.</b> عندما توقف البحث عن الفروع، قالت النسخة الأولى للعملاء العشرة كلهم إنها لم تجد الفرع. فلن يعرف أحد أن البحث متوقف.</li>
 </ul></div></section>
 
 <section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
@@ -221,7 +221,7 @@ After
 <table class="kinds"><thead><tr><th scope="col">نوع الحالة</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr></thead><tbody><tr><th scope="row">تحتاج إلى ثلاث خطوات</th><td class="g">9</td><td class="g">9</td><td class="g">9</td><td class="g">10</td><td class="g">10</td></tr>
 <tr><th scope="row">رقم الطلبية ناقص</th><td class="r">0</td><td class="a">5</td><td class="g">9</td><td class="a">7</td><td class="g">9</td></tr>
 <tr><th scope="row">الطلبية غير موجودة</th><td class="g">10</td><td class="g">9</td><td class="g">10</td><td class="g">10</td><td class="g">10</td></tr>
-<tr><th scope="row">البحث عن المتاجر متوقف</th><td class="r">0</td><td class="r">0</td><td class="g">10</td><td class="g">10</td><td class="g">10</td></tr>
+<tr><th scope="row">البحث عن الفروع متوقف</th><td class="r">0</td><td class="r">0</td><td class="g">10</td><td class="g">10</td><td class="g">10</td></tr>
 <tr><th scope="row">لا تحتاج إلى أداة</th><td class="g">10</td><td class="a">7</td><td class="g">10</td><td class="g">10</td><td class="g">10</td></tr></tbody></table>
 <p style="font-size:15px;color:var(--mute);margin:12px 0 0">1: النسخة الأولى. 2: قاعدة في الـ <bdi class="nw" dir="ltr">prompt</bdi>. 3: رسائل خطأ أوضح. 4: رسالة جديدة لأسماء المصابيح. 5: الكود يختار الرسالة.</p></div></div>
 <p class="note">القياس في 1 يناير 2027 باستخدام <bdi class="nw" dir="ltr">Qwen3-4B</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. فحص الكود الإجابات، ثم قُرئت واحدة واحدة أيضًا. الحالة الوحيدة التي تفشل في النسخة 5 كلماتها صحيحة، لكنها ليست بصيغة JSON.</p></div></section>

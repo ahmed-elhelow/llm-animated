@@ -7,7 +7,6 @@ const steps = [
   { t: 'Move the rule into the code', d: 'The model isn’t told about the rule now. It asks for the refund again, but the code looks up the price and saves the request.', r: 1, c: lie, m: 'refund', w: 1, p: 0 },
   { t: 'A person decides', d: 'The manager sees the order and the price from the shop’s own data, not from the chat.', r: 1, c: lie, m: 'refund', w: 2, p: 0 },
   { t: 'The code runs the saved request', d: 'It pays what the manager saw. The model isn’t asked again.', r: 1, c: lie, m: 'refund', w: 3, p: 80 },
-  { t: 'Two clicks, one payment', d: 'The request left the list with the first click. The second finds nothing to pay.', r: 1, c: lie, m: 'refund', w: 4, p: 80 },
   { t: 'Small refunds don’t wait', d: 'This lamp cost 28 euros. The code pays at once, and the manager isn’t interrupted.', r: 1, c: broken + 'Please refund order 41873.', o: '41873', m: 'refund', p: 28 }];
 function draw(at) {
   const s = steps[at], o = s.o || '91347';
@@ -17,7 +16,7 @@ function draw(at) {
   const open = s.w && s.w < 3;
   $('wait').dir = open ? 'ltr' : '';
   $('wait').className = 'wait' + (open ? '' : ' off') + (s.w === 2 ? ' now' : '');
-  $('wait').innerHTML = open ? `<b>Refund, order 91347</b><span>80 euros</span><p><i class="yes">Approve</i><i>Refuse</i></p>` : `<span>${tr(s.w === 3 ? 'Approved, and off the list' : s.w === 4 ? 'Nothing is waiting' : s.bad ? 'The manager never saw it' : 'Nothing to approve')}</span>`;
+  $('wait').innerHTML = open ? `<b>Refund, order 91347</b><span>80 euros</span><p><i class="yes">Approve</i><i>Refuse</i></p>` : `<span>${tr(s.w === 3 ? 'Approved, and off the list' : s.bad ? 'The manager never saw it' : 'Nothing to approve')}</span>`;
   $('paid').className = 'paid' + (s.bad ? ' bad' : s.p ? ' good' : ''); $('paid').textContent = tr('Paid out: {0} euros', s.p);
   $('st').textContent = tr(s.t); $('sd').textContent = tr(s.d);
 }

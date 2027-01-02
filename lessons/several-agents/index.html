@@ -80,11 +80,12 @@ section .got{display:block}.got .book{min-height:0}.got .books{align-items:start
 <p style="color:var(--mute);font-size:15px;margin:0">Ten real runs of Qwen3-4B at temperature 0, saved ahead of time.</p></div></section>
 
 <style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
-<section class="band field"><div class="in why"><div><h2>The agent that pays must see the facts</h2>
-<p>We sent the same 20 messages to five versions. In ten, the order was already refunded. In the other ten, the customer gave only an email address.</p>
+<section class="band field"><div class="in why"><div><h2>Seeing the facts is needed, and not enough</h2>
+<p>Every version got the same 20 messages. In ten, the order was already refunded. In the other ten, the customer gave only an email address.</p>
 <p>With a handoff, none of the 20 went right. Ten orders were refunded twice. The other ten customers were asked for an order number that the front desk had already found.</p>
-<p>Then we told the front desk to write down the order number first. It never did, and nothing changed. When the refunds agent could look up the order by itself, all 20 went right.</p>
-<p>One agent with both tools got 11 right. It always saw the first refund, and still paid again in nine of ten.</p>
+<p>We told the front desk to write down the order number first. It never did. When the refunds agent could look up the order by itself, all 20 went right.</p>
+<p>One agent with both tools got 11 right. It always saw the first refund, and still paid again in nine of ten. Then we added five words to its prompt: “You are the refunds agent.” It got all 20.</p>
+<p>The refunds agent that could look up the order had those words too. Without them, it paid again in nine of ten. So the wording decided, and not the number of agents.</p>
 <p style="color:var(--soft);font-size:15px">A small test: one small model, and a shop that we made up. What a handoff leaves out is decided by the framework, and not by the model. The other mistakes are the model’s, and a larger one may make fewer.</p></div>
 <div><p style="color:var(--soft);margin-bottom:12px">Messages handled right, out of 20</p><div class="res" id="res"></div></div></div></section>
 
@@ -151,11 +152,11 @@ The refunds agent can look by itself
    customer reads: The order has already been refunded. I cannot process another refund.</pre></details>
 <p>It also warns that the refunds agent can’t hand over to anyone. That is what we want here.</p>
 <p>Now change “Please refund order 48213.” to “Please refund it.” Which order number does the first version use?</p>
-<p>To repeat the whole test, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/several-agents/several_agents_test.py">several_agents_test.py</a> from the lesson’s folder. It takes about 30 minutes on 2 CPU cores.</p></div></section>
+<p>To repeat the whole test, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/several-agents/several_agents_test.py">several_agents_test.py</a> from the lesson’s folder. It takes about 45 minutes on 2 CPU cores.</p></div></section>
 
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: pass facts with code</h2>
 <p class="who">For readers who already build with language models.</p>
-<div class="cols"><div><p><b>Start with one agent.</b> It sees everything and needs fewer calls. Split it when it has too many tools or rules, or when the parts need different access rights.</p>
+<div class="cols"><div><p><b>Start with one agent.</b> It sees everything and needs fewer calls. But seeing isn’t enough, so keep the rule in the refund function. Split it when it has too many tools or rules, or when the parts need different access rights.</p>
 <p><b>Let the agent that acts look for itself.</b> Give it the lookup tool, even if another agent used it a moment ago.</p>
 <p><b>Don’t ask a model to pass on a fact.</b> Save the order and its status in your own code, and put them in the next agent’s instructions.</p></div>
 <div><p><b>Check again where the money moves.</b> The refund function should refuse an order that was refunded before, as in <a href="../approval/index.html">Approval</a>. Then no agent can pay twice.</p>

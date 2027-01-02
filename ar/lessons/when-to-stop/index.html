@@ -148,7 +148,7 @@ Answer: I could not find the shop that has the Luna desk lamp in stock, but the 
 <p>الآن غيّر الخطأ في <code>find_shop</code> إلى <bdi class="nw" dir="ltr">“error: timeout”</bdi>، ولاحظ من ينهي الـ loop.</p>
 <p>لتكرار الاختبار، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/when-to-stop/stop_test.py">stop_test.py</a> من مجلد الدرس. يستغرق نحو 35 دقيقة على معالج بنواتين، و15 دقيقة أخرى للتجربة التي بلا حد.</p></div>
 <div id="in-lc" hidden>
-<p>الحدّان جاهزان: <code>ToolCallLimitMiddleware</code> لأداة واحدة، و<code>ModelCallLimitMiddleware</code> للتجربة كلها. هنا مُنع الطلب الثالث. ردت الأداة بألا يستدعيها مرة أخرى، فكتب النموذج إلى العميل.</p>
+<p>يوجد حدّان جاهزان يشبهان هذين. <code>ToolCallLimitMiddleware</code> يعدّ كل استدعاء لأداة واحدة، حتى مع مدخل جديد. و<code>ModelCallLimitMiddleware</code> ينهي التشغيل برسالة تقنية، فيجب أن يكتب كودك إلى العميل. هنا مُنع الطلب الثالث. ردت الأداة بألا يستدعيها مرة أخرى، فكتب النموذج إلى العميل.</p>
 <p>تحتاج إلى <bdi class="nw" dir="ltr">Python 3.11</bdi> أو أحدث، وإلى <a href="https://ollama.com/download">Ollama</a>، وهو برنامج مجاني يشغّل النماذج على جهازك. حجم النموذج نحو 2.5 جيجابايت. لا يحتاج إلى API key ولا إلى GPU.</p>
 <pre>pip install langchain==1.7.1 langchain-ollama==1.2.0
 ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
@@ -192,7 +192,7 @@ Answer: The shop that has the Luna desk lamp in stock is currently unavailable. 
 <section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: الأداة تعيد المحاولة، والكود يوقف</h2>
 <p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
 <div class="cols"><div><p><b>ضع إعادة المحاولة داخل الأداة.</b> ينتظر الكود لحظة ويحاول مرة أخرى، قبل أن يرى النموذج أي شيء. فلا يُستهلك أي استدعاء للنموذج في الانتظار. افعل ذلك فقط عندما لا تضر المحاولة الثانية: البحث عن طلبية، نعم. سحب مبلغ من بطاقة، لا.</p>
-<p><b>استخدم حدّين.</b> يجب أن يتسع حد الخطوات لأطول مهمة لديك، فقد يهدره كله agent عالق. أما حد التكرار فيوقفه بعد ثلاث.</p>
+<p><b>استخدم حدّين.</b> يجب أن يتسع حد الخطوات لأطول مهمة لديك، فقد يستهلكه كله agent لا يتقدم. أما حد التكرار فيوقفه بعد ثلاث. ولا تعتمد على الـ framework: <code>create_agent</code> في <bdi class="nw" dir="ltr">LangChain 1.7.1</bdi> يتوقف بعد 9,999 خطوة.</p>
 <p><b>أخبر النموذج بما يفعله بعد ذلك.</b> غيّرنا الخطأ إلى <bdi dir="ltr">“the shop search is down today. Answer the customer that the search is down”</bdi> (البحث معطّل اليوم، أخبر العميل بذلك). توقفت التجارب الـ 10 كلها فورًا، وقالت للعميل الحقيقة.</p>
 <p><b>أعطه دورًا أخيرًا.</b> عندما ينهي حدٌّ الـ loop، اطلب إجابة بلا أدوات. وسجّل أي حد كان السبب.</p></div>
 <div><p class="cap">الـ tokens المقروءة في 10 أسئلة، عندما لا يعمل البحث أبدًا</p>

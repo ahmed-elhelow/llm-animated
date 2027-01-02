@@ -81,9 +81,9 @@
 <p style="color:var(--mute);font-size:15px;margin:0">الطلبات الـ 12 كلها حقيقية، من <bdi class="nw" dir="ltr">SmolLM2-1.7B</bdi> عند <bdi class="nw" dir="ltr">temperature 0</bdi>، ومحفوظة مسبقًا.</p></div></section>
 
 <style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
-<section class="band field"><div class="in why"><div><h2>يجيد الطلب، ولا يجيد الامتناع عنه</h2>
+<section class="band field"><div class="in why"><div><h2>يطلب أداة، حتى عندما لا يحتاج إليها</h2>
 <p>أرسلنا 60 رسالة فيها كل ما تحتاج إليه الأداة. اختار النموذج الأداة الصحيحة بالمدخل الصحيح في 57.</p>
-<p>ثم 60 رسالة لا يوجد فيها ما يُنفَّذ: نصفها ينقصه رقم الطلبية أو المنتج أو التاريخ، ونصفها مثل <bdi class="nw" dir="ltr">“Good morning.”</bdi>. طلب أداة في 59 منها. وفي 47 من هذه، كان المدخل منسوخًا من مثال في الـ prompt نفسه.</p>
+<p>ثم 60 رسالة لا يوجد فيها ما يُنفَّذ: نصفها ينقصه رقم الطلبية أو المنتج أو التاريخ، ونصفها مثل <bdi class="nw" dir="ltr">“Good morning.”</bdi>. لم يكن في الـ prompt طريقة لقول “لا أحتاج إلى أداة”، فطلب أداة في 59 منها. وفي 47 من هذه، كان المدخل منسوخًا من مثال في الـ prompt نفسه.</p>
 <p>أوقفت أسطر قليلة من الكود الـ 59 كلها، والطلبات الـ 3 الخاطئة من المجموعة الأولى أيضًا.</p>
 <p style="color:var(--soft);font-size:15px">نحن من كتب الرسائل الـ 120 والأدوات الأربع، فهي أوضح من الرسائل الحقيقية. والفحص يعرف منتجات المتجر. توقّع أن يمر بعض الأخطاء مع عملاء حقيقيين. والمتوقع أن يطلب النموذج الأكبر أدوات أقل بلا داعٍ.</p></div>
 <div><p style="color:var(--soft);margin-bottom:12px">من 60 رسالة في كل مجموعة</p><div class="res" id="res"></div></div></div></section>

@@ -39,8 +39,8 @@ def start(version):
     app = (HERE / "app" / "function_app.py").read_text()
     for a, b in [*PARTS[version], HOOK, ("\n@dataclass\nclass Job", HOLD)]: assert app.count(a) == 1, a; app = app.replace(a, b)
     (WORK / "function_app.py").write_text(app); sh("docker", "rm", "-f", "func", "storage", "scheduler")
-    sh("docker", "run", "-d", "--name", "storage", "--network", "host", "mcr.microsoft.com/azure-storage/azurite", "azurite", "--silent", "--skipApiVersionCheck", "--blobHost", "127.0.0.1", "--queueHost", "127.0.0.1", "--tableHost", "127.0.0.1")
-    sh("docker", "run", "-d", "--name", "scheduler", "-p", "127.0.0.1:8080:8080", "-p", "127.0.0.1:8082:8082", "mcr.microsoft.com/dts/dts-emulator:latest"); time.sleep(8)
+    sh("docker", "run", "-d", "--name", "storage", "--network", "host", "mcr.microsoft.com/azure-storage/azurite:3.38.0", "azurite", "--silent", "--skipApiVersionCheck", "--blobHost", "127.0.0.1", "--queueHost", "127.0.0.1", "--tableHost", "127.0.0.1")
+    sh("docker", "run", "-d", "--name", "scheduler", "-p", "127.0.0.1:8080:8080", "-p", "127.0.0.1:8082:8082", "mcr.microsoft.com/dts/dts-emulator:latest@sha256:e85c1dff91544917c64bba4c8084444106d62e842f190b5c1fa0f5ecfcf046a3"); time.sleep(8)
     env = dict(DATA="/data", MODEL=os.environ.get("MODEL", "hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M"), MODEL_URL="http://127.0.0.1:11434/v1", ASPNETCORE_URLS="http://127.0.0.1:7071", WEBSITE_HOSTNAME="127.0.0.1:7071", AZURE_FUNCTIONS_ENVIRONMENT="Development",
                AzureWebJobsStorage="UseDevelopmentStorage=true", DURABLE_TASK_SCHEDULER_CONNECTION_STRING="Endpoint=http://127.0.0.1:8080;TaskHub=default;Authentication=None", DURABLE_AGENTS_DEPLOYMENT_MODE="isolated_v2")
     sh("docker", "run", "-d", "--name", "func", "--network", "host", "-v", f"{DATA}:/data", "-v", f"{WORK}/function_app.py:/home/site/wwwroot/function_app.py:ro", *[x for k, v in env.items() for x in ("-e", f"{k}={v}")], os.environ.get("IMAGE", "app-app"))

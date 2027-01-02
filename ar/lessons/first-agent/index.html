@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>أول agent: الـ framework يشغّل الدورة | LLMs, animated</title>
+<title>أول agent: الـ framework يشغّل الـ loop | LLMs, animated</title>
 <meta name="claude:search" content="Arabic version of a short lesson on a first agent with Microsoft Agent Framework and a free local model: the framework runs the tool loop, but any sentence without a tool request ends it, so your code must check that the task is finished. It has a step-by-step animation, a tool with real runs, a test with 100 runs, code and two check questions. White page with a navy animation panel.">
 <meta name="description" content="أول agent لك باستخدام Microsoft Agent Framework: ما يفعله لك، ولماذا قد تُنهي جملة واحدة العمل مبكرًا، ومن يقرر أن العمل انتهى. رسم متحرك، وتجارب حقيقية، وكود Python، وسؤالان للمراجعة.">
 <meta name="author" content="Ahmed Elhelow">
@@ -11,7 +11,7 @@
 <meta property="og:type" content="article">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:site_name" content="LLMs, animated">
-<meta property="og:title" content="أول agent: الـ framework يشغّل الدورة | LLMs, animated">
+<meta property="og:title" content="أول agent: الـ framework يشغّل الـ loop | LLMs, animated">
 <meta property="og:description" content="أول agent لك باستخدام Microsoft Agent Framework: ما يفعله لك، ولماذا قد تُنهي جملة واحدة العمل مبكرًا، ومن يقرر أن العمل انتهى. رسم متحرك، وتجارب حقيقية، وكود Python، وسؤالان للمراجعة.">
 <meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/first-agent/">
 <meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/first-agent.png">
@@ -29,8 +29,8 @@
 .msg.good{background:#1c7a46}.msg.bad{background:#a33434}
 </style>
 <header class="stage band"><div class="in">
-<h1>أول agent: الـ framework يشغّل الدورة</h1>
-<p style="font-size:19px;color:#dbe3f8">في دروس Agents كتبنا الدورة بأنفسنا. والـ framework يأتي بها جاهزة. فأعطينا <bdi class="nw" dir="ltr">Microsoft Agent Framework</bdi> متجر المصابيح نفسه والأدوات الثلاث نفسها. استخدم أداة واحدة، وقال ما سيفعله بعدها، ثم توقف. لماذا؟</p>
+<h1>أول agent: الـ framework يشغّل الـ loop</h1>
+<p style="font-size:19px;color:#dbe3f8">في دروس Agents كتبنا الـ loop بأنفسنا. والـ framework يأتي به جاهزًا. فأعطينا <bdi class="nw" dir="ltr">Microsoft Agent Framework</bdi> متجر المصابيح نفسه والأدوات الثلاث نفسها. استخدم أداة واحدة، وقال ما سيفعله بعدها، ثم توقف. لماذا؟</p>
 <div class="two"><div><h3>تعليمات قصيرة</h3><p class="msg u" dir="ltr" lang="en">I want to buy the lamp from order 30954 again today. Until what time can I come?</p><p class="msg a bad" dir="ltr" lang="en">The lamp from order 30954 is the Nova wall lamp. Now, I need to find out the opening hours of the shop that has this lamp in stock. Let me call the find_shop function with the lamp name.</p></div>
 <div><h3>الـ agent نفسه، والكود يفحصه</h3><p class="msg u" dir="ltr" lang="en">I want to buy the lamp from order 30954 again today. Until what time can I come?</p><p class="msg a good" dir="ltr" lang="en">The shop at Mill Lane is open from 11:00 to 20:00. You can come until 20:00 to buy the Nova wall lamp.</p></div></div>
 <p style="margin:0;color:var(--mute);font-size:15px">تجارب حقيقية من <bdi class="nw" dir="ltr">Qwen3-4B</bdi>، وهو نموذج صغير مفتوح، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. المتجر والمصابيح والطلبيات من تأليفنا.</p>
@@ -53,7 +53,7 @@
 
 <section class="band"><div class="in"><h2>أربعة مصطلحات تحتاج إليها</h2>
 <dl class="terms">
-<div><dt>Framework</dt><dd>كود جاهز للأجزاء التي يحتاج إليها كل agent، مثل الدورة حول الأدوات.</dd></div>
+<div><dt>Framework</dt><dd>كود جاهز للأجزاء التي يحتاج إليها كل agent، مثل الـ loop حول الأدوات.</dd></div>
 <div><dt>Tool description</dt><dd>وصف الأداة: ما يعرفه النموذج عن دالتك، أي اسمها ومدخلاتها والتعليق الذي تحتها.</dd></div>
 <div><dt>Run</dt><dd>كل ما يحدث من سؤال واحد حتى الإجابة النهائية من الـ framework.</dd></div>
 <div><dt>Final answer</dt><dd>الإجابة النهائية عند الـ framework: أي رد لا يطلب أداة.</dd></div>
@@ -61,7 +61,7 @@
 
 <section class="band"><div class="in"><h2>ما وراء الرسم</h2>
 <ul class="more">
-<li><b>هي الدورة التي تعرفها.</b> اسأل النموذج، شغّل الأداة، أرسل النتيجة، ثم كرّر. كتبناها بأيدينا في درس <a href="../agent-loop/index.html">The agent loop</a>. وهي هنا داخل <code>agent.run()</code>.</li>
+<li><b>هو الـ loop الذي تعرفه.</b> اسأل النموذج، شغّل الأداة، أرسل النتيجة، ثم كرّر. كتبناه بأيدينا في درس <a href="../agent-loop/index.html">The agent loop</a>. وهو هنا داخل <code>agent.run()</code>.</li>
 <li><b>تعليقك جزء من الـ prompt.</b> يقرأ <code>@tool</code> الدالة ويرسل إلى النموذج <bdi dir="ltr">“Find the shop that has a lamp in stock.”</bdi>. غيّر هذا السطر، فيتغير ما يعرفه النموذج.</li>
 <li><b>يوجد حد، وهو مرتفع.</b> تتوقف التجربة الواحدة افتراضيًا بعد 40 جولة مع النموذج. راجع درس <a href="../when-to-stop/index.html">When to stop</a>.</li>
 </ul></div></section>

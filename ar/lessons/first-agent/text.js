@@ -13,7 +13,7 @@ window.lessonWords = {
   "None": "لا يوجد",
   "{0} of 20 good answers with this version": "{0} إجابة جيدة من 20 مع هذه النسخة",
   "You write the parts": "أنت تكتب الأجزاء",
-  "Three Python functions, two sentences of instructions, and the question. There is no loop in your code.": "ثلاث دوال \u2066Python\u2069، وجملتان من التعليمات، والسؤال. لا توجد دورة في الكود الذي تكتبه.",
+  "Three Python functions, two sentences of instructions, and the question. There is no loop in your code.": "ثلاث دوال \u2066Python\u2069، وجملتان من التعليمات، والسؤال. لا يوجد \u2066loop\u2069 في الكود الذي تكتبه.",
   "The framework runs the tool": "الـ \u2066framework\u2069 يشغّل الأداة",
   "It tells the model about your functions. The model asks for one. The framework runs it and sends the result back.": "يخبر النموذج بالدوال التي كتبتها. يطلب النموذج واحدة. فيشغّلها ويرسل النتيجة إليه.",
   "A sentence ends the run": "جملة تُنهي التجربة",
