@@ -43,7 +43,7 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | Training data | What makes a good example, and how many do you need? | Planned |
 | LoRA | How do you train a big model by changing a small part? | Planned |
 | QLoRA | How does the training fit on one GPU? | Planned |
-| When to stop training | When does it start memorizing the examples? | Planned |
+| How long to train | When does it start memorizing the examples? | Planned |
 | Before and after | What got better, and what got worse? | Planned |
 
 The first four are the Foundations track, the next seven are the RAG track, and the seven after them are the Agents track. The next eight use Microsoft Agent Framework. All of these are ready. The LangChain and LangGraph track (seven) and the Fine-tuning track (six) are planned. Both lists may change.
