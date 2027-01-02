@@ -55,3 +55,28 @@ function makePlayer(count, draw, wait, watch) {
   const seen = new IntersectionObserver(e => { if (e[0].isIntersecting) { seen.disconnect(); if (at === 0 && !matchMedia('(prefers-reduced-motion:reduce)').matches) play(); } }, { threshold: Math.min(.8, .6 * innerHeight / watch.getBoundingClientRect().height) });
   seen.observe(watch);
 }
+
+// Arrows between the steps of a workflow. paths: { from, to, on: the work went this way, skip: goes around the steps between }
+// Steps in a row: the way around runs below them. Steps in a column: it runs beside them
+function drawPaths(box, paths) {
+  const draw = () => {
+    if (!box.isConnected) return box.watch.disconnect(); // these steps were replaced by new ones
+    const b = box.getBoundingClientRect(), width = box.offsetWidth, k = width / b.width, rtl = getComputedStyle(box).direction === 'rtl', rail = parseFloat(getComputedStyle(box).paddingInlineEnd);
+    const at = el => { const r = el.getBoundingClientRect(), x = v => (rtl ? b.right - v : v - b.left) * k; return { s: x(rtl ? r.right : r.left), e: x(rtl ? r.left : r.right), t: (r.top - b.top) * k, b: (r.bottom - b.top) * k }; };
+    const flip = d => rtl ? d.replace(/([ML]) ([\d.-]+)/g, (_, c, x) => `${c} ${width - x}`) : d, mid = (p, q) => (p + q) / 2;
+    let lines = '', words = '';
+    [...paths].sort((p, q) => p.on - q.on).forEach(p => {
+      const f = at(p.from), t = at(p.to), column = t.t > f.b - 2, kind = (p.on ? 'on' : '') + (p.skip ? ' skip' : ''); let d;
+      if (!p.skip) d = column ? `M ${mid(f.s, f.e)} ${f.b} L ${mid(t.s, t.e)} ${t.t - 1}` : `M ${f.e} ${mid(f.t, f.b)} L ${t.s - 2} ${mid(t.t, t.b)}`;
+      else if (column) { const x = f.e + rail - 7; d = `M ${f.e} ${mid(f.t, f.b)} L ${x} ${mid(f.t, f.b)} L ${x} ${mid(t.t, t.b)} L ${t.e + 2} ${mid(t.t, t.b)}`; }
+      else { const y = f.b + 19; d = `M ${mid(f.s, f.e)} ${f.b} L ${mid(f.s, f.e)} ${y} L ${mid(t.s, t.e)} ${y} L ${mid(t.s, t.e)} ${t.b + 2}`; }
+      lines += `<path class="${kind}" d="${flip(d)}" marker-end="url(#${p.on ? p.skip ? 'tip-skip' : 'tip-on' : 'tip'})"/>`;
+      if (p.skip && !column) { const x = mid(f.s, f.e) + 7; words += `<text class="${kind}" x="${rtl ? width - x : x}" y="${f.b + 13}">${tr('no')}</text>`; }
+    });
+    const tip = (id, c) => `<marker id="${id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:${c};stroke:none"/></marker>`;
+    let svg = box.querySelector('svg.paths'); if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'paths'); svg.setAttribute('aria-hidden', 'true'); box.append(svg); }
+    svg.innerHTML = `<defs>${tip('tip', '#4a5b92')}${tip('tip-on', '#8db2ff')}${tip('tip-skip', '#ffc14d')}</defs>${lines}${words}`;
+  };
+  if (!box.watch) { box.watch = new ResizeObserver(() => box.redraw()); box.watch.observe(box); }
+  box.redraw = draw; draw();
+}

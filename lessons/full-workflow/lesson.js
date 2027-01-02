@@ -31,7 +31,7 @@ function flow(v, k) {
     let [text, cls = ''] = (f && f.at[i]) || c.does[i], label = tr(name);
     if (out[v] === i) [text, cls] = ['Taken out', 'gone'];
     if (v === 'key' && i === 4 && !f && cls !== 'off') text = 'Paid once';
-    return `<div class="${cls}"><b>${label}${i === 4 ? `<span style="display:block;font-weight:400;font-size:12px${v === 'key' ? ';color:#ffc9c9' : ''}">${tr(v === 'key' ? 'without its key' : 'with a key')}</span>` : ''}</b>${/^[\d, ]+$/.test(text) ? `<bdi dir="ltr">${text}</bdi>` : tr(text)}</div>`;
+    return `<div class="${cls}"><b>${label}${i === 4 ? ` <span class="sub"${v === 'key' ? ' style="color:#ffc9c9"' : ''}>${tr(v === 'key' ? 'without its key' : 'with a key')}</span>` : ''}</b> ${/^[\d, ]+$/.test(text) ? `<bdi dir="ltr">${text}</bdi>` : tr(text)}</div>`;
   }).join('');
   return { tiles, bad: !!f, text: f ? f.text : c.good };
 }
@@ -39,14 +39,18 @@ function flow(v, k) {
 // 1. The animation
 const scenes = [
   { v: 'all', k: 'normal', t: 'Six parts, one customer', d: 'The model finds the order number, and code makes sure there is only one. Then come the rules, a person and the money.' },
-  { v: 'one', k: 'two', t: 'Without the check on the model', d: 'The model reads both numbers correctly. But the next step takes the first one, and nobody notices that there was a second.' },
+  { v: 'all', k: 'old', t: 'A no takes another way', d: 'This lamp was delivered a year ago, so the rules say no. Nobody is asked, no money goes out, and the customer gets an email.' },
   { v: 'rules', k: 'old', t: 'Without the rules', d: 'The person sees only a number, and says yes. Only the rules knew that the lamp was delivered a year ago.' },
-  { v: 'person', k: 'no', t: 'Without the person', d: 'The order fits all the rules. Our person would still have said no, but nobody asked.' },
+  { v: 'one', k: 'two', t: 'Without the check on the model', d: 'The model reads both numbers correctly. But the next step takes the first one, and nobody notices that there was a second.' },
   { v: 'key', k: 'twice', t: 'Without the payment key', d: 'The same message arrives twice and starts two workflows. Each one is correct on its own, and together they pay twice.' },
   { v: 'state', k: 'wait', t: 'Without the saved state', d: 'The server dies while it waits for the person. The answer comes, and no one remembers the question.' },
   { v: 'all', k: 'dies', t: 'With all the parts', d: 'Even the hardest case goes right. The saved state finishes the work, and the key keeps it to one payment.' }];
 function draw(at) {
   const s = scenes[at], r = flow(s.v, s.k); $('case').innerHTML = `<b>${tr('Customer')}</b><span dir="ltr" lang="en">${customers[s.k].text}</span>`; $('pt').innerHTML = r.tiles;
+  // The arrows: each of the three checks can send the work straight to the email
+  const step = [...$('pt').children], is = (i, c) => step[i].classList.contains(c);
+  drawPaths($('pt'), [...step.slice(1).map((to, i) => ({ from: step[i], to, on: !is(i, 'off') && !is(i, 'stop') && !is(i + 1, 'off') })),
+    ...[1, 2, 3].filter(i => !is(i, 'gone')).map(i => ({ from: step[i], to: step[5], on: is(i, 'stop'), skip: true }))]);
   $('sv').className = 'sv2' + (s.v === 'state' ? ' gone' : ''); $('sv').innerHTML = `<b>${tr('Saved state')}</b>${tr(s.v === 'state' ? 'Taken out. It dies with the server' : s.k === 'wait' || s.k === 'dies' ? 'A new server goes on from here' : 'After every step')}`;
   $('ver').className = 'ver ' + (r.bad ? 'bad' : 'good'); $('ver').textContent = tr(r.text); $('st').textContent = tr(s.t); $('sd').textContent = tr(s.d);
 }

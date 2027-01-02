@@ -28,6 +28,7 @@ fieldset{border:0;padding:0;margin:0 0 30px}legend{font-weight:700;font-size:19p
 .opt{display:block;width:100%;max-width:680px;text-align:start;margin:0 0 8px;padding:13px 16px;line-height:1.4;background:var(--bg);color:var(--ink);border-color:var(--line);font-weight:400}
 .opt.ok{border-color:#1f9d57;box-shadow:inset 0 0 0 1px #1f9d57;font-weight:600}.opt.no{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}.fb{min-height:1.6em;max-width:68ch;margin:6px 0 0}
 .field{background:var(--field)}
+svg.paths{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.paths path{fill:none;stroke:#4a5b92;stroke-width:1.5}.paths .on{stroke:#8db2ff;stroke-width:2}.paths .on.skip{stroke:#ffc14d;stroke-width:2.5}.paths text{font-size:12.5px;fill:#8796c2;stroke:none}.paths text.on.skip{fill:#ffc14d;stroke:none;font-weight:600}
 .say{min-height:6.4em;max-width:640px;margin:0 auto;text-align:center;font-size:18px}.say strong{display:block;font-size:23px;line-height:1.3;margin-bottom:4px}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}.ctl input{flex:1 1 180px;max-width:280px;height:44px;accent-color:var(--blue)}
 /* "In production" blocks */
