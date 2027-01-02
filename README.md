@@ -18,6 +18,7 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | [Measuring retrieval](lessons/measuring-retrieval/) | How do you know it found the right piece? | Ready |
 | [Trace a wrong answer](lessons/trace/) | Which chunk caused it? | Ready |
 | [Tool calling](lessons/tool-calling/) | How does a model use a tool it can’t run itself? | Ready |
+| [Structured output](lessons/structured-output/) | The JSON is valid. Are the values right? | Ready |
 | [The agent loop](lessons/agent-loop/) | How does one question become many steps? | Ready |
 | [When to stop](lessons/when-to-stop/) | What ends the loop, and what if nothing does? | Ready |
 | [Agent memory](lessons/agent-memory/) | What does it keep after the chat ends? | Ready |
@@ -46,7 +47,7 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | How long to train | When does it start memorizing the examples? | Planned |
 | Before and after | What got better, and what got worse? | Planned |
 
-The first four are the Foundations track, the next seven are the RAG track, and the seven after them are the Agents track. The next eight use Microsoft Agent Framework. All of these are ready. The LangChain and LangGraph track (seven) and the Fine-tuning track (six) are planned. Both lists may change.
+The first four are the Foundations track, the next seven are the RAG track, and the eight after them are the Agents track. The next eight use Microsoft Agent Framework. All of these are ready. The LangChain and LangGraph track (seven) and the Fine-tuning track (six) are planned. Both lists may change.
 
 ## Run it locally
 
@@ -61,7 +62,7 @@ python3 -m http.server 8000
 
 - `index.html`: the home page and the list of lessons
 - `lessons/<name>/`: one folder per lesson, with its page, its script and its Python example. The RAG and Agents lessons have the same example in [LangChain](https://github.com/langchain-ai/langchain) (MIT) too, in the file that ends with `_langchain.py`
-- `ar/lessons/<name>/`: the Arabic version of a lesson: its page and its words. It uses the same script as the English one. All 26 lessons and the home page have one
+- `ar/lessons/<name>/`: the Arabic version of a lesson: its page and its words. It uses the same script as the English one. All 27 lessons and the home page have one
 - `assets/`: the shared look, the animation player and the in-browser tokenizer
 
 ## Credits
@@ -70,7 +71,7 @@ python3 -m http.server 8000
 
 `assets/vendor/goatcounter.js` is the visit counter from [GoatCounter](https://github.com/arp242/goatcounter) (ISC). `assets/visits.js` loads it on the public site only, so a fork or a local copy counts nothing. It sets no cookies.
 
-The model outputs in the Next token, Context, Attention, RAG, Chunking and Trace lessons come from [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) (Apache 2.0), in the 4-bit version packaged by [llm-smollm2](https://pypi.org/project/llm-smollm2/) 0.1.2. The Tool calling lesson uses the larger [SmolLM2-1.7B-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF) (Apache 2.0), in the 4-bit version from its authors. The agent loop lesson uses it too, next to [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF) (Apache 2.0) by Qwen, also in the 4-bit version from its authors. The later Agents lessons use Qwen3-4B alone, and so do the Microsoft Agent Framework lessons, which run it with [Ollama](https://ollama.com) and [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) (MIT). The scripts download the models, and neither is stored here.
+The model outputs in the Next token, Context, Attention, RAG, Chunking and Trace lessons come from [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) (Apache 2.0), in the 4-bit version packaged by [llm-smollm2](https://pypi.org/project/llm-smollm2/) 0.1.2. The Tool calling lesson uses the larger [SmolLM2-1.7B-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF) (Apache 2.0), in the 4-bit version from its authors. The agent loop lesson uses it too, next to [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF) (Apache 2.0) by Qwen, also in the 4-bit version from its authors. The Structured output lesson uses both too. The later Agents lessons use Qwen3-4B alone, and so do the Microsoft Agent Framework lessons, which run it with [Ollama](https://ollama.com) and [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) (MIT). The scripts download the models, and neither is stored here.
 
 The Arabic ratio in the Tokens lesson was measured on [NTREX-128](https://github.com/MicrosoftTranslator/NTREX) (CC BY-SA 4.0). The data is not stored here.
 

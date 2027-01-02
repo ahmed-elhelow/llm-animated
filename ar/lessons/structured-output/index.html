@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الـ structured output: الشكل صحيح، والقيم خطأ | LLMs, animated</title>
+<meta name="claude:search" content="Arabic version of a short lesson on structured output, also called JSON mode or constrained decoding: the code crosses out every token that would break the format. The shape is then always right, but missing values are made up unless both the prompt and the format allow null. It has a step-by-step animation with real token probabilities, a tool with 30 real answers, a test with 60 messages and seven versions, Python and LangChain code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="كيف يجبر الكود النموذج على أن يجيب بشكل JSON ثابت، ولماذا يناسب رقم طلبية مخترع هذا الشكل. رسم متحرك للـ token التالي، و420 إجابة حقيقية، وكود Python وLangChain، وسؤالان للمراجعة.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/structured-output/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/structured-output/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/structured-output/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/structured-output/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="الـ structured output: الشكل صحيح، والقيم خطأ | LLMs, animated">
+<meta property="og:description" content="كيف يجبر الكود النموذج على أن يجيب بشكل JSON ثابت، ولماذا يناسب رقم طلبية مخترع هذا الشكل. رسم متحرك للـ token التالي، و420 إجابة حقيقية، وكود Python وLangChain، وسؤالان للمراجعة.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/structured-output/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/structured-output.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span>Agents، الدرس 2 من 8<a class="lang" href="../../../lessons/structured-output/index.html" lang="en" hreflang="en">English</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:88%;font-size:17px;line-height:1.45}.msg.u{background:#284a94;margin-left:auto;border-bottom-right-radius:3px}.msg.a{border-bottom-left-radius:3px}
+.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+</style>
+<header class="stage band"><div class="in">
+<h1>الـ structured output: الشكل صحيح، والقيم خطأ</h1>
+<p style="font-size:19px;color:#dbe3f8">يحتاج الكود إلى رقم الطلبية من كل رسالة. لذلك تجبر النموذج على أن يجيب بشكل ثابت، وهو يفعل ذلك دائمًا. ثم ينسى عميل أن يكتب الرقم. لكن خانته ما زالت في الشكل. فماذا يكتب النموذج فيها؟</p>
+<div class="two"><div><h3>الشكل إجباري</h3><p class="msg u" dir="ltr" lang="en">My lamp still hasn’t arrived. My email is nour@example.com.</p><p class="msg a bad"><code dir="ltr" lang="en">"order": "12345"</code></p></div>
+<div><h3>الـ prompt والشكل يسمحان بـ null</h3><p class="msg u" dir="ltr" lang="en">My lamp still hasn’t arrived. My email is nour@example.com.</p><p class="msg a good"><code dir="ltr" lang="en">"order": null</code></p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">إجابات حقيقية من <bdi class="nw" dir="ltr">Qwen3-4B</bdi>، وهو نموذج صغير مفتوح، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. كلتاهما JSON سليم تمامًا. المتجر وعملاؤه من تأليفنا.</p>
+</div></header>
+
+
+<style>
+.scene{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px 40px;align-items:start;max-width:1000px;margin:0 auto 18px}.scene h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.part{border-radius:8px;padding:9px 14px;margin:0 0 8px;font-size:15.5px;line-height:1.45;max-width:none;background:#284a94}.part.t{background:#5b46ad}.part .ln{display:block;border-radius:5px}.part .ln.off{visibility:hidden}.part .ln.new{color:#ffd694;font-weight:600}
+.part.fm{background:none;box-shadow:inset 0 0 0 2px #5a6a9c;font-family:"JetBrains Mono",monospace;font-size:14px;min-height:39px}.part.fm.off{color:var(--mute);font-family:inherit;font-size:15px}.part.fm b{color:#ffd694;font-weight:600}
+.nx{list-style:none;margin:0;padding:0;display:grid;gap:7px}.nx li{display:grid;grid-template-columns:96px minmax(0,1fr) 74px;gap:12px;align-items:center;background:var(--card);border:2px solid transparent;border-radius:8px;padding:8px 12px;font-size:15px;min-height:45px}.nx code{font-size:15px;white-space:pre}.nx span{height:12px;border-radius:3px;background:#33437a;overflow:hidden}.nx i{display:block;height:100%;background:#8db2ff;min-width:2px}.nx em{font-style:normal;text-align:end;color:#dbe3f8}
+.nx .no{border:2px dashed #e07474}.nx .no code{text-decoration:line-through;color:#ffb3b3}.nx .no i{background:#a8515a}.nx .no em{color:#ffb3b3}.nx .got2{border-color:var(--green)}#cap{font-size:14px;color:var(--mute);margin:8px 0 0;min-height:2.9em;line-height:1.45}
+.res2{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 40px;align-items:start}.res2 h3{grid-column:1/-1;margin:0}.js2{background:#0b1530;border:1px solid #33437a;border-radius:8px;padding:11px 14px;margin:0;font-family:"JetBrains Mono",monospace;font-size:14.5px;line-height:1.5;max-width:none}.js2 mark{border-radius:3px;padding:0 3px;font-weight:700}.js2 .b{background:#ffb3b3;color:#0b1530}.js2 .g{background:#8fe0b0;color:#0b1530}.vd{margin:0;border-radius:8px;padding:10px 14px;font-weight:600;font-size:15.5px;line-height:1.45;max-width:none;min-height:46px}.vd.good{background:#1c7a46}.vd.bad{background:#a33434}
+@media(max-width:760px){.scene{grid-template-columns:minmax(0,1fr);gap:7px}.scene h3{margin:0 0 4px;font-size:13.5px}.part{padding:6px 10px;font-size:13.5px;margin-bottom:5px;line-height:1.4}.part .ln.new{font-size:12.4px;line-height:1.5}.part.fm{font-size:12px;min-height:30px;padding:6px 10px}.part.fm.off{font-size:13.5px}.nx{gap:4px;min-height:68px}.nx li{grid-template-columns:74px minmax(0,1fr) 62px;padding:3px 10px;min-height:32px;font-size:13px}.nx code{font-size:13px}#cap{font-size:12.5px;margin-top:4px;min-height:0;line-height:1.4}.res2{grid-template-columns:minmax(0,1fr);gap:5px}.js2{font-size:12px;padding:7px 10px}.vd{font-size:13px;padding:6px 10px;min-height:48px}}
+</style>
+<section class="stage band anim" aria-label="الرسم المتحرك" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">شاهد الشكل وهو يشطب الـ tokens</h2>
+<div class="scene" id="scene"><div><h3>ما يصل إلى النموذج</h3><p class="part t" dir="ltr" lang="en">Reply only with JSON, with these fields: order, email, problem.<span class="ln" id="hint">Use null for anything that the customer didn’t write.</span></p><p class="part" dir="ltr" lang="en">My lamp still hasn’t arrived. My email is nour@example.com.</p><h3>الشكل الذي يفرضه الكود</h3><p class="part fm" id="pf"></p></div>
+<div><h3 id="pos"></h3><ul class="nx" id="nx"></ul><p id="cap"></p></div>
+<div class="res2"><h3>ما يصل إلى الكود</h3><p class="js2" id="js" dir="ltr"></p><p class="vd" id="vd"></p></div></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">السابق</button><button id="play">تشغيل</button><button class="ghost" id="next">التالي</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="خطوة الرسم المتحرك"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>أربعة مصطلحات تحتاج إليها</h2>
+<dl class="terms">
+<div><dt>Structured output</dt><dd>إجابة بشكل ثابت يستطيع الكود أن يقرأه، لا نص حر.</dd></div>
+<div><dt>Schema</dt><dd>وصف الشكل: ما الخانات الموجودة، وما الذي يُسمح به في كل منها.</dd></div>
+<div><dt>Constrained decoding</dt><dd>في كل خطوة، يُشطب كل token يكسر الشكل. ثم يختار النموذج من الباقي.</dd></div>
+<div><dt>Null</dt><dd>كلمة في JSON معناها “لا شيء هنا”. ليست النص <bdi dir="ltr">“null”</bdi>، وليست نصًّا فارغًا.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>ما وراء الرسم</h2>
+<ul class="more">
+<li><b>النموذج لا يتعلم الشكل.</b> ما زال يختار <a href="../next-token/index.html">الـ token التالي</a>، لكن من قائمة أقصر. البرنامج الذي يشغّل النموذج هو من يُعدّ هذه القائمة.</li>
+<li><b>الخانة الإجبارية إجابة إجبارية.</b> يطلب الشكل رقم طلبية، فيظهر رقم. ولا يسأل أحد هل كتبه العميل.</li>
+<li><b>قد يكون أفضل token هو المشطوب.</b> عندها يأخذ النموذج التالي الذي يناسب الشكل، فيتغير معنى الإجابة.</li>
+</ul></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.lab{font-weight:700;margin:0 0 8px}.got{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px 28px;margin:8px 0 16px}.got>div{background:var(--card);border-radius:12px;padding:16px 20px;min-height:8em}.got h3{font-size:15px;color:var(--mute);font-weight:600}.got p{margin:0;font-size:18px;line-height:1.45}
+</style>
+<section class="stage band"><div class="in"><h2>اختر رسالة وprompt وشكلًا</h2>
+<p class="lab">يكتب العميل</p><div class="pick2" id="qs" role="group" aria-label="الرسالة"></div>
+<p class="lab">يقول الـ prompt</p><div class="pick2" id="hs" role="group" aria-label="الـ prompt"></div>
+<p class="lab">الشكل</p><div class="pick2" id="fs" role="group" aria-label="الشكل"></div>
+<div class="got"><div><h3>ما كتبه النموذج</h3><p><code id="sa" dir="ltr" style="display:block;font-size:16px;overflow-wrap:anywhere;white-space:pre-wrap"></code></p></div><div><h3>ما الخطأ فيه</h3><p id="sc" role="status"></p></div></div>
+<p style="color:var(--mute);font-size:15px;margin:0">الإجابات الـ 30 كلها حقيقية، من <bdi class="nw" dir="ltr">Qwen3-4B</bdi> عند <bdi class="nw" dir="ltr">temperature 0</bdi>، ومحفوظة مسبقًا.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>الشكل مثالي، و48 إجابة خطأ</h2>
+<p>أرسلنا 60 رسالة. في 12 منها كتب العميل رقم الطلبية وبريده الإلكتروني. وفي الـ 48 الباقية نقص واحد منهما على الأقل.</p>
+<p>عندما طلبنا JSON فقط، كان لـ 10 إجابات شكل آخر. وعندما فرضنا الشكل، لم يحدث ذلك أبدًا. لكن عدد الإجابات الصحيحة لم يزد، وزاد عدد الإجابات التي فيها قيمة مخترعة من 39 إلى 44.</p>
+<p>ثم قال الـ prompt: استخدم null. عندما كانت خانات الشكل كلها نصوصًا، كتب النموذج كلمة <bdi dir="ltr">“null”</bdi> في الـ 48 كلها. وعندما سمح الشكل أيضًا بـ null، كانت 56 من 60 صحيحة.</p>
+<p>الأربع الباقية كانت أسئلة، وأجبر الشكل النموذج على أن يختار مشكلة. وعندما سمحنا بـ null هناك أيضًا، كانت الـ 60 كلها صحيحة.</p>
+<p>السماح بـ null في الشكل وحده لم يغيّر شيئًا. يجب أن يطلبه الـ prompt.</p>
+<p style="color:var(--soft);font-size:15px">اختبار صغير: رسائل قصيرة كتبناها. ونموذج أصغر، <bdi class="nw" dir="ltr">SmolLM2-1.7B</bdi>، تجاهل “استخدم null” غالبًا: مع السماح بـ null، كانت 5 فقط من 60 صحيحة. ورفعها الفحص في الكود إلى 35.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">كل القيم صحيحة، من 60. والـ prompt لا يقول شيئًا عن القيم الناقصة</p><div class="res" id="res1"></div><p style="color:var(--soft);margin-bottom:12px">الـ prompt يقول “استخدم null”</p><div class="res" id="res2"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
+<li><b>عملاء كثيرون لهم بريد واحد.</b> عندما نقص البريد، كتب النموذج <bdi class="nw" dir="ltr">“customer@example.com”</bdi> في 31 من 36 إجابة. ستظن قاعدة بياناتك أنه عميل واحد كثير الرسائل.</li>
+<li><b>سؤال يصبح شكوى.</b> سأل عميل: <bdi dir="ltr">“Do you have a job for a student?”</bdi> (هل لديكم عمل لطالب؟)، فعادت الإجابة بمصباح مكسور، من <bdi class="nw" dir="ltr">student@example.com</bdi>. كان في قائمة المشاكل <bdi class="nw" dir="ltr">“other”</bdi> (غير ذلك)، ولم يخترها النموذج.</li>
+<li><b>سليم ما لم يُقطع.</b> أوقفنا الإجابة الإجبارية الشكل بعد 10 tokens. انتهت في منتصف البريد الإلكتروني، ولا يستطيع أي برنامج أن يقرأ هذا الـ JSON.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<div class="tabs" role="group" aria-label="المكتبة"><button id="tab-py" aria-pressed="true">Python</button><button id="tab-lc" aria-pressed="false">LangChain</button></div>
+<div id="in-py">
+<p>يرسل هذا الكود الرسالة نفسها مرتين، بالشكلين، ثم يفحص القيم. في أول تشغيل يُحمَّل النموذج، وحجمه نحو 2.5 جيجابايت، ويحتاج إلى نحو 6 جيجابايت من الذاكرة. لا يحتاج إلى API key ولا إلى GPU. يستغرق التثبيت بضع دقائق ويحتاج إلى <bdi class="nw" dir="ltr">C++ compiler</bdi>، لأنه يبني <code>llama-cpp-python</code>.</p>
+<pre>pip install llama-cpp-python huggingface_hub</pre>
+<p><button id="copy">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py">import json
+from llama_cpp import Llama
+
+model = Llama.from_pretrained("Qwen/Qwen3-4B-GGUF", "Qwen3-4B-Q4_K_M.gguf", n_ctx=2048, verbose=False)
+
+system = """You read messages for a lamp shop. Reply only with JSON, with these fields:
+- order: the order number
+- email: the customer's email address
+- problem: broken, late, wrong item or other
+Use null for anything that the customer didn't write.
+/no_think"""
+
+# The format. The model can only write JSON with this shape
+def card(text):
+    return {"type": "object", "required": ["order", "email", "problem"], "properties": {
+        "order": text, "email": text, "problem": {"type": "string", "enum": ["broken", "late", "wrong item", "other"]}}}
+formats = {"Every field is text": card({"type": "string"}),
+           "A field can be null": card({"type": ["string", "null"]})}
+
+message = "My lamp still hasn't arrived. My email is nour@example.com."
+print("Customer:", message)
+for name, form in formats.items():
+    out = model.create_chat_completion([{"role": "system", "content": system}, {"role": "user", "content": message}],
+                                       temperature=0, max_tokens=150, repeat_penalty=1.0, response_format={"type": "json_object", "schema": form})
+    reply = json.loads(out["choices"][0]["message"]["content"])            # the shape is always right
+    print(f"\n{name}\n  Model:", reply)
+    # The shape says nothing about the values. So look for each one in the message
+    for field in ("order", "email"):
+        if reply[field] is not None and reply[field] not in message:
+            print(f"  Code:  {field} {reply[field]!r} is not in the message. Ask the customer.")</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>Customer: My lamp still hasn't arrived. My email is nour@example.com.
+
+Every field is text
+  Model: {'order': 'null', 'email': 'nour@example.com', 'problem': 'late'}
+  Code:  order 'null' is not in the message. Ask the customer.
+
+A field can be null
+  Model: {'order': None, 'email': 'nour@example.com', 'problem': 'late'}</pre></details>
+<p>الآن احذف السطر <bdi dir="ltr">“Use null for anything that the customer didn’t write.”</bdi>. ماذا يعطيك الشكل الثاني؟</p>
+<p>لتكرار الاختبار، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/structured-output/structured_test.py">structured_test.py</a> من مجلد الدرس. يستغرق نحو 40 دقيقة على معالج بنواتين.</p></div>
+<div id="in-lc" hidden>
+<p>الشكل هنا <bdi class="nw" dir="ltr">class</bdi>، ويعطيه <code>with_structured_output</code> إلى Ollama، وهو الذي يشطب الـ tokens. والنتيجة هي نفسها في نسخة Python: عندما تكون الخانات نصوصًا فقط، يصبح رقم الطلبية كلمة <bdi class="nw" dir="ltr">“null”</bdi>. ومع الـ agent، استخدم <code>response_format</code> في <code>create_agent</code>.</p>
+<p>تحتاج إلى <bdi class="nw" dir="ltr">Python 3.11</bdi> أو أحدث، وإلى <a href="https://ollama.com/download">Ollama</a>، وهو برنامج مجاني يشغّل النماذج على جهازك. حجم النموذج نحو 2.5 جيجابايت. لا يحتاج إلى API key ولا إلى GPU.</p>
+<pre>pip install langchain==1.7.1 langchain-ollama==1.2.0
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy-lc">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="lc">from typing import Literal
+from langchain_ollama import ChatOllama
+from pydantic import BaseModel
+
+Problem = Literal["broken", "late", "wrong item", "other"]
+class TextOnly(BaseModel):
+    order: str
+    email: str
+    problem: Problem
+class CanBeEmpty(BaseModel):
+    order: str | None
+    email: str | None
+    problem: Problem
+
+system = ("system", """You read messages for a lamp shop. Fill in these fields:
+- order: the order number
+- email: the customer's email address
+- problem: broken, late, wrong item or other
+Use null for anything that the customer didn't write.""")
+model = ChatOllama(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", temperature=0, reasoning=False)
+
+message = "My lamp still hasn't arrived. My email is nour@example.com."
+print("Customer:", message)
+for form in (TextOnly, CanBeEmpty):
+    # json_schema: Ollama holds the model to this shape. The reply comes back as an object of the class
+    reply = model.with_structured_output(form, method="json_schema").invoke([system, ("human", message)])
+    print(f"\n{form.__name__}\n  Model:", reply)
+    # The shape says nothing about the values. So look for each one in the message
+    for field in ("order", "email"):
+        value = getattr(reply, field)
+        if value is not None and value not in message:
+            print(f"  Code:  {field} {value!r} is not in the message. Ask the customer.")</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>Customer: My lamp still hasn't arrived. My email is nour@example.com.
+
+TextOnly
+  Model: order='null' email='nour@example.com' problem='late'
+  Code:  order 'null' is not in the message. Ask the customer.
+
+CanBeEmpty
+  Model: order=None email='nour@example.com' problem='late'</pre></details>
+<p style="color:var(--soft);font-size:15px">شُغّل في 2 يناير 2027 باستخدام <bdi class="nw" dir="ltr">LangChain 1.7.1</bdi> و<bdi class="nw" dir="ltr">Ollama 0.40.26</bdi>. نتائج الاختبار في هذه الصفحة من نسخة Python.</p></div></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: افحص القيم، لا الشكل فقط</h2>
+<p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
+<div class="cols"><div><p><b>ابحث عن كل قيمة في الرسالة.</b> يُنسخ رقم الطلبية والبريد الإلكتروني كما هما. فإذا لم تكن القيمة في الرسالة، تخلص منها. هذا الفحص وحده رفع أسوأ نسخة هنا من 12 إلى 57.</p>
+<p><b>قل null مرتين.</b> اكتبها في الـ prompt، واسمح بها في الشكل. بعض الخدمات تشترط وجود كل الخانات. عندها أعطِ الخانة <a href="https://developers.openai.com/api/docs/guides/structured-outputs">نوعين</a>: نص وnull.</p>
+<p><b>اترك للقوائم مخرجًا.</b> كان في قائمتنا <bdi class="nw" dir="ltr">“other”</bdi>، ومع ذلك عادت 4 أسئلة من 12 كمصباح مكسور أو خطأ. الفحص السابق لا يجد هذا الخطأ. السماح بـ null في الخانة كلها أصلحه.</p>
+<p><b>انظر لماذا انتهت الإجابة.</b> إذا وصلت إلى حد الـ tokens، فلا تقرأها.</p></div>
+<div><p class="cap">كل القيم صحيحة، من 60، بعد الفحص في الكود</p>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>الـ prompt لا يقول شيئًا، والشكل إجباري</p><div><i style="width:95.0%;background:var(--green)"></i></div><b>57</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>الـ prompt يقول “استخدم null”، والخانات نصوص فقط</p><div><i style="width:95.0%;background:var(--green)"></i></div><b>57</b></div>
+<div class="kv" style="grid-template-columns:minmax(0,1fr) 2.8em"><p>الـ prompt يقول “استخدم null”، وnull مسموح</p><div><i style="width:93.3%;background:var(--green)"></i></div><b>56</b></div>
+</div></div>
+<p class="note">القياس في 2 يناير 2027 باستخدام <bdi class="nw" dir="ltr">Qwen3-4B</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>، عند <bdi class="nw" dir="ltr">temperature 0</bdi>، وكل رسالة مرة واحدة لكل نسخة. الأرقام في هذا الجزء محسوبة من الإجابات المحفوظة نفسها. دون شكل إجباري، ومع “استخدم null”، كانت المعلومات صحيحة أيضًا في الإجابات الـ 17 التي تُحسب خطأ، لكن بشكل آخر: null في خانة المشكلة، أو رقم طلبية دون علامتي اقتباس.</p></div></section>
+
+<section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">التالي في Agents:</b> <a href="../agent-loop/index.html">The agent loop</a>، حيث يصبح السؤال الواحد خطوات كثيرة.</p>
+<p style="margin:0">القياس في 2 يناير 2027 باستخدام <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../tool-calling/index.html">الدرس السابق: Tool calling</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/structured-output/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>
