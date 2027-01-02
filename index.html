@@ -39,17 +39,17 @@
 <span>Cut into tokens</span><div class="w" id="w"><b style="--i:0">Where</b><b style="--i:1">is</b><b style="--i:2">my</b><b style="--i:3">order</b><b style="--i:4">?</b></div>
 <span>What the model gets</span><div class="n" id="n" style="margin:0"><b style="--i:0">11977</b><b style="--i:1">382</b><b style="--i:2">922</b><b style="--i:3">2569</b><b style="--i:4">30</b></div></div></div></header>
 
-<style>.tr{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:14px 48px;padding:34px 0;border-top:1px solid var(--line)}.tr:first-child{border:0;padding-top:0}.tr>div>p{color:var(--soft);font-size:16px}
+<style>.tr{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:14px 48px;padding:34px 0;border-top:1px solid var(--line)}.tr:first-child{border:0;padding-top:0}.tr>div>p{color:var(--soft);font-size:16px}.tr>div>p.cd{font-size:15px;margin-top:10px}.cd b{color:var(--ink);font-weight:600}
 .ls{list-style:none;margin:0;padding:0}.ls li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}.ls li:first-child{padding-top:0}.ls li:last-child{border:0}
 .ls b{font-size:19px;display:block}.ls span{color:var(--soft)}.ls em{font-style:normal;font-size:15px;color:var(--soft)}.ls a{font-size:19px;font-weight:700}.go.alt{background:none;color:#fff!important;box-shadow:inset 0 0 0 1px #5a6a9c;margin-left:8px}@media(max-width:380px){.go.alt{margin-left:0}}
 @media(max-width:640px){.tr{grid-template-columns:1fr}}</style>
 <main class="band"><div class="in" id="tracks">
-<section class="tr"><div><h2>Foundations</h2><p>What happens between your question and the answer.</p></div><ol class="ls">
+<section class="tr"><div><h2>Foundations</h2><p>What happens between your question and the answer.</p><p class="cd">Code: <b>Python</b></p></div><ol class="ls">
   <li class="on"><div><a href="lessons/tokens/index.html">Tokens</a><span style="display:block">How does a model read text?</span></div><em>6 min</em></li>
   <li class="on"><div><a href="lessons/next-token/index.html">Next token</a><span style="display:block">How does it write an answer?</span></div><em>6 min</em></li>
   <li class="on"><div><a href="lessons/context/index.html">Context and memory</a><span style="display:block">Why does it forget, and why do long chats cost more?</span></div><em>7 min</em></li>
   <li class="on"><div><a href="lessons/attention/index.html">Attention</a><span style="display:block">How does it connect words to each other?</span></div><em>8 min</em></li></ol></section>
-<section class="tr" id="rag"><div><h2>RAG</h2><p>Retrieval-augmented generation: answering from your own documents.</p></div><ol class="ls">
+<section class="tr" id="rag"><div><h2>RAG</h2><p>Retrieval-augmented generation: answering from your own documents.</p><p class="cd">Code: <b>Python, LangChain</b></p></div><ol class="ls">
   <li class="on"><div><a href="lessons/embeddings/index.html">Embeddings</a><span style="display:block">How can meaning become numbers?</span></div><em>7 min</em></li>
   <li class="on"><div><a href="lessons/rag/index.html">The idea of RAG</a><span style="display:block">How does a model answer from a document it never saw?</span></div><em>7 min</em></li>
   <li class="on"><div><a href="lessons/chunking/index.html">Chunking</a><span style="display:block">How do you cut a document into pieces?</span></div><em>7 min</em></li>
@@ -57,7 +57,7 @@
   <li class="on"><div><a href="lessons/reranking/index.html">Reranking</a><span style="display:block">When does a second look at the results help?</span></div><em>7 min</em></li>
   <li class="on"><div><a href="lessons/measuring-retrieval/index.html">Measuring retrieval</a><span style="display:block">How do you know it found the right piece?</span></div><em>7 min</em></li>
   <li class="on"><div><a href="lessons/trace/index.html">Trace a wrong answer</a><span style="display:block">Which chunk caused it?</span></div><em>5 min</em></li></ol></section>
-<section class="tr" id="agents"><div><h2>Agents</h2><p>Models that use tools and work in steps.</p></div><ol class="ls">
+<section class="tr" id="agents"><div><h2>Agents</h2><p>Models that use tools and work in steps.</p><p class="cd">Code: <b>Python, LangChain</b></p></div><ol class="ls">
   <li class="on"><div><a href="lessons/tool-calling/index.html">Tool calling</a><span style="display:block">How does a model use a tool it can’t run itself?</span></div><em>5 min</em></li>
   <li class="on"><div><a href="lessons/agent-loop/index.html">The agent loop</a><span style="display:block">How does one question become many steps?</span></div><em>5 min</em></li>
   <li class="on"><div><a href="lessons/when-to-stop/index.html">When to stop</a><span style="display:block">What ends the loop, and what if nothing does?</span></div><em>5 min</em></li>
@@ -65,7 +65,7 @@
   <li class="on"><div><a href="lessons/human-approval/index.html">Human approval</a><span style="display:block">Which actions should wait for a person?</span></div><em>5 min</em></li>
   <li class="on"><div><a href="lessons/prompt-injection/index.html">Prompt injection</a><span style="display:block">What if a document gives the agent orders?</span></div><em>5 min</em></li>
   <li class="on"><div><a href="lessons/testing-agents/index.html">Testing agents</a><span style="display:block">The result is wrong. Which step went wrong?</span></div><em>5 min</em></li></ol></section>
-<section class="tr" id="agent-framework"><div><h2>Microsoft Agent Framework</h2><p>The same lamp shop, built with a ready framework.</p></div><ol class="ls">
+<section class="tr" id="agent-framework"><div><h2>Microsoft Agent Framework</h2><p>The same lamp shop, built with a ready framework.</p><p class="cd">Code: <b>Python</b></p></div><ol class="ls">
   <li class="on"><div><a href="lessons/first-agent/index.html">First agent</a><span style="display:block">What does a framework do for you, and what is still your job?</span></div><em>5 min</em></li>
   <li class="on"><div><a href="lessons/sessions/index.html">Sessions</a><span style="display:block">How does it remember the chat?</span></div><em>5 min</em></li>
   <li class="on"><div><a href="lessons/approval/index.html">Approval</a><span style="display:block">How does a tool wait for a person?</span></div><em>5 min</em></li>
@@ -74,6 +74,14 @@
   <li class="on"><div><a href="lessons/trace-and-test/index.html">Trace and test</a><span style="display:block">How do you record every step and check it?</span></div><em>5 min</em></li>
   <li class="on"><div><a href="lessons/durable-workflows/index.html">Durable workflows</a><span style="display:block">The server stops halfway. What happens to the work?</span></div><em>5 min</em></li>
   <li><div><b>A full workflow</b><span style="display:block">How do all these parts work together?</span></div><em>Planned</em></li></ol></section>
+<section class="tr" id="langgraph"><div><h2>LangChain and LangGraph</h2><p>The same lamp shop again, with two popular tools for agents.</p><p class="cd">Code: <b>Python</b></p></div><ol class="ls">
+  <li><div><b>Agent or graph</b><span style="display:block">When is a ready agent enough, and when do you draw the steps?</span></div><em>Planned</em></li>
+  <li><div><b>State</b><span style="display:block">What does each step see, and what can it change?</span></div><em>Planned</em></li>
+  <li><div><b>Checkpoints</b><span style="display:block">How does it remember the chat, and go on after a stop?</span></div><em>Planned</em></li>
+  <li><div><b>Interrupts</b><span style="display:block">Why can code before a pause run twice?</span></div><em>Planned</em></li>
+  <li><div><b>Subgraphs</b><span style="display:block">How do several agents share one job?</span></div><em>Planned</em></li>
+  <li><div><b>Retries</b><span style="display:block">Which step should be tried again, and which should not?</span></div><em>Planned</em></li>
+  <li><div><b>Side by side</b><span style="display:block">The same agent in plain Python, Microsoft Agent Framework and LangGraph: what changes?</span></div><em>Planned</em></li></ol></section>
 <section class="tr" id="fine-tuning"><div><h2>Fine-tuning</h2><p>Teaching a model a new behaviour with examples.</p></div><ol class="ls">
   <li><div><b>Do you need it?</b><span style="display:block">A better prompt, RAG, or fine-tuning?</span></div><em>Planned</em></li>
   <li><div><b>Training data</b><span style="display:block">What makes a good example, and how many do you need?</span></div><em>Planned</em></li>

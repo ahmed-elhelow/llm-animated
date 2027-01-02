@@ -32,6 +32,13 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | [Trace and test](lessons/trace-and-test/) | How do you record every step and check it? | Ready |
 | [Durable workflows](lessons/durable-workflows/) | The server stops halfway. What happens to the work? | Ready |
 | A full workflow | How do all these parts work together? | Planned |
+| Agent or graph | When is a ready agent enough, and when do you draw the steps? | Planned |
+| State | What does each step see, and what can it change? | Planned |
+| Checkpoints | How does it remember the chat, and go on after a stop? | Planned |
+| Interrupts | Why can code before a pause run twice? | Planned |
+| Subgraphs | How do several agents share one job? | Planned |
+| Retries | Which step should be tried again, and which should not? | Planned |
+| Side by side | The same agent in plain Python, Microsoft Agent Framework and LangGraph: what changes? | Planned |
 | Do you need it? | A better prompt, RAG, or fine-tuning? | Planned |
 | Training data | What makes a good example, and how many do you need? | Planned |
 | LoRA | How do you train a big model by changing a small part? | Planned |
@@ -39,7 +46,7 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | When to stop training | When does it start memorizing the examples? | Planned |
 | Before and after | What got better, and what got worse? | Planned |
 
-The first four are the Foundations track, the next seven are the RAG track, and the seven after them are the Agents track. The next eight use Microsoft Agent Framework, and the first seven of them are ready. Fine-tuning (six) is planned. Both lists may change.
+The first four are the Foundations track, the next seven are the RAG track, and the seven after them are the Agents track. The next eight use Microsoft Agent Framework, and the first seven of them are ready. The LangChain and LangGraph track (seven) and the Fine-tuning track (six) are planned. Both lists may change.
 
 ## Run it locally
 
