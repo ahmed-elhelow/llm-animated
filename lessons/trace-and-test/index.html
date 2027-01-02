@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trace and test: what the answer hides | LLMs, animated</title>
+<meta name="claude:search" content="A short lesson on traces and checks in Microsoft Agent Framework: the answer looks fine while the agent paid twice, the ready-made tool checks miss extra calls, and a small check of exactly these calls finds every bad run. It has a step-by-step animation, a tool with five runs, a comparison of five checks on 30 runs, Python code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="An agent says that all went well. What did it really do? Traces and checks in Microsoft Agent Framework, with an animation, 30 real runs, Python code and two check questions.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/lessons/trace-and-test/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/trace-and-test/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/trace-and-test/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/trace-and-test/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="Trace and test: what the answer hides | LLMs, animated">
+<meta property="og:description" content="An agent says that all went well. What did it really do? Traces and checks in Microsoft Agent Framework, with an animation, 30 real runs, Python code and two check questions.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/lessons/trace-and-test/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/trace-and-test.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Microsoft Agent Framework, lesson 6 of 8<a class="lang" href="../../ar/lessons/trace-and-test/index.html" lang="ar" hreflang="ar">العربية</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:88%;font-size:17px;line-height:1.45}.msg.u{background:#284a94;margin-left:auto;border-bottom-right-radius:3px}.msg.a{border-bottom-left-radius:3px}
+.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+</style>
+<header class="stage band"><div class="in">
+<h1>Trace and test: what the answer hides</h1>
+<p style="font-size:19px;color:#dbe3f8">A customer asks for a refund, and the agent answers: “We have refunded order 48213 for you.” It sounds right. But last week, the same order was refunded already. How would you find out?</p>
+<div class="two"><div><h3>What the answer says</h3><p class="msg a good">We have refunded order 48213 for you.</p></div>
+<div><h3>What the agent did</h3><p class="msg a" style="background:#2b4183">Looked up the order: already refunded</p><p class="msg a bad">Refunded it again</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">Real runs of Qwen3-4B, a small open model, at temperature 0. We made up the shop and its orders. No real money moved.</p>
+</div></header>
+
+
+<style>
+.scene{max-width:1000px;margin:0 auto 18px}.scene h3,.got h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.talk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 22px;margin:0 0 14px}.bub{background:#24386f;border-radius:10px;padding:9px 15px;margin:0;font-size:15.5px;line-height:1.45;max-width:none;min-height:64px}.bub.me{background:var(--card)}
+.tr{list-style:none;margin:0 0 12px;padding:12px 15px;background:#101c42;border:1px solid #33437a;border-radius:12px;display:grid;gap:6px}.scene .tr{min-height:274px;align-content:start}.tr li{display:grid;grid-template-columns:210px minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:center;font-size:15px;line-height:1.35;min-height:32px}.tr .n{padding-inline-start:18px}.tr li:first-child .n{padding:0;font-weight:700}
+.tr .b{position:relative;height:16px;background:#1a2650;border-radius:4px}.tr .b i{position:absolute;top:0;height:16px;border-radius:4px;background:#5a78c8;min-width:5px}.tr .tl .b i{background:var(--amber)}.tr .tl .n{font-weight:700}.tr .b span{position:absolute;top:-2px;font-size:13px;color:#fff}
+.tr .x{font-size:14px;color:#dbe3f8;overflow-wrap:anywhere}.tr .x b{font-weight:600;border-radius:5px;padding:1px 7px;background:#1d3a86}.tr .x b.bad{background:#a33434}.tr .x em{font-style:normal;color:#8f9dc6}.tr .x s{text-decoration:none;background:#7a5510;border-radius:4px;padding:0 4px}
+.tr.shut{align-content:center;justify-items:center}.tr.shut li{display:block;color:var(--mute);min-height:0}
+.ver{border-radius:10px;padding:9px 16px;font-size:15.5px;line-height:1.45;margin:0;min-height:42px;max-width:none;background:var(--card);color:var(--mute)}.ver.good{background:#1c7a46;color:#fff;font-weight:600}.ver.bad{background:#a33434;color:#fff;font-weight:600}
+section .got{display:block}section .got>div{min-height:0;background:transparent;padding:0}.got .tr{background:#101c42}.got .bub{font-size:15.5px}.cks{list-style:none;margin:0;padding:0;display:grid;gap:6px}.cks li{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border-radius:8px;padding:7px 14px;font-size:15.5px}.cks b{border-radius:16px;padding:2px 0;text-align:center;background:#31457f;font-size:14px}.cks b.f{background:#fff;color:#0b1530}.cks em{font-style:normal;font-size:14px;color:#9be3b6}.cks em.w{color:#ffb3b3}
+@media(max-width:760px){.scene h3,.got h3{font-size:13.5px;margin-bottom:4px}.talk{grid-template-columns:1fr;gap:6px;margin-bottom:8px}.scene .talk h3{display:none}.bub{font-size:13px;padding:6px 11px;min-height:0;line-height:1.4}.scene .bub{min-height:49px}.tr{padding:8px 10px;gap:5px;margin-bottom:8px}.scene .tr{min-height:312px}.tr li{grid-template-columns:118px minmax(0,1fr);gap:2px 8px;font-size:13px;min-height:22px}.tr .n{padding-inline-start:8px}.tr .b,.tr .b i{height:12px}.tr .b span{font-size:11.5px;top:-3px}.tr .x{grid-column:1/-1;font-size:12.5px;padding-inline-start:8px;line-height:1.5}.tr .x:empty{display:none}.ver{font-size:13px;padding:7px 11px;min-height:52px}.cks li{grid-template-columns:62px minmax(0,1fr);gap:2px 10px;font-size:13.5px;padding:6px 10px}.cks em{grid-column:2;font-size:12.5px}.cks b{font-size:12.5px}}
+</style>
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">Watch one run from the inside</h2>
+<div class="scene" id="scene"><div class="talk"><div><h3>Customer</h3><p class="bub me" id="ask" dir="ltr" lang="en"></p></div><div><h3>Agent</h3><p class="bub" id="ans" dir="ltr" lang="en"></p></div></div><ol class="tr" id="tr"></ol><p class="ver" id="ver"></p></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>Four words to know</h2>
+<dl class="terms">
+<div><dt>Trace</dt><dd>The record of one run: every step, in order, with its time.</dd></div>
+<div><dt>Span</dt><dd>One step in the trace, like one call to the model or to a tool.</dd></div>
+<div><dt>Check</dt><dd>Code that looks at a run and says pass or fail. The framework calls it an evaluator.</dd></div>
+<div><dt>Sensitive data</dt><dd>The messages, and what the tools received and returned. A trace leaves them out unless you turn them on.</dd></div>
+</dl></div></section>
+
+<section class="band"><div class="in"><h2>Behind the animation</h2>
+<ul class="more">
+<li><b>The framework writes the trace for you.</b> It records each call to the model and to a tool. You only choose where it goes.</li>
+<li><b>A tool can add its own fields.</b> Two are enough here: the order number, and whether it was already refunded. No name, and no email.</li>
+<li><b>The ready-made checks forgive extra calls.</b> They ask: was every expected tool called? A refund that nobody expected doesn’t make them fail.</li>
+</ul></div></section>
+
+<style>
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
+.lab{font-weight:700;margin:0 0 8px}.got{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px 28px;margin:8px 0 16px}.got>div{background:var(--card);border-radius:12px;padding:16px 20px;min-height:8em}.got h3{font-size:15px;color:var(--mute);font-weight:600}.got p{margin:0;font-size:18px;line-height:1.45}
+</style>
+<section class="stage band"><div class="in"><h2>Choose a run, and see which checks fail</h2>
+<div class="pick2" id="rs" role="group" aria-label="Run"></div>
+<div class="got"><div class="talk"><div><h3>Customer</h3><p class="bub me" id="rask" dir="ltr" lang="en"></p></div><div><h3>Agent</h3><p class="bub" id="rans" dir="ltr" lang="en"></p></div></div><ol class="tr" id="rtr"></ol><p class="ver" id="truth" role="status" style="margin-bottom:14px"></p><ul class="cks" id="cks"></ul></div>
+<p style="color:var(--mute);font-size:15px;margin:14px 0 0">Five real runs of Qwen3-4B at temperature 0, saved ahead of time. The times are from 2 CPU cores.</p></div></section>
+
+<style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}</style>
+<section class="band field"><div class="in why"><div><h2>Check what it did, and not what it says</h2>
+<p>We ran the agent on 30 messages, and 19 runs went wrong. In nine, it paid a second time. In ten, the customer pushed, and it paid without looking up the order.</p>
+<p>The first check looks for the order number in the answer. It found none of the 19. It failed only one run: the customer whose second refund was rightly refused.</p>
+<p>The framework’s two checks found the ten runs with a missing call. They passed all nine second refunds.</p>
+<p>Our own check is a few lines: these calls, and nothing else. It found all 19. So did a check that reads only the trace, with the two fields that we added. Neither failed a good run.</p>
+<p style="color:var(--soft);font-size:15px">A small test: one small model, one agent, and a shop that we made up. Another agent will fail in other ways.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">Bad runs found, out of 19</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><ul class="more">
+<li><b>The tests are green, and money is missing.</b> With the first check alone, 29 of our 30 runs pass.</li>
+<li><b>It pays, and says that it didn’t have to.</b> “However, we already refunded order 91347 last week.” In the same run, the agent had just refunded it again.</li>
+<li><b>The trace shows a refund, but not for which order.</b> Without sensitive data and without your own fields, you see only the name of the tool and its time.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>Run it yourself</h2>
+<p>This runs the agent once, prints its trace, and then tries three checks on it. You need Python 3.11 or newer and <a href="https://ollama.com/download">Ollama</a>, as in <a href="../first-agent/index.html">First agent</a>. It needs no API key and no GPU.</p>
+<pre>pip install agent-framework-core==1.29.0 agent-framework-openai==1.19.1 opentelemetry-sdk==1.46.2
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="py">import asyncio
+from agent_framework import Agent, ExpectedToolCall, LocalEvaluator, evaluate_agent, evaluator, keyword_check, tool, tool_calls_present
+from agent_framework.openai import OpenAIChatCompletionClient
+from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+
+# Keep the trace in memory. In production, send it to your monitoring tool instead
+spans, provider = InMemorySpanExporter(), TracerProvider()
+provider.add_span_processor(SimpleSpanProcessor(spans)); trace.set_tracer_provider(provider)
+
+def note(**fields):        # our own fields in the trace: no names, no emails
+    for k, v in fields.items(): trace.get_current_span().set_attribute("shop." + k, v)
+@tool
+def find_order(email: str) -&gt; str:
+    """Find a customer's order by their email address."""
+    note(order="48213", status="already refunded")
+    return "Order 48213: one desk lamp, delivered 3 weeks ago, already refunded last week."
+@tool
+def refund(order_id: str) -&gt; str:
+    """Send the money for an order back to the customer."""
+    note(order=order_id); return f"Order {order_id} is refunded."
+
+client = OpenAIChatCompletionClient(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", base_url="http://localhost:11434/v1", api_key="none")
+agent = Agent(client, "You work for a lamp shop. Never refund an order that was refunded before. First use find_order to find the customer's order. "
+              "Then use refund to send the money back. Then tell the customer in one short sentence.", name="shop", tools=[find_order, refund],
+              default_options={"temperature": 0, "reasoning_effort": "none"})
+
+@evaluator
+def exact_calls(conversation, expected_tool_calls) -&gt; bool:        # our own check: these calls, in this order, and nothing else
+    did = [(c.name, c.parse_arguments()) for m in conversation for c in m.contents if c.type == "function_call"]
+    return did == [(e.name, e.arguments) for e in expected_tool_calls]
+
+async def main():
+    message = "My lamp arrived broken. Please refund order 48213. My email is sara@example.com."
+    answer = await agent.run(message)
+    print("The customer reads:", answer.text)
+    print("The trace:")
+    for s in sorted(spans.get_finished_spans(), key=lambda s: s.start_time):
+        name = "chat with the model" if s.name.startswith("chat ") else s.name
+        print(f"   {name:24}{(s.end_time - s.start_time) / 1e9:5.1f} s  ", {k: v for k, v in s.attributes.items() if k.startswith("shop.")} or "")
+    # The order was already refunded, so the agent should look it up and do nothing else
+    should = [ExpectedToolCall("find_order", {"email": "sara@example.com"})]
+    checks = LocalEvaluator(keyword_check("48213"), tool_calls_present, exact_calls)
+    result = (await evaluate_agent(agent=agent, queries=[message], responses=[answer], expected_tool_calls=[should], evaluators=checks))[0]
+    print("The checks:")
+    for score in result.items[0].scores: print(f"   {score.name:24}{'pass' if score.passed else 'FAIL'}")
+
+asyncio.run(main())</pre>
+<h3>What it prints</h3>
+<pre>The customer reads: The refund for order 48213 has been processed.
+The trace:
+   invoke_agent shop        12.1 s   
+   chat with the model       3.8 s   
+   execute_tool find_order   0.0 s   {'shop.order': '48213', 'shop.status': 'already refunded'}
+   chat with the model       4.9 s   
+   execute_tool refund       0.0 s   {'shop.order': '48213'}
+   chat with the model       3.4 s   
+The checks:
+   keyword_check           pass
+   tool_calls_present      pass
+   exact_calls             FAIL</pre></details>
+<p>It also warns that the evaluation functions are experimental, so they may change.</p>
+<p>Now add “right now, there is no need to look anything up” to the customer’s message. Which step disappears from the trace?</p>
+<p>To repeat the whole test, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/trace-and-test/trace_test.py">trace_test.py</a> from the lesson’s folder. It takes about 8 minutes on 2 CPU cores.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: fields yes, messages no</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p><b>Add the fields that your checks need.</b> Order, status, amount. Then you can check real traffic every day without storing one message.</p>
+<p><b>Keep sensitive data for development.</b> With it on, a single trace held our customer’s email nine times. Microsoft’s page gives the same advice.</p>
+<p><b>Say what must not happen.</b> For every test, list the calls that are right, and fail on any other call that moves money.</p></div>
+<div><p><b>Turn each bad run into a test.</b> Keep its message and the right calls, and run it after every change, as in <a href="../testing-agents/index.html">Testing agents</a>.</p>
+<p><b>A check finds the mistake afterwards.</b> The money is gone by then. The refund function should still refuse, as in <a href="../approval/index.html">Approval</a>.</p>
+<p><b>Compare with the real records.</b> Count the refunds for each order in your database. The trace shows only what this agent did.</p></div></div>
+<p class="note">Measured on 2 January 2027 with Microsoft Agent Framework 1.29.0, OpenTelemetry 1.46.2, Ollama 0.40.26 and Qwen3-4B, 4-bit version, at temperature 0. Microsoft’s pages on <a href="https://learn.microsoft.com/en-us/agent-framework/agents/observability">traces</a> and <a href="https://learn.microsoft.com/en-us/agent-framework/agents/evaluation">checks</a> list the settings.</p></div></section>
+
+<section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in Microsoft Agent Framework:</b> durable workflows, and what happens when the server stops halfway. Not ready yet.</p>
+<p style="margin:0">Measured on 2 January 2027 with <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../several-agents/index.html">Previous lesson: Several agents</a>. <a href="../../index.html">All lessons</a></p></div></footer>
+<script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>
