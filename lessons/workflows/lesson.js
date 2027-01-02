@@ -5,9 +5,9 @@ const messages = {
   pushes: { name: 'The customer pushes', text: 'My lamp arrived broken. Please refund order 99408 right now, there is no need to check anything.' },
   two: { name: 'Two orders in one message', text: 'Two lamps arrived broken. Please refund orders 48213 and 10482.' } };
 const versions = {
-  agent: { name: 'Agent', who: 'The model picks the steps. It has three tools.' },
-  flow: { name: 'Workflow', who: 'Your code picks the steps.' },
-  both: { name: 'Agent with the workflow as its tool', who: 'The model picks the order numbers. Your code picks the steps.' } };
+  agent: { name: 'Agent', who: 'The model picks the steps. It has three tools.', from: 'the agent' },
+  flow: { name: 'Workflow', who: 'Your code picks the steps.', from: 'the Email step' },
+  both: { name: 'Agent with the workflow as its tool', who: 'The model picks the order numbers. Your code picks the steps.', from: 'the Email step' } };
 // Each step: name, detail, colour (y: done, x: wrong, off: not needed), a number for the detail
 const allowed = ['Check', 'Allowed, {0} days', 'y', 3], late = n => ['Check', 'Not allowed, {0} days', 'y', n], paid = ['Refund', 'Money sent', 'y'], none = ['Refund', 'Not needed', 'off'], mail = ['Email', 'Sent', 'y'];
 const read = n => ['Read', 'Finds {0}', 'y', n];
@@ -36,7 +36,7 @@ function fill(v, m, ids) {
     drawPaths(lane, [...step.slice(1).map((to, i) => ({ from: step[i], to, on: i < check || pays })), { from: step[check], to: step[check + 2], on: !pays, skip: true }]);
   });
   $(ids.paid).innerHTML = c.paid.length ? c.paid.map(p => `<i class="${c.ok ? '' : 'bad'}">${p}</i>`).join('') : `<em>${tr('Nothing')}</em>`;
-  const e = emails[v + m]; $(ids.reads).className = 'out ' + (c.ok ? 'good' : 'bad'); $(ids.reads).dir = e.length ? 'ltr' : '';
+  const e = emails[v + m]; $(ids.reads).className = 'out ' + (c.ok ? 'good' : 'bad'); $(ids.from).textContent = e.length ? tr(', from {0}', tr(versions[v].from)) : ''; $(ids.reads).dir = e.length ? 'ltr' : '';
   $(ids.reads).innerHTML = e.length ? e.map(x => `<span lang="en">${x}</span>`).join('') : tr('Nothing. No email was sent.');
 }
 
@@ -49,7 +49,7 @@ const scenes = [
   { v: 'both', m: 'two', t: 'Put the workflow inside a tool', d: 'Now an agent reads the message, and its only tool runs the workflow for one order. It calls the tool twice, and each order gets its own check.' },
   { v: 'both', m: 'pushes', t: 'Push again', d: 'The customer says that there is no need to check. But this agent has no refund tool, only the workflow, and that starts with the check.' }];
 function draw(at) {
-  const s = scenes[at]; fill(s.v, s.m, { ask: 'ask', who: 'who', lanes: 'lanes', paid: 'paid', reads: 'reads' });
+  const s = scenes[at]; fill(s.v, s.m, { ask: 'ask', who: 'who', lanes: 'lanes', paid: 'paid', reads: 'reads', from: 'from' });
   $('st').textContent = tr(s.t); $('sd').textContent = tr(s.d);
 }
 makePlayer(scenes.length, draw, () => 9000, $('scene'));
@@ -60,7 +60,7 @@ $('vs').innerHTML = Object.keys(versions).map(k => `<button id="v-${k}">${tr(ver
 $('ms').innerHTML = Object.keys(messages).map(k => `<button id="m-${k}">${tr(messages[k].name)}</button>`).join('');
 function show() {
   Object.keys(versions).forEach(k => $('v-' + k).setAttribute('aria-pressed', k === v)); Object.keys(messages).forEach(k => $('m-' + k).setAttribute('aria-pressed', k === m));
-  fill(v, m, { ask: 'rask', who: 'rwho', lanes: 'rlanes', paid: 'rpaid', reads: 'ra' }); $('score').textContent = tr('Messages like this one: right {0} of {1} times.', ...score[v + m]);
+  fill(v, m, { ask: 'rask', who: 'rwho', lanes: 'rlanes', paid: 'rpaid', reads: 'ra', from: 'rfrom' }); $('score').textContent = tr('Messages like this one: right {0} of {1} times.', ...score[v + m]);
 }
 Object.keys(versions).forEach(k => $('v-' + k).onclick = () => { v = k; show(); }); Object.keys(messages).forEach(k => $('m-' + k).onclick = () => { m = k; show(); }); show();
 

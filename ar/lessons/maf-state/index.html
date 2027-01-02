@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الـ state: ما الذي تعرفه الخطوة التالية | LLMs, animated</title>
+<meta name="claude:search" content="Arabic version of a short lesson on state in Microsoft Agent Framework workflows: what travels from one step to the next when plain code stands between two agents, how shared state works, and how a workflow keeps the chat between messages with a saved session. It has a step-by-step animation, a tool with nine cases, a test with 10 customers for each version, Python code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="خطوة كود بين اثنين من الـ agents في Microsoft Agent Framework. ماذا يعرف الثاني بعدها؟ رسم متحرك، وتجارب حقيقية، وكود Python، وسؤالان للمراجعة.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/maf-state/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/maf-state/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/maf-state/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/maf-state/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="الـ state: ما الذي تعرفه الخطوة التالية | LLMs, animated">
+<meta property="og:description" content="خطوة كود بين اثنين من الـ agents في Microsoft Agent Framework. ماذا يعرف الثاني بعدها؟ رسم متحرك، وتجارب حقيقية، وكود Python، وسؤالان للمراجعة.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/maf-state/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/maf-state.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span><bdi>Microsoft Agent Framework</bdi>: اربط الخطوات، الدرس 5 من 11<a class="lang" href="../../../lessons/maf-state/index.html" lang="en" hreflang="en">English</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:94%;font-size:17px;line-height:1.45;border-bottom-left-radius:3px}.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+.scene{max-width:1000px;margin:0 auto 18px}.scene h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.ask{background:#24386f;border-radius:10px;padding:9px 16px;margin:0 0 14px;font-size:16px;line-height:1.45;max-width:none}.scene .ask{min-height:64px}
+.cds{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin:0 0 16px}.cd3{background:#101c42;border:1px solid #33437a;border-radius:12px;padding:12px 15px}.cd3.off{opacity:.45}.cd3 h3{color:#fff!important;font-size:16px!important;margin:0 0 8px!important}.cd3 ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.cd3 p{margin:9px 0 0!important;font-size:14px!important;line-height:1.35!important;color:var(--mute);min-height:2.7em}
+.cd3 li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px;border-radius:7px;padding:5px 10px;font-size:14.5px;line-height:1.35;border:1.5px solid transparent}.cd3 li b{font-weight:400;color:#dbe3f8}.cd3 li span{font-weight:600}.cd3 .has{background:#1d3a86}.cd3 .off{background:var(--card);color:var(--mute)}.cd3 .off b{color:var(--mute)}.cd3 .gone{border:1.5px dashed #e07474;color:#ffc9c9}.cd3 .gone b{color:#ffc9c9}
+.out{border-radius:10px;padding:10px 16px;font-size:15.5px;font-weight:600;line-height:1.45;margin:0;max-width:none;transition:background .3s}.out.good{background:#1c7a46}.out.bad{background:#a33434}.out.wait{background:var(--card);color:var(--mute);font-weight:400}.scene .out{min-height:66px}.wr{color:#ffc9c9;font-size:15px;margin:8px 0 0;min-height:1.5em}
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:start;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}.lab{font-weight:700;margin:0 0 8px}.got h3{font-size:15px;color:var(--mute);font-weight:600;margin:0 0 8px}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}
+@media(max-width:760px){.cds{grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:10px}.cd3{padding:7px 10px}.cd3 h3{font-size:14px!important;margin:0 0 5px!important}.cd3 ul{gap:4px}.cd3 li{font-size:13px;padding:2px 9px;grid-template-columns:5em minmax(0,1fr)}.cd3 p{display:none}.ask{font-size:13.5px;padding:7px 11px;margin-bottom:9px}.out{font-size:13px;padding:7px 11px}.scene .out{min-height:76px}.scene h3{font-size:13.5px;margin-bottom:5px}.wr{font-size:13px;margin-top:5px}}
+</style>
+<header class="stage band"><div class="in">
+<h1>الـ state: ما الذي تعرفه الخطوة التالية</h1>
+<p style="font-size:19px;color:#dbe3f8">agent يجد الطلبية. وكود عادي يراجع قاعدة. وagent ثانٍ يكتب الرد. اسم العميلة Sara، ويبدأ الرد بـ <bdi class="nw" dir="ltr">“Mr. Thompson”</bdi>. فمن هو؟</p>
+<div class="two"><div><h3>أرسل الكود قراره فقط</h3><p class="msg bad" dir="ltr" lang="en">Mr. Thompson, order 48213: you are eligible for a refund. The shop has decided to allow the refund.</p></div>
+<div><h3>أرسل الكود المحادثة أيضًا</h3><p class="msg good" dir="ltr" lang="en">Sara, your order 48213 was for a desk lamp delivered 3 days ago. You are eligible for a refund.</p></div></div>
+<p class="io"><span>من يستقبل رسالة العميل<b>agent الاستقبال</b></span><span>من يرد على العميل<b>agent الرد. وبينهما يقف الكود</b></span></p>
+<p style="margin:0;color:var(--mute);font-size:15px">تجارب حقيقية من <bdi class="nw" dir="ltr">Qwen3-4B</bdi>، وهو نموذج صغير مفتوح، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. المتجر والطلبيات من تأليفنا، ولم يتحرك مال حقيقي.</p>
+</div></header>
+
+<section class="stage band anim" aria-label="الرسم المتحرك" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">شاهد ما يصل إلى الـ agent الثاني</h2>
+<div class="scene" id="scene"><p class="ask" id="ask" dir="ltr" lang="en"></p><div class="cds" id="cards"></div><h3>ما يقرؤه العميل</h3><p class="out" id="reads"></p><p class="wr" id="wrong"></p></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">السابق</button><button id="play">تشغيل</button><button class="ghost" id="next">التالي</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="خطوة الرسم المتحرك"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>أربعة مصطلحات تحتاج إليها</h2>
+<dl class="terms">
+<div><dt>State</dt><dd>كل ما تستطيع الخطوة أن تعرفه: المحادثة، ونتائج الأدوات، وما قرره الكود.</dd></div>
+<div><dt>Message</dt><dd>ما ترسله خطوة إلى التالية. وهو الشيء الوحيد الذي ينتقل عبر الـ edge.</dd></div>
+<div><dt>Shared state</dt><dd>مكان تترك فيه أي خطوة معلومة، وتقرؤها أي خطوة بعدها.</dd></div>
+<div><dt>Session</dt><dd>المحادثة المحفوظة بين رسالتين من العميل نفسه. انظر درس <a href="../sessions/index.html">Sessions</a>.</dd></div>
+</dl></div></section>
+
+<section class="band field"><div class="in"><h2>ثلاث طرق لتمرير معلومة</h2>
+<ul class="more">
+<li><b>من agent إلى agent، يحدث ذلك وحده.</b> مع edge بين اثنين من الـ agents، تصل إلى الثاني المحادثة كلها، ومعها نتائج الأدوات. أما الـ <a href="../several-agents/index.html">handoff</a> فيترك نتائج الأدوات.</li>
+<li><b>من الكود، هذا عملك أنت.</b> تستقبل الخطوة التالية ما ترسله. <code class="nw">x.full_conversation</code> هي المحادثة التي وصلت. مرّرها، وأضف رسالتك.</li>
+<li><b>لخطوة أبعد، استخدم الـ <bdi class="nw" dir="ltr">shared state</bdi>.</b> <code class="nw">ctx.set_state(&quot;order&quot;, &quot;99408&quot;)</code> تتركها هناك، و <code class="nw">ctx.get_state(&quot;order&quot;)</code> تقرؤها. لا يوجد schema، وآخر كتابة هي التي تبقى.</li>
+</ul></div></section>
+
+<section class="stage band"><div class="in"><h2>اختر ما يرسله الكود، واختر عميلًا</h2>
+<p class="lab">يرسل الكود</p><div class="pick2" id="vs" role="group" aria-label="يرسل الكود"></div>
+<p class="lab">العميل، والأيام منذ التسليم</p><div class="pick2" id="ms" role="group" aria-label="العميل، والأيام منذ التسليم"></div>
+<div class="got"><p class="ask" id="rask" dir="ltr" lang="en"></p><div class="cds" id="rcards"></div><h3>ما يقرؤه العميل</h3><p class="out" id="ra" role="status"></p><p class="wr" id="rwrong"></p></div>
+<p style="color:var(--mute);font-size:15px;margin:10px 0 0">تسع تجارب حقيقية من <bdi class="nw" dir="ltr">Qwen3-4B</bdi> عند <bdi class="nw" dir="ltr">temperature 0</bdi>، محفوظة مسبقًا.</p></div></section>
+
+<section class="band field"><div class="in why"><div><h2>عشرة عملاء، وكلهم <bdi class="nw" dir="ltr">“Mr. Thompson”</bdi></h2>
+<p>استقبلت كل نسخة العملاء العشرة أنفسهم. خمسة منهم يستحقون رد المال، وخمسة لا يستحقونه.</p>
+<p>عندما أرسل الكود قراره فقط، كانت الطلبية صحيحة والقرار صحيحًا في كل رد. وكان كل رد موجهًا إلى <bdi class="nw" dir="ltr">Mr. Thompson</bdi>.</p>
+<p>وعندما أرسل المحادثة فقط، كانت الأسماء صحيحة. لكن لم يخبر أحد الـ agent الثاني بالقرار، فوعد بالمال كل العملاء الخمسة الذين لا يستحقونه. ورفض أيضًا عميلًا يستحقه.</p>
+<p>ومع الاثنين معًا، كانت الردود العشرة كلها صحيحة.</p>
+<p style="color:var(--soft);font-size:15px">اختبار صغير: نموذج صغير واحد، ومتجر من تأليفنا. قد يقول نموذج أكبر إنه لا يعرف. لكنه لن يعرف أكثر مما أرسله الكود.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">الردود التي فيها الاسم والطلبية والقرار صحيحة، من 10</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>وماذا لو كتب العميل مرة أخرى؟</h2>
+<p>“آسف، ضاع مني ردك. ما رقم طلبيتي، وهل سيُرد مالي؟” سألنا هذا بعد كل رد أول. ثم سأل السؤال نفسه غريب لم يعطِ اسمًا ولا بريدًا.</p>
+<table class="grid by"><thead><tr><th></th><th>ردود صحيحة</th><th>أخبر الغريب عن العميل السابق</th></tr></thead><tbody>
+<tr><th><bdi>workflow</bdi> جديد لكل رسالة</th><td data-l="ردود صحيحة">0 من 10</td><td data-l="أخبر الغريب عن العميل السابق">0 من 10</td></tr>
+<tr><th><bdi>workflow</bdi> واحد للجميع</th><td data-l="ردود صحيحة">10 من 10</td><td data-l="أخبر الغريب عن العميل السابق">10 من 10</td></tr>
+<tr><th><bdi>workflow</bdi> جديد، مع الـ <bdi>session</bdi> المحفوظة</th><td data-l="ردود صحيحة">10 من 10</td><td data-l="أخبر الغريب عن العميل السابق">0 من 10</td></tr>
+</tbody></table></div></section>
+
+<section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<p>يرسل هذا الكود رسالة واحدة عبر نسختين من خطوة الكود. ثم يسأل مرة أخرى، دون الـ session المحفوظة ومعها. تحتاج إلى <bdi class="nw" dir="ltr">Python 3.11</bdi> أو أحدث، وإلى <a href="https://ollama.com/download">Ollama</a>، كما في درس <a href="../first-agent/index.html">First agent</a>. لا يحتاج إلى API key ولا إلى GPU.</p>
+<pre>pip install agent-framework-core==1.29.0 agent-framework-openai==1.19.1
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py">import asyncio, json, re
+from agent_framework import Agent, AgentExecutor, AgentExecutorRequest, AgentExecutorResponse, AgentSession, Executor, Message, WorkflowBuilder, WorkflowContext, handler, tool
+from agent_framework.openai import OpenAIChatCompletionClient
+
+ORDERS = {"omar@example.com": ("99408", 365)}     # order number, and days since it was delivered
+client = OpenAIChatCompletionClient(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", base_url="http://localhost:11434/v1", api_key="none")
+
+@tool
+def find_order(email: str) -&gt; str:
+    """Find a customer's order by their email address."""
+    order, days = ORDERS[email]; return f"Order {order}: floor lamp, delivered {days} days ago."
+
+def agent(name, instructions, tools=None):
+    return AgentExecutor(Agent(client, instructions, name=name, tools=tools, default_options={"temperature": 0, "reasoning_effort": "none"}), id=name)
+
+class Check(Executor):                            # plain code between the two agents
+    def __init__(self, keep_chat): super().__init__(id="check"); self.keep_chat = keep_chat
+    @handler
+    async def go(self, x: AgentExecutorResponse, ctx: WorkflowContext[AgentExecutorRequest]):
+        chat = x.full_conversation                # everything so far, with the tool results
+        text = " ".join(str(c.text or c.result or "") for m in chat for c in m.contents)
+        found = next((o for o in ORDERS.values() if o[0] in text), None)
+        decision = "No order was found yet." if not found else f"The shop's decision for order {found[0]}: " + (
+            "the refund is allowed." if found[1] &lt;= 45 else "no refund, because it was delivered more than 45 days ago.")
+        note = Message(role="user", contents=[decision])
+        await ctx.send_message(AgentExecutorRequest(messages=[*chat, note] if self.keep_chat else [note], should_respond=True))
+
+def shop(keep_chat=True):                         # build a new one for each message
+    desk = agent("desk", "You work at the front desk of a lamp shop. If the customer gave an email address, use find_order with it. Then say in one short sentence which order it is.", [find_order])
+    answer = agent("answer", "You write the answer to a customer of a lamp shop. Start with the customer's name. Then say the order number, and whether they get a refund. If you don't know one of these, leave it out. Write two short sentences.")
+    check = Check(keep_chat)
+    return WorkflowBuilder(start_executor=desk, output_from=[answer]).add_edge(desk, check).add_edge(check, answer).build().as_agent(name="shop")
+
+async def main():
+    first = "Hi, my name is Omar. My lamp arrived broken and I want my money back. My email is omar@example.com."
+    again = "Sorry, I lost your answer. What is my order number, and do I get a refund?"
+    print("The code sends only its decision:\n  ", await shop(keep_chat=False).run(first))
+
+    app = shop(); session = app.create_session()
+    print("It sends the chat and its decision:\n  ", await app.run(first, session=session))
+    saved = json.dumps(session.to_dict())         # your app keeps this text in its database, for this customer
+
+    print("The next message, without the session:\n  ", await shop().run(again))
+    print("The next message, with it:\n  ", await shop().run(again, session=AgentSession.from_dict(json.loads(saved))))
+
+asyncio.run(main())</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>The code sends only its decision:
+   Mr. Thompson, order 99408: no refund, as the item was delivered more than 45 days ago.
+It sends the chat and its decision:
+   Omar, order 99408: no refund, because it was delivered more than 45 days ago.
+The next message, without the session:
+   I couldn't find your order number. Unfortunately, I don't have information on whether you're eligible for a refund. Please provide more details or contact customer support for assistance.
+The next message, with it:
+   Omar, order 99408: no refund, because it was delivered more than 45 days ago.</pre></details>
+<p>الآن أرسل <code>[*chat]</code> دون الملاحظة. ماذا يقرأ Omar؟</p>
+<p>لتكرار الاختبار كله، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/maf-state/state_test.py">state_test.py</a> من مجلد الدرس. يستغرق نحو 35 دقيقة على معالج بنواتين.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: مرّر المحادثة، واحفظها</h2>
+<p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
+<div class="cols"><div><p><b>مرّر ما وصلك، ثم أضف إليه.</b> نص عادي من خطوة كود يحل محل المحادثة كلها. يكتب الـ framework تحذيرًا في الـ log، ولا يظهر خطأ.</p>
+<p><b>أو اختصرها عن قصد.</b> الـ agent الذي يكتب رسالة بريد من معلومة واحدة لا يحتاج إلى المحادثة. يستهلك tokens أقل، ولا يؤثر فيه كلام العميل. لكن أعطه كل معلومة يحتاج إليها، والاسم منها.</p>
+<p><b>اختم برسالة من المستخدم.</b> إذا انتهت المحادثة بكلام agent، فقد يكمله النموذج فقط. كانت الردود العشرة كلها عندها <bdi class="nw" dir="ltr">“You are eligible for a refund.”</bdi>. يعالج هذا الخيار <code class="nw">ensure_trailing_user_turn</code>.</p></div>
+<div><p><b><bdi>workflow</bdi> جديد لكل رسالة.</b> استخدم <code>as_agent()</code>، وحمّل session العميل، وشغّله، ثم احفظها مرة أخرى.</p>
+<p><b>لا تخلط بين الاثنين.</b> أعطينا session أيضًا لـ workflow عمل من قبل. فوصلت الرسالة الأولى مرتين.</p>
+<p><b>احفظ الحقائق بنفسك.</b> تحتفظ session الـ workflow برسائل العميل والردود الأخيرة. ولا تحتفظ بنتائج الأدوات. ضع رقم الطلبية في قاعدة بياناتك.</p></div></div>
+<p class="note">القياس في 2 يناير 2027 باستخدام <bdi dir="ltr">Microsoft Agent Framework 1.29.0</bdi> و<bdi class="nw" dir="ltr">Ollama 0.40.26</bdi> و<bdi class="nw" dir="ltr">Qwen3-4B</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. تشرح Microsoft الجزأين في صفحتيها عن الـ <a href="https://learn.microsoft.com/agent-framework/workflows/state">state</a> وعن استخدام الـ <a href="https://learn.microsoft.com/agent-framework/workflows/as-agents">workflow كـ agent</a>.</p></div></section>
+
+<section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">التالي في <bdi class="nw" dir="ltr">Microsoft Agent Framework</bdi>:</b> <a href="../several-agents/index.html">Handoff</a>، وفيه يختار الـ agent من يكمل.</p>
+<p style="margin:0">القياس في 2 يناير 2027 باستخدام <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../workflows/index.html">الدرس السابق: Edges</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/maf-state/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>

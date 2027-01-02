@@ -1,4 +1,4 @@
-"""The test behind the Workflows lesson: the same refund job, as a free agent, as a fixed workflow, and as an agent whose only tool is the workflow.
+"""The test behind the Edges lesson: the same refund job, as a free agent, as a fixed workflow, and as an agent whose only tool is the workflow.
 
 pip install agent-framework-core==1.29.0 agent-framework-openai==1.19.1
 ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M

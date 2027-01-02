@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="../../assets/site.css"></head><body>
-<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Microsoft Agent Framework, lesson 1 of 8<a class="lang" href="../../ar/lessons/first-agent/index.html" lang="ar" hreflang="ar">العربية</a></span></nav>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Microsoft Agent Framework: One agent, lesson 1 of 11<a class="lang" href="../../ar/lessons/first-agent/index.html" lang="ar" hreflang="ar">العربية</a></span></nav>
 
 <style>
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
@@ -32,6 +32,7 @@
 <p style="font-size:19px;color:#dbe3f8">In the Agents lessons we wrote the loop ourselves. A framework brings it ready. So we give Microsoft Agent Framework the same lamp shop and the same three tools. It uses one tool, says what it will do next, and stops. Why?</p>
 <div class="two"><div><h3>Short instructions</h3><p class="msg u">I want to buy the lamp from order 30954 again today. Until what time can I come?</p><p class="msg a bad">The lamp from order 30954 is the Nova wall lamp. Now, I need to find out the opening hours of the shop that has this lamp in stock. Let me call the find_shop function with the lamp name.</p></div>
 <div><h3>The same agent, and the code checks it</h3><p class="msg u">I want to buy the lamp from order 30954 again today. Until what time can I come?</p><p class="msg a good">The shop at Mill Lane is open from 11:00 to 20:00. You can come until 20:00 to buy the Nova wall lamp.</p></div></div>
+<p class="io"><span>Gets the customer’s message<b>The agent</b></span><span>Answers the customer<b>The same agent</b></span></p>
 <p style="margin:0;color:var(--mute);font-size:15px">Real runs of Qwen3-4B, a small open model, at temperature 0. We made up the shop, its lamps and its orders.</p>
 </div></header>
 
@@ -166,6 +167,6 @@ You help customers of a lamp shop. Keep using the tools until you know the answe
 
 <section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
 
-<footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in Microsoft Agent Framework:</b> <a href="../sessions/index.html">Sessions</a>, and how the agent remembers the chat.</p>
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in Microsoft Agent Framework:</b> <a href="../sessions/index.html">Sessions</a>. So far, this agent forgets everything after each message.</p>
 <p style="margin:0">Measured on 1 January 2027 with <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../testing-agents/index.html">Previous lesson: Testing agents</a>. <a href="../../index.html">All lessons</a></p></div></footer>
 <script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>

@@ -33,7 +33,7 @@
 <header class="stage band"><div class="in hero"><div>
 <h1>كيف تعمل نماذج اللغة، فكرة واحدة في كل رسم متحرك</h1>
 <p style="font-size:19px;color:#dbe3f8">كل درس يأخذ فكرة واحدة ويشرحها من الصفر: المشكلة، ورسم متحرك تتابعه خطوة بخطوة، وكود تشغّله، وسؤالان تختبر بهما نفسك. تحتاج فقط إلى القليل من Python. النتائج من تجارب حقيقية، وحدودها مكتوبة بجانبها.</p>
-<p style="color:#dbe3f8">تبني هذه الأنظمة بالفعل؟ ابدأ بـ <a style="color:#fff" href="lessons/filtered-search/index.html"><bdi>Filtered search</bdi></a>، أو <a style="color:#fff" href="lessons/trace/index.html"><bdi>Trace a wrong answer</bdi></a>، أو <a style="color:#fff" href="lessons/workflows/index.html"><bdi>Workflows</bdi></a>، أو <a style="color:#fff" href="lessons/several-agents/index.html"><bdi>Several agents</bdi></a>، أو <a style="color:#fff" href="lessons/durable-workflows/index.html"><bdi>Durable workflows</bdi></a>.</p>
+<p style="color:#dbe3f8">تبني هذه الأنظمة بالفعل؟ ابدأ بـ <a style="color:#fff" href="lessons/filtered-search/index.html"><bdi>Filtered search</bdi></a>، أو <a style="color:#fff" href="lessons/trace/index.html"><bdi>Trace a wrong answer</bdi></a>، أو <a style="color:#fff" href="lessons/workflows/index.html"><bdi>Edges</bdi></a>، أو <a style="color:#fff" href="lessons/several-agents/index.html"><bdi>Handoff</bdi></a>، أو <a style="color:#fff" href="lessons/durable-workflows/index.html"><bdi>Durable workflows</bdi></a>.</p>
 <a class="go" href="lessons/tokens/index.html">ابدأ بدرس Tokens</a><a class="go alt" href="#rag">اذهب إلى RAG</a></div>
 <div class="flow" role="img" aria-label="السؤال أين طلبي يُقطَّع إلى خمسة tokens، وكل token يصبح رقمًا">
 <span>ما تكتبه</span><div class="s">أين طلبي؟</div>
@@ -41,7 +41,7 @@
 <span>ما يصل إلى النموذج</span><div class="n" id="n" style="margin:0"><b style="--i:0">1668</b><b style="--i:1">2365</b><b style="--i:2">175249</b><b style="--i:3">6534</b><b style="--i:4">11388</b></div></div></div></header>
 
 <style>.tr{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:14px 48px;padding:34px 0;border-top:1px solid var(--line)}.tr:first-child{border:0;padding-top:0}.tr>div>p{color:var(--soft);font-size:16px}.tr>div>p.cd{font-size:15px;margin-top:10px}.cd b{color:var(--ink);font-weight:600}
-.ls{list-style:none;margin:0;padding:0}.ls li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}.ls li:first-child{padding-top:0}.ls li:last-child{border:0}
+.gr{font-size:16px;color:var(--soft);margin:26px 0 10px}.gr:first-child{margin-top:0}.ls{list-style:none;margin:0;padding:0}.ls li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}.ls li:first-child{padding-top:0}.ls li:last-child{border:0}
 .ls b{font-size:19px;display:block}.ls span{color:var(--soft)}.ls em{font-style:normal;font-size:15px;color:var(--soft)}.ls a{font-size:19px;font-weight:700}.go.alt{background:none;color:#fff!important;box-shadow:inset 0 0 0 1px #5a6a9c;margin-inline-start:8px}@media(max-width:380px){.go.alt{margin-inline-start:0}}
 @media(max-width:640px){.tr{grid-template-columns:1fr}}</style>
 <main class="band"><div class="in" id="tracks">
@@ -67,15 +67,18 @@
   <li class="on"><div><a href="lessons/human-approval/index.html"><bdi>Human approval</bdi></a><span style="display:block">أي الأفعال يجب أن تنتظر موافقة إنسان؟</span></div><em>5 دقائق</em></li>
   <li class="on"><div><a href="lessons/prompt-injection/index.html"><bdi>Prompt injection</bdi></a><span style="display:block">ماذا لو أعطى مستند أوامر للـ agent؟</span></div><em>5 دقائق</em></li>
   <li class="on"><div><a href="lessons/testing-agents/index.html"><bdi>Testing agents</bdi></a><span style="display:block">النتيجة خاطئة. في أي خطوة حدث الخطأ؟</span></div><em>5 دقائق</em></li></ol></section>
-<section class="tr" id="agent-framework"><div><h2><bdi>Microsoft Agent Framework</bdi></h2><p>متجر المصابيح من دروس Agents، باستخدام framework جاهز. آخر درسين يحتاجان إلى Docker.</p><p class="cd">الكود: <b><bdi>Python</bdi> و<bdi>Microsoft Agent Framework</bdi></b></p></div><ol class="ls">
+<section class="tr" id="agent-framework"><div><h2><bdi>Microsoft Agent Framework</bdi></h2><p>متجر المصابيح من دروس Agents، باستخدام framework جاهز. درسا <bdi>Durable workflows</bdi> و<bdi>Full project</bdi> يحتاجان إلى Docker.</p><p class="cd">الكود: <b><bdi>Python</bdi> و<bdi>Microsoft Agent Framework</bdi></b></p></div><div><h3 class="gr"><bdi>Agent</bdi> واحد</h3><ol class="ls">
   <li class="on"><div><a href="lessons/first-agent/index.html"><bdi>First agent</bdi></a><span style="display:block">ماذا يفعل الـ framework لك، وما الذي يبقى عليك؟</span></div><em>5 دقائق</em></li>
   <li class="on"><div><a href="lessons/sessions/index.html"><bdi>Sessions</bdi></a><span style="display:block">كيف يتذكر المحادثة؟</span></div><em>5 دقائق</em></li>
-  <li class="on"><div><a href="lessons/approval/index.html"><bdi>Approval</bdi></a><span style="display:block">كيف تنتظر الأداة موافقة إنسان؟</span></div><em>5 دقائق</em></li>
-  <li class="on"><div><a href="lessons/workflows/index.html"><bdi>Workflows</bdi></a><span style="display:block">متى يجب أن يختار الكود الخطوات؟</span></div><em>5 دقائق</em></li>
-  <li class="on"><div><a href="lessons/several-agents/index.html"><bdi>Several agents</bdi></a><span style="display:block">كيف يسلّم agent العمل إلى agent آخر؟</span></div><em>5 دقائق</em></li>
+  <li class="on"><div><a href="lessons/approval/index.html"><bdi>Approval</bdi></a><span style="display:block">كيف تنتظر الأداة موافقة إنسان؟</span></div><em>5 دقائق</em></li></ol><h3 class="gr">اربط الخطوات</h3><ol class="ls">
+  <li class="on"><div><a href="lessons/workflows/index.html"><bdi>Edges</bdi></a><span style="display:block">الكود يختار الخطوة التالية. متى يكون ذلك أفضل؟</span></div><em>5 دقائق</em></li>
+  <li class="on"><div><a href="lessons/maf-state/index.html"><bdi>State</bdi></a><span style="display:block">ماذا تعرف الخطوة التالية، ومن أخبرها؟</span></div><em>5 دقائق</em></li>
+  <li class="on"><div><a href="lessons/several-agents/index.html"><bdi>Handoff</bdi></a><span style="display:block">الـ agent يختار من يكمل. ماذا يعرف الذي بعده؟</span></div><em>5 دقائق</em></li>
+  <li class="on"><div><a href="lessons/a-manager/index.html"><bdi>A manager</bdi></a><span style="display:block">مدير يختار من يعمل بعد كل خطوة. من يرد على العميل؟</span></div><em>5 دقائق</em></li></ol><h3 class="gr">شغّله بأمان</h3><ol class="ls">
   <li class="on"><div><a href="lessons/trace-and-test/index.html"><bdi>Trace and test</bdi></a><span style="display:block">كيف تسجل كل خطوة وتفحصها؟</span></div><em>5 دقائق</em></li>
   <li class="on"><div><a href="lessons/durable-workflows/index.html"><bdi>Durable workflows</bdi></a><span style="display:block">توقف الخادم في المنتصف. ماذا يحدث للعمل؟</span></div><em>5 دقائق</em></li>
-  <li class="on"><div><a href="lessons/full-workflow/index.html"><bdi>A full workflow</bdi></a><span style="display:block">كيف تعمل هذه الأجزاء كلها معًا؟</span></div><em>5 دقائق</em></li></ol></section>
+  <li class="on"><div><a href="lessons/full-workflow/index.html"><bdi>Full project</bdi></a><span style="display:block">كل الأجزاء معًا في تطبيق واحد تشغّله</span></div><em>5 دقائق</em></li>
+  <li class="on"><div><a href="lessons/where-to-run/index.html"><bdi>Where to run it</bdi></a><span style="display:block">جهازك أو Azure أو Foundry: كم يكلّف كل منها؟</span></div><em>5 دقائق</em></li></ol></div></section>
 <section class="tr" id="langgraph"><div><h2><bdi>LangChain</bdi> و<bdi>LangGraph</bdi></h2><p>متجر المصابيح مرة أخرى، بأدوات شائعة لبناء الـ agents.</p><p class="cd">الكود: <b><bdi>Python</bdi> و<bdi>LangChain</bdi> و<bdi>LangGraph</bdi></b></p></div><ol class="ls">
   <li><div><b><bdi>Agent or graph</bdi></b><span style="display:block">متى يكفي agent جاهز، ومتى ترسم الخطوات بنفسك؟</span></div><em>مخطط له</em></li>
   <li><div><b><bdi>State</bdi></b><span style="display:block">ماذا ترى كل خطوة، وماذا تستطيع أن تغيّر؟</span></div><em>مخطط له</em></li>

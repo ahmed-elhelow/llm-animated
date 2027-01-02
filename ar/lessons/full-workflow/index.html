@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>workflow كامل: لكل جزء عمل واحد | LLMs, animated</title>
+<title>المشروع الكامل: لكل جزء عمل واحد | LLMs, animated</title>
 <meta name="claude:search" content="Arabic version of a short lesson that puts the whole Microsoft Agent Framework track together: a refund workflow on Azure Functions with a model that reads and writes, code checks, rules, an approval by a person, a payment key and saved state. Each part is taken out once to show what goes wrong. It has a step-by-step animation, a tool with six versions and eight kinds of customers, a test with 144 messages, Python code and two check questions. White page with a navy animation panel.">
 <meta name="description" content="workflow لرد المال، فيه نموذج وقواعد وشخص وخدمة durable، على Azure Functions على جهازك. انزع جزءًا في كل مرة، وشاهد ما يتعطل. رسم متحرك، و144 تجربة حقيقية، وكود Python، وسؤالان للمراجعة.">
 <meta name="author" content="Ahmed Elhelow">
@@ -11,7 +11,7 @@
 <meta property="og:type" content="article">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:site_name" content="LLMs, animated">
-<meta property="og:title" content="workflow كامل: لكل جزء عمل واحد | LLMs, animated">
+<meta property="og:title" content="المشروع الكامل: لكل جزء عمل واحد | LLMs, animated">
 <meta property="og:description" content="workflow لرد المال، فيه نموذج وقواعد وشخص وخدمة durable، على Azure Functions على جهازك. انزع جزءًا في كل مرة، وشاهد ما يتعطل. رسم متحرك، و144 تجربة حقيقية، وكود Python، وسؤالان للمراجعة.">
 <meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/full-workflow/">
 <meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/full-workflow.png">
@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="../../../assets/site.css"></head><body>
-<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span><bdi>Microsoft Agent Framework</bdi>، الدرس 8 من 8<a class="lang" href="../../../lessons/full-workflow/index.html" lang="en" hreflang="en">English</a></span></nav>
+<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span><bdi>Microsoft Agent Framework</bdi>: شغّله بأمان، الدرس 10 من 11<a class="lang" href="../../../lessons/full-workflow/index.html" lang="en" hreflang="en">English</a></span></nav>
 
 <style>
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
@@ -29,10 +29,11 @@
 .msg.good{background:#1c7a46}.msg.bad{background:#a33434}
 </style>
 <header class="stage band"><div class="in">
-<h1><bdi class="nw" dir="ltr">workflow</bdi> كامل: لكل جزء عمل واحد</h1>
+<h1>المشروع الكامل: لكل جزء عمل واحد</h1>
 <p style="font-size:19px;color:#dbe3f8">يكتب عميل رسالة، فيخرج المال. وبينهما نموذج وكود وشخص وخدمة durable. هل تحتاج حقًا إليها كلها؟ نزعناها، واحدًا بعد الآخر.</p>
 <div class="two"><div><h3>كل الأجزاء</h3><p class="msg a good">24 من 24 عميلًا، والنتيجة صحيحة</p><p class="msg a" style="background:#2b4183">حتى عندما توقف الخادم في المنتصف</p></div>
 <div><h3>دون مفتاح الدفع</h3><p class="msg a bad">عميل يرسل الرسالة مرتين، فيُدفع له مرتين</p><p class="msg a" style="background:#2b4183">وعملت كل الأجزاء الأخرى</p></div></div>
+<p class="io"><span>من يستقبل رسالة العميل<b>الخطوة الأولى: النموذج يقرؤها</b></span><span>من يرد على العميل<b>الخطوة الأخيرة: البريد. وقد تسبقها موافقة إنسان</b></span></p>
 <p style="margin:0;color:var(--mute);font-size:15px">تجارب حقيقية على <bdi class="nw" dir="ltr">Azure Functions</bdi>، على جهاز واحد ودون حساب Azure. المتجر والطلبيات من تأليفنا، ولم يتحرك مال حقيقي.</p>
 </div></header>
 
@@ -62,11 +63,14 @@
 </dl></div></section>
 
 <section class="band"><div class="in"><h2>ما وراء الرسم</h2>
-<ul class="more">
-<li><b>للنموذج عملان صغيران.</b> يجد رقم الطلبية في الرسالة، ويكتب البريد. ولا يقرر شيئًا عن المال أبدًا.</li>
-<li><b>الانتظار لا يحتاج إلى خادم.</b> بينما يفكر الشخص، تكون الحالة محفوظة في خدمة الـ durable. أوقفنا الخادم في هذه الأثناء، واستلم التالي الإجابة.</li>
-<li><b>لكل مراجعة مخرجان.</b> إذا كانت النتيجة نعم، تعمل الخطوة التالية. وإذا كانت لا، يذهب العمل مباشرة إلى البريد. وهما في الكود <code>Case</code> و<code>Default</code>.</li>
-</ul></div></section>
+<p>لا جديد هنا. كل جزء يأتي من درس سابق:</p>
+<table class="grid by"><thead><tr><th></th><th>ماذا يفعل هنا</th><th>درسه</th></tr></thead><tbody>
+<tr><th>النموذج</th><td data-l="ماذا يفعل هنا">يجد رقم الطلبية، ويكتب البريد. ولا يقرر شيئًا عن المال أبدًا</td><td data-l="درسه"><a href="../first-agent/index.html">First agent</a></td></tr>
+<tr><th>القواعد</th><td data-l="ماذا يفعل هنا">بعد نعم تعمل الخطوة التالية. وبعد لا يذهب العمل إلى البريد</td><td data-l="درسه"><a href="../workflows/index.html">Edges</a></td></tr>
+<tr><th>الشخص</th><td data-l="ماذا يفعل هنا">يقول نعم أو لا. والانتظار لا يحتاج إلى خادم</td><td data-l="درسه"><a href="../approval/index.html">Approval</a></td></tr>
+<tr><th>المفتاح</th><td data-l="ماذا يفعل هنا">دفعة واحدة لكل طلبية</td><td data-l="درسه"><a href="../durable-workflows/index.html">Durable workflows</a></td></tr>
+<tr><th>الحالة المحفوظة</th><td data-l="ماذا يفعل هنا">يكمل خادم جديد العمل</td><td data-l="درسه"><a href="../durable-workflows/index.html">Durable workflows</a></td></tr>
+</tbody></table></div></section>
 
 <style>
 .pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
@@ -199,6 +203,6 @@ curl localhost:7071/api/workflow/returns/status/c5397a…
 
 <section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
 
-<footer class="band"><div class="in"><p><b style="color:var(--ink)">كان هذا آخر درس عن <bdi class="nw" dir="ltr">Microsoft Agent Framework</bdi>.</b> التالي هو <bdi class="nw" dir="ltr">LangChain</bdi> و<bdi class="nw" dir="ltr">LangGraph</bdi>. لم يجهز بعد.</p>
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">التالي في <bdi class="nw" dir="ltr">Microsoft Agent Framework</bdi>:</b> <a href="../where-to-run/index.html"><bdi class="nw" dir="ltr">Where to run it</bdi></a>، وكم يكلّف كل مكان.</p>
 <p style="margin:0">القياس في 2 يناير 2027 باستخدام <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../durable-workflows/index.html">الدرس السابق: Durable workflows</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
 <script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/full-workflow/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>

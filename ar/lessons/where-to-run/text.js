@@ -1,0 +1,27 @@
+// Arabic words for lessons/where-to-run/lesson.js, which looks each English text up here with tr().
+// \u2066 and \u2069 keep an English piece in its own order inside Arabic text
+window.lessonWords = {
+  "One chat": "محادثة واحدة",
+  "Azure Functions": "\u2066Azure Functions\u2069",
+  "App Service": "\u2066App Service\u2069",
+  "Foundry hosted agents": "\u2066Foundry hosted agents\u2069",
+  "App Service, one small server": "\u2066App Service\u2069، خادم صغير واحد",
+  "A customer writes five messages in five minutes. Your code works ten seconds for each one. The rest is reading and typing.": "يكتب عميل خمس رسائل في خمس دقائق. يعمل الكود عشر ثوانٍ لكل رسالة. والباقي قراءة وكتابة.",
+  "Azure Functions: you pay for the work": "\u2066Azure Functions\u2069: تدفع مقابل العمل",
+  "Only the seconds in which your code runs count. A thousand such chats just fit into the free part of each month.": "لا تُحسب إلا الثواني التي يعمل فيها الكود. وألف محادثة مثل هذه تكفيها بالضبط الحصة المجانية لكل شهر.",
+  "App Service: you pay for the month": "\u2066App Service\u2069: تدفع مقابل الشهر",
+  "The server is yours all the time, with one chat or with thousands. The bill is the same every month.": "الخادم لك طوال الوقت، مع محادثة واحدة أو مع آلاف. والفاتورة هي نفسها كل شهر.",
+  "Foundry: you pay for the chat and the waiting": "\u2066Foundry\u2069: تدفع مقابل المحادثة والانتظار",
+  "Each customer gets a server. When the chat ends, it waits 15 minutes in case they come back. Three quarters of the bill is waiting.": "لكل عميل خادم. وعندما تنتهي المحادثة ينتظر 15 دقيقة لعله يعود. ثلاثة أرباع الفاتورة انتظار.",
+  "Let it wait for two minutes": "اجعله ينتظر دقيقتين",
+  "The same chats cost about a third. If the customer comes back later, the chat is still there, but the first answer takes longer.": "تكلّف المحادثات نفسها الثلث تقريبًا. وإذا عاد العميل لاحقًا فالمحادثة محفوظة، لكن أول رد يتأخر.",
+  "Your app sends the message and waits for the answer. The server stops halfway. What is the simplest fix?": "يرسل تطبيقك الرسالة وينتظر الرد. ويتوقف الخادم في المنتصف. ما أبسط حل؟",
+  "The app tries again, and the function that pays checks first": "يحاول التطبيق مرة أخرى، وتراجع الدالة التي تدفع أولًا",
+  "A durable service": "خدمة \u2066durable\u2069",
+  "A larger server": "خادم أكبر",
+  "Somebody is waiting, so somebody notices. Trying again is enough, if a second try can’t pay twice.": "هناك من ينتظر، إذن هناك من يلاحظ. تكفي المحاولة مرة أخرى، إذا كانت المحاولة الثانية لا تدفع مرتين.",
+  "A manager says yes at night, and the work starts after that. The server stops. Who goes on?": "يوافق مدير في الليل، ويبدأ العمل بعد ذلك. ثم يتوقف الخادم. من يكمل؟",
+  "The manager’s browser": "متصفح المدير",
+  "Only a service that saved the state and notices by itself": "خدمة حفظت الـ \u2066state\u2069 وتلاحظ وحدها، ولا شيء غيرها",
+  "Azure Functions does it by itself": "تفعل \u2066Azure Functions\u2069 ذلك وحدها",
+  "Nobody waits for an answer, so nobody would notice. This is the case for Durable, or for the recovery in Foundry.": "لا أحد ينتظر ردًّا، فلن يلاحظ أحد. هنا تحتاج إلى \u2066Durable\u2069، أو إلى الـ \u2066recovery\u2069 في \u2066Foundry\u2069." };

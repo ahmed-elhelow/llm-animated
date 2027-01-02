@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A full workflow: every part has one job | LLMs, animated</title>
+<title>Full project: every part has one job | LLMs, animated</title>
 <meta name="claude:search" content="A short lesson that puts the whole Microsoft Agent Framework track together: a refund workflow on Azure Functions with a model that reads and writes, code checks, rules, an approval by a person, a payment key and saved state. Each part is taken out once to show what goes wrong. It has a step-by-step animation, a tool with six versions and eight kinds of customers, a test with 144 messages, Python code and two check questions. White page with a navy animation panel.">
 <meta name="description" content="A refund workflow with a model, rules, a person and a durable service, on Azure Functions on your own computer. Take out one part at a time and see what breaks. An animation, 144 real runs, Python code and two check questions.">
 <meta name="author" content="Ahmed Elhelow">
@@ -10,7 +10,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/full-workflow/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="LLMs, animated">
-<meta property="og:title" content="A full workflow: every part has one job | LLMs, animated">
+<meta property="og:title" content="Full project: every part has one job | LLMs, animated">
 <meta property="og:description" content="A refund workflow with a model, rules, a person and a durable service, on Azure Functions on your own computer. Take out one part at a time and see what breaks. An animation, 144 real runs, Python code and two check questions.">
 <meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/lessons/full-workflow/">
 <meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/full-workflow.png">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="../../assets/site.css"></head><body>
-<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Microsoft Agent Framework, lesson 8 of 8<a class="lang" href="../../ar/lessons/full-workflow/index.html" lang="ar" hreflang="ar">العربية</a></span></nav>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Microsoft Agent Framework: Run it safely, lesson 10 of 11<a class="lang" href="../../ar/lessons/full-workflow/index.html" lang="ar" hreflang="ar">العربية</a></span></nav>
 
 <style>
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
@@ -28,10 +28,11 @@
 .msg.good{background:#1c7a46}.msg.bad{background:#a33434}
 </style>
 <header class="stage band"><div class="in">
-<h1>A full workflow: every part has one job</h1>
+<h1>Full project: every part has one job</h1>
 <p style="font-size:19px;color:#dbe3f8">A customer writes a message, and money goes out. Between the two there is a model, some code, a person and a durable service. Do you really need all of them? We took them out, one at a time.</p>
 <div class="two"><div><h3>All the parts</h3><p class="msg a good">24 of 24 customers handled right</p><p class="msg a" style="background:#2b4183">Even when the server died halfway</p></div>
 <div><h3>Without the payment key</h3><p class="msg a bad">A customer sends the message twice, and is paid twice</p><p class="msg a" style="background:#2b4183">Every other part worked</p></div></div>
+<p class="io"><span>Gets the customer’s message<b>The first step: the model reads it</b></span><span>Answers the customer<b>The last step, Email. Before it, a person may have to say yes</b></span></p>
 <p style="margin:0;color:var(--mute);font-size:15px">Real runs on Azure Functions, on one computer and with no Azure account. We made up the shop and its orders. No real money moved.</p>
 </div></header>
 
@@ -61,11 +62,14 @@
 </dl></div></section>
 
 <section class="band"><div class="in"><h2>Behind the animation</h2>
-<ul class="more">
-<li><b>The model has two small jobs.</b> It finds the order number in the message, and it writes the email. It never decides about money.</li>
-<li><b>Waiting needs no server.</b> While the person thinks, the state is safe in the durable service. We killed our server in the meantime, and the next one took the answer.</li>
-<li><b>Every check has two ways out.</b> After a yes, the next step runs. After a no, the work goes straight to the email. In the code, these are <code>Case</code> and <code>Default</code>.</li>
-</ul></div></section>
+<p>Nothing here is new. Each part comes from an earlier lesson:</p>
+<table class="grid by"><thead><tr><th></th><th>What it does here</th><th>Its lesson</th></tr></thead><tbody>
+<tr><th>The model</th><td data-l="What it does here">Finds the order number, and writes the email. It never decides about money</td><td data-l="Its lesson"><a href="../first-agent/index.html">First agent</a></td></tr>
+<tr><th>The rules</th><td data-l="What it does here">After a yes, the next step runs. After a no, the work goes to the email</td><td data-l="Its lesson"><a href="../workflows/index.html">Edges</a></td></tr>
+<tr><th>The person</th><td data-l="What it does here">Says yes or no. Waiting needs no server</td><td data-l="Its lesson"><a href="../approval/index.html">Approval</a></td></tr>
+<tr><th>The key</th><td data-l="What it does here">One payment for each order</td><td data-l="Its lesson"><a href="../durable-workflows/index.html">Durable workflows</a></td></tr>
+<tr><th>The saved state</th><td data-l="What it does here">A new server goes on with the work</td><td data-l="Its lesson"><a href="../durable-workflows/index.html">Durable workflows</a></td></tr>
+</tbody></table></div></section>
 
 <style>
 .pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:left;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}
@@ -198,6 +202,6 @@ curl localhost:7071/api/workflow/returns/status/c5397a…
 
 <section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
 
-<footer class="band"><div class="in"><p><b style="color:var(--ink)">This was the last lesson on Microsoft Agent Framework.</b> Next come LangChain and LangGraph. Not ready yet.</p>
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in Microsoft Agent Framework:</b> <a href="../where-to-run/index.html">Where to run it</a>, and what each place costs.</p>
 <p style="margin:0">Measured on 2 January 2027 with <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../durable-workflows/index.html">Previous lesson: Durable workflows</a>. <a href="../../index.html">All lessons</a></p></div></footer>
 <script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المدير: من يرد على العميل؟ | LLMs, animated</title>
+<meta name="claude:search" content="Arabic version of a short lesson on managers in Microsoft Agent Framework: group chat with a function or a model as the manager, and Magentic. By default only the last words of the manager come out, and a function has none, so the customer can read a fixed sentence of the framework. It has a step-by-step animation, a tool with six cases, a test with real runs, Python code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="في الـ group chat في Microsoft Agent Framework، يختار مدير من يعمل بعد كل خطوة. فكلام من يقرؤه العميل؟ رسم متحرك، وتجارب حقيقية، وكود Python، وسؤالان للمراجعة.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/a-manager/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/a-manager/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/a-manager/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/a-manager/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="المدير: من يرد على العميل؟ | LLMs, animated">
+<meta property="og:description" content="في الـ group chat في Microsoft Agent Framework، يختار مدير من يعمل بعد كل خطوة. فكلام من يقرؤه العميل؟ رسم متحرك، وتجارب حقيقية، وكود Python، وسؤالان للمراجعة.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/a-manager/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/a-manager.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span><bdi>Microsoft Agent Framework</bdi>: اربط الخطوات، الدرس 7 من 11<a class="lang" href="../../../lessons/a-manager/index.html" lang="en" hreflang="en">English</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:94%;font-size:17px;line-height:1.45;border-bottom-left-radius:3px}.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+.scene{max-width:1000px;margin:0 auto 18px}.scene h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.ask{background:#24386f;border-radius:10px;padding:9px 16px;margin:0 0 14px;font-size:16px;line-height:1.45;max-width:none}.scene .ask{min-height:64px}
+.tm{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 36px;margin:0 0 16px}.cd4{background:#101c42;border:1.5px solid #33437a;border-radius:12px;padding:11px 15px;min-height:92px}.cd4.boss{grid-column:1/-1;justify-self:center;width:min(100%,400px);min-height:0;text-align:center}.cd4.off{opacity:.45}.cd4.now{border-color:#ffc14d}.cd4 h3{color:#fff!important;font-size:16px!important;margin:0 0 4px!important}.cd4 p{margin:0!important;font-size:15px;line-height:1.4;color:#dbe3f8}
+.out{border-radius:10px;padding:10px 16px;font-size:15.5px;font-weight:600;line-height:1.45;margin:0;max-width:none;transition:background .3s}.out.good{background:#1c7a46}.out.bad{background:#a33434}.out.wait{background:var(--card);color:var(--mute);font-weight:400}.scene .out{min-height:66px}.wr{color:#ffc9c9;font-size:15px;margin:8px 0 0;min-height:1.5em}
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:start;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}.lab{font-weight:700;margin:0 0 8px}.got h3{font-size:15px;color:var(--mute);font-weight:600;margin:0 0 8px}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}
+@media(max-width:760px){.tm{gap:20px 10px;margin-bottom:9px}.cd4{padding:7px 10px;min-height:112px}.cd4 h3{font-size:14px!important}.cd4 p{font-size:13px}.ask{font-size:13.5px;padding:7px 11px;margin-bottom:9px}.out{font-size:13px;padding:7px 11px}.scene .out{min-height:76px}.scene h3{font-size:13.5px;margin-bottom:5px}.wr{font-size:13px;margin-top:5px}}
+</style>
+<header class="stage band"><div class="in">
+<h1>المدير: من يرد على العميل؟</h1>
+<p style="font-size:19px;color:#dbe3f8">اثنان من الـ agents يردّان المال إلى عميلة. ومدير يختار من يعمل بعد كل خطوة، ويسير كل شيء جيدًا. ثم تقرأ العميلة: <bdi dir="ltr">“The group chat has reached the maximum number of rounds.”</bdi> أي أن المحادثة بلغت حدها. فما الذي حدث؟</p>
+<div class="two"><div><h3>ما خرج إلى العميلة</h3><p class="msg bad" dir="ltr" lang="en">The group chat has reached the maximum number of rounds.</p></div>
+<div><h3>ما كتبه agent رد المال</h3><p class="msg good" dir="ltr" lang="en">The refund of $45 for order 48213 will arrive in 5 days.</p></div></div>
+<p class="io"><span>من يستقبل رسالة العميل<b>المدير</b></span><span>من يرد على العميل<b>المدير أيضًا، إلا إذا اخترت غيره</b></span></p>
+<p style="margin:0;color:var(--mute);font-size:15px">تجارب حقيقية من <bdi class="nw" dir="ltr">Qwen3-4B</bdi>، وهو نموذج صغير مفتوح، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. المتجر والطلبيات من تأليفنا، ولم يتحرك مال حقيقي.</p>
+</div></header>
+
+<section class="stage band anim" aria-label="الرسم المتحرك" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">شاهد كلام من يخرج</h2>
+<div class="scene" id="scene"><p class="ask" id="ask" dir="ltr" lang="en"></p><div class="tm" id="team"></div><h3>ما يقرؤه العميل<span class="from" id="from"></span></h3><p class="out" id="reads"></p><p class="wr" id="why"></p></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">السابق</button><button id="play">تشغيل</button><button class="ghost" id="next">التالي</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="خطوة الرسم المتحرك"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>أربعة مصطلحات تحتاج إليها</h2>
+<dl class="terms">
+<div><dt>Manager</dt><dd>المدير: من يختار من يعمل بعد كل خطوة. قد يكون دالة أو نموذجًا.</dd></div>
+<div><dt>Group chat</dt><dd>فريق له مدير. يقرأ كل واحد ما قاله الآخرون، ولا يقرأ العميل إلا ما يخرج.</dd></div>
+<div><dt>Magentic</dt><dd><bdi>group chat</bdi> يكتب مديره خطة أولًا، ويتبعها، ويغيّرها عندما يتعثر العمل.</dd></div>
+<div><dt>output_from</dt><dd>قائمة بالـ agents الذين يجب أن يخرج كلامهم أيضًا.</dd></div>
+</dl></div></section>
+
+<section class="band field"><div class="in"><h2>ثلاثة أنواع من المديرين</h2>
+<table class="grid by"><thead><tr><th></th><th>يفهم المحادثة</th><th>معه خطة</th><th>كلامه الأخير</th></tr></thead><tbody>
+<tr><th>دالة</th><td data-l="يفهم المحادثة">لا</td><td data-l="معه خطة">لا</td><td data-l="كلامه الأخير">جملة ثابتة</td></tr>
+<tr><th>نموذج</th><td data-l="يفهم المحادثة">نعم</td><td data-l="معه خطة">لا</td><td data-l="كلامه الأخير">رسالة قصيرة من عنده</td></tr>
+<tr><th><bdi>Magentic</bdi></th><td data-l="يفهم المحادثة">نعم</td><td data-l="معه خطة">نعم</td><td data-l="كلامه الأخير">إجابة من عمل الجميع</td></tr>
+</tbody></table>
+<p style="margin:16px 0 0">إذا كنت تعرف <bdi>LangGraph</bdi>، فهذا هو الـ <bdi>supervisor</bdi>: خطوة تختار، ومنها <bdi class="nw" dir="ltr">conditional edges</bdi> إلى كل الخطوات الأخرى، وedges تعود إليها.</p></div></section>
+
+<section class="stage band"><div class="in"><h2>اختر مديرًا، واختر كلام من تعرضه</h2>
+<p class="lab">المدير</p><div class="pick2" id="vs" role="group" aria-label="المدير"></div>
+<p class="lab">يقرأ العميل</p><div class="pick2" id="ms" role="group" aria-label="يقرأ العميل"></div>
+<div class="got"><div class="tm" id="rteam"></div><h3>ما يقرؤه العميل<span class="from" id="rfrom"></span></h3><p class="out" id="ra" role="status"></p><p class="wr" id="rwhy"></p></div>
+<p style="color:var(--mute);font-size:15px;margin:10px 0 0">تجربة حقيقية واحدة لكل مدير، من <bdi class="nw" dir="ltr">Qwen3-4B</bdi> عند <bdi class="nw" dir="ltr">temperature 0</bdi>، محفوظة مسبقًا.</p></div></section>
+
+<section class="band field"><div class="in why"><div><h2>عرفت الدالة ترتيب الخطوات، ولم يعرفه النموذج</h2>
+<p>طلب عشرة عملاء رد مالهم. الرد الجيد فيه رقم الطلبية والمبلغ وعدد الأيام حتى يصل.</p>
+<p>عندما كان المدير دالة، كتب agent رد المال ردًّا جيدًا تسع مرات من عشر. أما كلام الدالة الأخير فكان الجملة الثابتة كل مرة.</p>
+<p>وعندما كان المدير نموذجًا، وصل المال إلى عميل واحد من عشرة. ومع التسعة الباقين، اختار المدير agent رد المال قبل أن يبحث أحد عن الطلبية. فجرّب ذلك الـ agent رقمًا اخترعه. ثم اختاره المدير مرة أخرى، ست مرات، حتى بلغ الحد الذي وضعناه.</p>
+<p>أما Magentic فوجد الترتيب الصحيح، ودفع مرة واحدة. لكنه لم يلاحظ أن العمل انتهى. في تجربته الوحيدة توقف عند الحد الذي وضعناه، بعد 16 استدعاء للنموذج ونحو 12 دقيقة.</p>
+<p style="color:var(--soft);font-size:15px">اختبار صغير: نموذج صغير واحد، وعمل من خطوتين ثابتتين. جرّبنا Magentic مرة واحدة فقط، لأنه بطيء هنا. سيدير نموذج أكبر العمل أفضل على الأرجح. لكنه سيظل يسأل النموذج أكثر مما تفعل edges.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">الردود الجيدة، من 10</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>سلوك غريب يفسّره هذا الدرس</h2><ul class="more">
+<li><b>يقول “رُد المال”، ولم يتحرك مال.</b> في الـ group chat تأتي آخر رسالة من agent آخر. فأكمل النموذج الصغير كلامها، ووعد بعض العملاء بـ <bdi class="nw" dir="ltr">$120</bdi>، ولم يستدعِ أي أداة. لم يُرسل المال في أي مرة من 10. ومع <code class="nw">ensure_trailing_user_turn</code>، أُرسل في 9 من 10.</li>
+<li><b>المدير يغيّر الرد.</b> يكتب النموذج كلامه الأخير من جديد. وفي مثالنا ضاع رقم الطلبية في الطريق.</li>
+<li><b>agent لا يعرف ما وجده آخر.</b> ينتقل الكلام وحده، كما في الـ <a href="../several-agents/index.html">handoff</a>. ويبقى ما أعادته الأدوات في مكانه، إلا إذا ذكره أحد.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<p>يشغّل هذا الكود الـ agents نفسها مع مدير هو دالة، ثم مع مدير هو نموذج، ويطبع كل ما يخرج. تحتاج إلى <bdi class="nw" dir="ltr">Python 3.11</bdi> أو أحدث، وإلى <a href="https://ollama.com/download">Ollama</a>، كما في درس <a href="../first-agent/index.html">First agent</a>. لا يحتاج إلى API key ولا إلى GPU.</p>
+<pre>pip install agent-framework-core==1.29.0 agent-framework-openai==1.19.1 agent-framework-orchestrations==1.4.2
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py">import asyncio
+from agent_framework import Agent, AgentExecutor, tool
+from agent_framework.openai import OpenAIChatCompletionClient
+from agent_framework.orchestrations import GroupChatBuilder
+
+client = OpenAIChatCompletionClient(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", base_url="http://localhost:11434/v1", api_key="none")
+
+@tool
+def find_order(email: str) -&gt; str:
+    """Find a customer's order by their email address."""
+    return "Order 48213: one desk lamp, delivered 3 days ago."
+@tool
+def refund(order_id: str) -&gt; str:
+    """Send the money for an order back to the customer."""
+    print("   money sent for order", order_id); return "45 dollars are on the way. They arrive in 5 days."
+
+def agent(name, description, instructions, tools=None):
+    return Agent(client, "You work for a lamp shop. " + instructions, name=name, description=description, tools=tools,
+                 require_per_service_call_history_persistence=True, default_options={"temperature": 0, "reasoning_effort": "none"})
+
+def team():
+    orders = agent("orders", "Finds the customer's order.", "Use find_order with the customer's email. Then say the order number and the lamp in one short sentence.", [find_order])
+    refunds = agent("refunds", "Sends the money back. Needs the order number.", "Use refund with the order number from the conversation. Then tell the customer the order number, the amount and when it arrives, in one short sentence.", [refund])
+    # Without this option, the small model goes on with the other agent's words, and calls no tool
+    return [AgentExecutor(a, id=a.name, ensure_trailing_user_turn=True) for a in (orders, refunds)]
+
+def take_turns(state):                            # a manager can be a plain function: first orders, then refunds
+    return ["orders", "refunds"][state.current_round]
+
+async def show(title, **manager):
+    people = team(); message = "My lamp arrived broken. Please give me my money back. My email is sara@example.com."
+    print(title); result = await GroupChatBuilder(participants=people, output_from=[people[1]], **manager).build().run(message)
+    for o in result.get_outputs(): print(f"   {o.messages[-1].author_name or 'manager'}: {o.text.strip()}")
+
+async def main():
+    await show("A function picks", selection_func=take_turns, max_rounds=2)
+    boss = agent("manager", "Leads the team.", "You lead a small team. Pick who works next. When the customer's request is done, finish with a final message to the customer.")
+    await show("A model picks", orchestrator_agent=boss, max_rounds=6)
+
+asyncio.run(main())</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>A function picks
+   money sent for order 48213
+   refunds: The refund of $45 for order 48213 will arrive in 5 days.
+   group_chat_orchestrator: The group chat has reached the maximum number of rounds.
+A model picks
+   money sent for order order12345
+   refunds: The refund of $45 for your order is on the way and will arrive in 5 days.
+   refunds: 
+   refunds: 
+   refunds: 
+   refunds: 
+   refunds: 
+   manager: The group chat has reached the maximum number of rounds.</pre></details>
+<p>الآن احذف <code class="nw">output_from=[people[1]],</code> من الكود. ماذا يبقى؟</p>
+<p>لتكرار الاختبار كله، شغّل <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/a-manager/manager_test.py">manager_test.py</a> من مجلد الدرس. يستغرق نحو 35 دقيقة على معالج بنواتين، وأكثر من ذلك بكثير مع Magentic.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: قد لا تحتاج إلى مدير</h2>
+<p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
+<div class="cols"><div><p><b>هل تستطيع أن تعدّد الخطوات؟ استخدم edges.</b> لرد المال خطوتان، بالترتيب نفسه دائمًا. تحفظ الـ <a href="../workflows/index.html">edges</a> هذا الترتيب، ولا تسأل أحدًا.</p>
+<p><b>هل يتولى متخصص المحادثة؟ استخدم handoff.</b> عندها يختار التالي الـ agent الذي يعرف المحادثة.</p>
+<p><b>استخدم مديرًا عندما لا يعرف أحد الخطوات.</b> البحث المفتوح مثال: اقرأ، وقارن، وابحث من جديد.</p></div>
+<div><p><b>اختر ما يقرؤه العميل.</b> اضبط <code>output_from</code>، واجعل الكود يأخذ الرسالة حسب كاتبها. ولا ترسل كل ما يخرج.</p>
+<p><b>ضع حدًّا، واختبره.</b> عندما تنتهي الأدوار تخرج جملة ثابتة، حتى لو كان المدير نموذجًا.</p>
+<p><b>اجعل الدالة التي تدفع تراجع.</b> في المثال أعلاه، ومع نموذج كمدير، أُرسل المال عن رقم طلبية لا وجود له. انظر درس <a href="../approval/index.html">Approval</a>.</p></div></div>
+<p class="note">القياس في 2 يناير 2027 باستخدام <bdi dir="ltr">Microsoft Agent Framework 1.29.0</bdi>، وحزمة <bdi class="nw" dir="ltr">orchestrations 1.4.2</bdi>، و<bdi class="nw" dir="ltr">Ollama 0.40.26</bdi> و<bdi class="nw" dir="ltr">Qwen3-4B</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. وفي الحزمة أيضًا أشكال جاهزة لـ agents تعمل واحدًا بعد الآخر، أو كلها معًا.</p></div></section>
+
+<section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">التالي في <bdi class="nw" dir="ltr">Microsoft Agent Framework</bdi>:</b> <a href="../trace-and-test/index.html">Trace and test</a>، وكيف ترى ما فعله الـ agent حقًا.</p>
+<p style="margin:0">القياس في 2 يناير 2027 باستخدام <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../several-agents/index.html">الدرس السابق: Handoff</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/a-manager/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>

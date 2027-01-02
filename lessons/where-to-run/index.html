@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where to run it: what do you pay for? | LLMs, animated</title>
+<meta name="claude:search" content="A short lesson on where to run a Microsoft Agent Framework app: on your computer, on Azure Functions, on App Service or as a Foundry hosted agent. It shows what each place asks money for, with prices from Microsoft of 2 January 2027, and who goes on with the work when a server stops. It has a step-by-step animation, a cost calculator, Python code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="Your computer, Azure Functions, App Service or Foundry hosted agents for a Microsoft Agent Framework app: what each one costs, and who goes on when the server stops. An animation, a calculator and two check questions.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/lessons/where-to-run/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/where-to-run/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/where-to-run/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/where-to-run/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="Where to run it: what do you pay for? | LLMs, animated">
+<meta property="og:description" content="Your computer, Azure Functions, App Service or Foundry hosted agents for a Microsoft Agent Framework app: what each one costs, and who goes on when the server stops. An animation, a calculator and two check questions.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/lessons/where-to-run/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/where-to-run.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Microsoft Agent Framework: Run it safely, lesson 11 of 11<a class="lang" href="../../ar/lessons/where-to-run/index.html" lang="ar" hreflang="ar">العربية</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:94%;font-size:17px;line-height:1.45;border-bottom-left-radius:3px}.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+.scene{max-width:1000px;margin:0 auto 18px}.scene h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.ask{background:#24386f;border-radius:10px;padding:9px 16px;margin:0 0 14px;font-size:16px;line-height:1.45;max-width:none}.scene .ask{min-height:64px}
+.tl{position:relative;height:74px;background:#101c42;border:1px solid #33437a;border-radius:10px;overflow:hidden;margin:0 0 6px}.tl i{position:absolute;top:0;bottom:0}.tl .talk{background:#24386f}.tl .paid{background:#3cc878}.tl .wait{background:repeating-linear-gradient(135deg,#f5a524 0 9px,#b97710 9px 18px)}.tl .wk{background:#8db2ff}.ax{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin:0 0 16px}.pl{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;margin:0 0 12px}.pl b{font-size:22px}.pl span{color:var(--mute);font-size:16px}.pl span{display:inline-flex;gap:10px;align-items:baseline}.pl span b{color:#fff;font-size:30px}.scene .key{margin:0}.key .k1{background:#24386f}.key .k2{background:#3cc878}.key .k3{background:#f5a524}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 4.2em;gap:10px 20px;align-items:center;margin:0 0 20px}.sl input{width:100%;height:44px;accent-color:var(--blue)}.sl b{font-size:20px}.bills{display:grid;gap:14px}.bills p{margin:0 0 5px;font-weight:600}.bills span{display:grid;grid-template-columns:minmax(0,1fr) 5.6em;gap:14px;align-items:center}.bills i{display:block;height:26px;background:var(--blue);border-radius:3px}.bills b{font-size:20px}
+.out{border-radius:10px;padding:10px 16px;font-size:15.5px;font-weight:600;line-height:1.45;margin:0;max-width:none;transition:background .3s}.out.good{background:#1c7a46}.out.bad{background:#a33434}.out.wait{background:var(--card);color:var(--mute);font-weight:400}.scene .out{min-height:66px}.wr{color:#ffc9c9;font-size:15px;margin:8px 0 0;min-height:1.5em}
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:start;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}.lab{font-weight:700;margin:0 0 8px}.got h3{font-size:15px;color:var(--mute);font-weight:600;margin:0 0 8px}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}
+@media(max-width:760px){.tl{height:56px}.pl{display:block}.pl>b{display:block}.pl b{font-size:19px}.pl span b{font-size:24px}.sl{grid-template-columns:minmax(0,1fr) 4em;gap:0 14px}.sl label{grid-column:1/-1}.ask{font-size:13.5px;padding:7px 11px;margin-bottom:9px}.out{font-size:13px;padding:7px 11px}.scene .out{min-height:76px}.scene h3{font-size:13.5px;margin-bottom:5px}.wr{font-size:13px;margin-top:5px}}
+</style>
+<header class="stage band"><div class="in">
+<h1>Where to run it: what do you pay for?</h1>
+<p style="font-size:19px;color:#dbe3f8">Your app works on your computer. Next month, a thousand customers write to it. In one place that costs nothing. In another it costs $41, and most of it is for doing nothing. What are you paying for?</p>
+<div class="two"><div><h3>Azure Functions, 1,000 chats</h3><p class="msg good">$0.00, inside the free part</p></div>
+<div><h3>Foundry hosted agents, 1,000 chats</h3><p class="msg bad">$41.00, and $30.75 of it is waiting</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">We did the arithmetic with Microsoft’s prices for Central US, read on 2 January 2027. We had no Azure account, so nothing here was run in Azure. The model is not included.</p>
+</div></header>
+
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">Watch what each place asks money for</h2>
+<div class="scene" id="scene"><div class="pl"><b id="place"></b><span>1,000 such chats in a month<b id="cost" dir="ltr"></b></span></div><div class="tl" id="line"></div><div class="ax"><span>0</span><span>5 min</span><span>10 min</span><span>15 min</span><span>20 min</span></div><ul class="key"><li><i class="k1"></i>The chat</li><li><i class="k2"></i>You pay for this</li><li><i class="k3"></i>Waiting, and you pay too</li></ul></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>Four words to know</h2>
+<dl class="terms">
+<div><dt>Host</dt><dd>The computer that runs your code. In the cloud, somebody else looks after it.</dd></div>
+<div><dt>GB-second</dt><dd>One gigabyte of memory for one second. Azure Functions counts these.</dd></div>
+<div><dt>Idle timeout</dt><dd>How long a server waits after the last message before it stops.</dd></div>
+<div><dt>Hosted agent</dt><dd>Your own code as a container that Foundry runs. LangGraph works there too.</dd></div>
+</dl></div></section>
+
+<section class="band field"><div class="in"><h2>Start at the top, and go down only when you must</h2>
+<table class="grid by"><thead><tr><th></th><th>When</th><th>What you change</th><th>The server, for 1,000 chats</th></tr></thead><tbody>
+<tr><th>1. Your computer</th><td data-l="When">To try things out</td><td data-l="What you change">Nothing. Our <a href="../full-workflow/index.html">Full project</a> starts with <code>docker compose up --build</code></td><td data-l="The server, for 1,000 chats">$0</td></tr>
+<tr><th>2. Azure Functions</th><td data-l="When">The first real users, who wait for the answer</td><td data-l="What you change">Put the workflow in a function</td><td data-l="The server, for 1,000 chats">$0, and a little for storage</td></tr>
+<tr><th>3. Functions, with Durable</th><td data-l="When">Work that nobody waits for, or a yes that comes days later</td><td data-l="What you change">One line, below</td><td data-l="The server, for 1,000 chats">The same, and the durable service</td></tr>
+<tr><th>Or Foundry hosted agents</th><td data-l="When">Chats, and you don’t want to look after servers</td><td data-l="What you change">A few lines, below</td><td data-l="The server, for 1,000 chats">$14 to $41</td></tr>
+</tbody></table>
+<p style="margin:16px 0 0">App Service is a fourth place: one server that is always there, from $13 a month. It pays off when customers write all day. The durable service has a large plan for $500 a month. For the small plan, Microsoft’s two pages give different units, so check it in the calculator. <a href="https://learn.microsoft.com/en-us/agent-framework/hosting/durable-extension">Azure Storage</a> can take its place on Functions.</p></div></section>
+
+<section class="stage band"><div class="in"><h2>Try your own numbers</h2>
+<div class="sl"><label for="chats">Chats in a month</label><input type="range" id="chats" min="0" max="5" step="1" value="2"><b id="chatsv" dir="ltr"></b><label for="sec">Seconds of work for each message</label><input type="range" id="sec" min="2" max="40" step="1" value="10"><b id="secv" dir="ltr"></b><label for="wait">Minutes that Foundry waits</label><input type="range" id="wait" min="2" max="60" step="1" value="15"><b id="waitv" dir="ltr"></b></div>
+<div class="bills" id="bills" role="status"></div>
+<p style="color:var(--mute);font-size:15px;margin:10px 0 0">Each chat has five messages in five minutes. Functions with 2 GB, and one message at a time on each. Foundry with 1 vCPU and 2 GB. One small App Service server may be too small for many chats.</p></div></section>
+
+<section class="band field"><div class="in"><h2>And when the server stops halfway?</h2>
+<p>It happens everywhere: your code crashes, the memory runs out, or you release a new version. The host gives you a new server. It doesn’t know that the money was sent and the email was not. So ask: does anybody notice?</p>
+<table class="grid by"><thead><tr><th></th><th>Who notices</th><th>What goes on</th></tr></thead><tbody>
+<tr><th>Your app waits for the answer</th><td data-l="Who notices">The app. It gets an error</td><td data-l="What goes on">It tries again</td></tr>
+<tr><th>Nobody waits, on Functions or App Service</th><td data-l="Who notices">Nobody</td><td data-l="What goes on"><a href="../durable-workflows/index.html">Durable</a></td></tr>
+<tr><th>Nobody waits, on Foundry</th><td data-l="Who notices">Nobody</td><td data-l="What goes on">Its recovery. It is off until you turn it on</td></tr>
+</tbody></table></div></section>
+
+<section class="band"><div class="in"><h2>The lines that you change</h2>
+<p>The steps of the workflow stay the same. In Foundry, you hand over the function that builds the workflow, and a request must set <code>background</code> and <code>store</code>. After a crash, it goes on from the last saved step, and the step after that can run twice. These names are from <a href="https://pypi.org/project/agent-framework-foundry-hosting-responses/">version 1.0.0rc2</a>. Older examples say <code>resilient_background</code>.</p>
+<pre># Azure Functions, with Durable. This is the line in our Full project
+app = AgentFunctionApp(workflow=workflow)
+
+# Foundry hosted agents, going on after a crash
+def read(request):
+    return WorkflowTurn(input=request.get_input_text())
+
+app = ResponsesWorkflowHostServer(build_workflow, parse_input=read, background_recovery=True)
+app.run()</pre></div></section>
+
+<section class="band field"><div class="in"><h2>Run it yourself</h2>
+<p>This is the arithmetic of this page. It needs only Python. Put in your own numbers and the prices of your region.</p>
+<p><button id="copy">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="py"># What does the server cost each month? Prices: Microsoft's pages for Central US, in dollars, read on 2 January 2027.
+# Not included: the model, storage, and the network. Change the numbers to yours.
+CHATS, MESSAGES, SECONDS = 1000, 5, 10      # chats in a month, messages in a chat, seconds of work for each message
+MINUTES, MEMORY = 5, 2                      # how long a chat lasts, and gigabytes of memory
+
+def functions():                            # Azure Functions, Flex Consumption: you pay while your code works
+    gb_seconds, runs = CHATS * MESSAGES * SECONDS * MEMORY, CHATS * MESSAGES
+    return max(0, gb_seconds - 100_000) * 0.000026 + max(0, runs - 250_000) * 0.40 / 1_000_000
+
+def app_service(month=13.14):               # App Service, plan B1: the same every month. P0v3 is 62.05
+    return month
+
+def foundry(wait):                          # Foundry hosted agents, 1 vCPU: each chat has its own server, and it waits
+    hours = CHATS * (MINUTES + wait) / 60
+    return hours * (0.0994 + MEMORY * 0.0118)
+
+print(f"{CHATS:,} chats in a month")
+print(f"   Azure Functions               ${functions():6.2f}")
+print(f"   App Service, B1               ${app_service():6.2f}")
+print(f"   Foundry, waits 15 minutes     ${foundry(15):6.2f}   of that, waiting: ${foundry(15) - foundry(0):.2f}")
+print(f"   Foundry, waits 2 minutes      ${foundry(2):6.2f}   of that, waiting: ${foundry(2) - foundry(0):.2f}")</pre>
+<h3>What it prints</h3>
+<pre>1,000 chats in a month
+   Azure Functions               $  0.00
+   App Service, B1               $ 13.14
+   Foundry, waits 15 minutes     $ 41.00   of that, waiting: $30.75
+   Foundry, waits 2 minutes      $ 14.35   of that, waiting: $4.10</pre></details>
+<p>Now set <code>CHATS</code> to 10,000. Which place is the cheapest?</p>
+<p>We ran the first step ourselves, in <a href="../full-workflow/index.html">Full project</a>. The lines for Foundry ran on our computer too, with a tiny workflow. What happens in Azure comes from Microsoft’s pages.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: the server is the small bill</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p><b>Count the model first.</b> Every message sends the chat again. The tokens can cost more than any server here.</p>
+<p><b>Shorten the waiting.</b> Foundry lets you choose from 2 minutes to 4 hours. A short time costs less, and the first answer after a break is slower.</p>
+<p><b>Set a budget alert on the first day.</b> A loop that doesn’t stop also runs on the cheapest host.</p></div>
+<div><p><b>Trying again can pay again.</b> Every row in the table above runs a step twice now and then. The function that pays must check first, as in <a href="../approval/index.html">Approval</a>.</p>
+<p><b>Save the chat yourself.</b> A function forgets everything when it ends. Load and save the session, as in <a href="../maf-state/index.html">State</a>.</p>
+<p><b>Don’t start on Foundry Workflows.</b> The visual editor in the portal was to close on 1 December 2026. <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow">Microsoft</a> points to the framework of these lessons.</p></div></div>
+<p class="note">Prices for Central US, read on 2 January 2027: <a href="https://azure.microsoft.com/en-us/pricing/details/functions/">Functions</a> $0.000026 for each GB-second after 100,000 free ones, <a href="https://azure.microsoft.com/en-us/pricing/details/app-service/linux/">App Service</a> B1 $13.14 and P0v3 $62.05 a month, <a href="https://azure.microsoft.com/en-us/pricing/details/foundry-agent-service/">Foundry</a> $0.0994 for each vCPU-hour and $0.0118 for each GB-hour. They change, and other regions differ.</p></div></section>
+
+<section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">This was the last lesson on Microsoft Agent Framework.</b> Next come LangChain and LangGraph. Not ready yet.</p>
+<p style="margin:0">Calculated on 2 January 2027. <a href="../full-workflow/index.html">Previous lesson: Full project</a>. <a href="../../index.html">All lessons</a></p></div></footer>
+<script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>

@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="../../assets/site.css"></head><body>
-<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Microsoft Agent Framework, lesson 7 of 8<a class="lang" href="../../ar/lessons/durable-workflows/index.html" lang="ar" hreflang="ar">العربية</a></span></nav>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Microsoft Agent Framework: Run it safely, lesson 9 of 11<a class="lang" href="../../ar/lessons/durable-workflows/index.html" lang="ar" hreflang="ar">العربية</a></span></nav>
 
 <style>
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
@@ -60,10 +60,16 @@ section .got{display:block}section .got>div{min-height:0}.got>.ln{background:#10
 <div><dt>Idempotent</dt><dd>A step that you can run twice with the same result as once. Marking an order as refunded is idempotent. Sending money is not.</dd></div>
 </dl></div></section>
 
-<section class="band"><div class="in"><h2>Behind the animation</h2>
+<section class="band"><div class="in"><h2>Do you need it? Ask who tries again</h2>
+<table class="grid by"><thead><tr><th></th><th>Who tries again after a crash</th><th>Good for</th></tr></thead><tbody>
+<tr><th>Nothing extra</th><td data-l="Who tries again after a crash">Your app. It waited for the answer and got an error</td><td data-l="Good for">Short chats</td></tr>
+<tr><th>Checkpoints</th><td data-l="Who tries again after a crash">Your own code. It must notice, and start the workflow again</td><td data-l="Good for">Small jobs without an extra service</td></tr>
+<tr><th>A table and a queue</th><td data-l="Who tries again after a crash">A worker that you write</td><td data-l="Good for">Teams that have both already</td></tr>
+<tr><th>Durable</th><td data-l="Who tries again after a crash">The service does it</td><td data-l="Good for">Work that nobody waits for, or that waits for a person</td></tr>
+</tbody></table>
+<p>In every row, a step can run twice. So the function that pays must always check first.</p>
 <ul class="more">
-<li><b>The state lives somewhere else.</b> The durable service is a separate program. It keeps what each finished step returned, and hands out the next one.</li>
-<li><b>A finished step is never repeated.</b> That includes the model’s answer. The new server gets the order number, and doesn’t ask the model again.</li>
+<li><b>A finished step is never repeated.</b> The durable service is a separate program. It keeps what each step returned, and the model’s answer too.</li>
 <li><b>An unfinished step starts from its first line.</b> The service can’t see how far it came. Money sent, or not sent: both look the same from outside.</li>
 </ul></div></section>
 
@@ -159,15 +165,13 @@ The refund step looks first
 <section class="stage band prod" id="in-production"><div class="in"><h2>In production: make every step safe to repeat</h2>
 <p class="who">For readers who already build with language models.</p>
 <div class="cols"><div><p><b>Send a key with each payment.</b> Looking first leaves a small gap when two servers look at the same moment. Many payment companies accept a key, and repeat their first answer instead of paying again. Some <a href="https://docs.stripe.com/api/idempotent_requests">forget the key</a> after a day, so keep your own record of each refund too.</p>
-<p><b>One outside action per step.</b> If a step pays and sends an email, a crash between the two repeats both.</p>
-<p><b>Don’t change the steps under a running workflow.</b> A saved run expects the steps that it started with. Let old runs end on the old version.</p></div>
-<div><p><b>The emulator forgets.</b> Microsoft’s page says that it keeps its state in memory, and isn’t for production. There you need the service in Azure, which costs money.</p>
-<p><b>No extra service? Use checkpoints.</b> The framework can save them in files. But your own code must notice the crash and start the workflow again.</p>
-<p><b>You may not need this.</b> If the work takes two seconds and changes nothing outside, starting again is simpler.</p></div></div>
+<p><b>One outside action per step.</b> If a step pays and sends an email, a crash between the two repeats both.</p></div>
+<div><p><b>Don’t change the steps under a running workflow.</b> A saved run expects the steps that it started with. Let old runs end on the old version.</p>
+<p><b>The emulator forgets.</b> Microsoft’s page says that it keeps its state in memory, and isn’t for production. There you need the service in Azure, which costs money. <a href="../where-to-run/index.html">Where to run it</a> has the prices.</p></div></div>
 <p class="note">Measured on 2 January 2027 with Microsoft Agent Framework 1.29.0, its durabletask package 1.0.0, and the Durable Task Scheduler emulator from December 2026. One of the four steps asks Qwen3-4B through Ollama. Microsoft’s page on the <a href="https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-task-scheduler/durable-task-scheduler">scheduler</a> describes the service.</p></div></section>
 
 <section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
 
-<footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in Microsoft Agent Framework:</b> <a href="../full-workflow/index.html">A full workflow</a>, with everything together.</p>
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in Microsoft Agent Framework:</b> <a href="../full-workflow/index.html">Full project</a>, with everything together.</p>
 <p style="margin:0">Measured on 2 January 2027. <a href="../trace-and-test/index.html">Previous lesson: Trace and test</a>. <a href="../../index.html">All lessons</a></p></div></footer>
 <script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>

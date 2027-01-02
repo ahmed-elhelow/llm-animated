@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="../../assets/site.css"></head><body>
-<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Microsoft Agent Framework, lesson 6 of 8<a class="lang" href="../../ar/lessons/trace-and-test/index.html" lang="ar" hreflang="ar">العربية</a></span></nav>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Microsoft Agent Framework: Run it safely, lesson 8 of 11<a class="lang" href="../../ar/lessons/trace-and-test/index.html" lang="ar" hreflang="ar">العربية</a></span></nav>
 
 <style>
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
@@ -64,8 +64,8 @@ section .got{display:block}section .got>div{min-height:0;background:transparent;
 
 <section class="band"><div class="in"><h2>Behind the animation</h2>
 <ul class="more">
-<li><b>The framework writes the trace for you.</b> It records each call to the model and to a tool. You only choose where it goes.</li>
-<li><b>A tool can add its own fields.</b> Two are enough here: the order number, and whether it was already refunded. No name, and no email.</li>
+<li><b>The trace only writes down.</b> You switch it on once, in the file that starts your app: <code>main.py</code>. A tool can add fields, like the order number. It stops nothing.</li>
+<li><b>The test runs before a release.</b> It is a file of its own, <code>test_shop.py</code>. It never runs while a customer waits. What stops a second refund is the check inside the tool, in <code>tools.py</code>.</li>
 <li><b>The ready-made checks forgive extra calls.</b> They ask: was every expected tool called? A refund that nobody expected doesn’t make them fail.</li>
 </ul></div></section>
 
@@ -171,12 +171,12 @@ The checks:
 <p><b>Keep sensitive data for development.</b> With it on, a single trace held our customer’s email nine times. Microsoft’s page gives the same advice.</p>
 <p><b>Say what must not happen.</b> For every test, list the calls that are right, and fail on any other call that moves money.</p></div>
 <div><p><b>Turn each bad run into a test.</b> Keep its message and the right calls, and run it after every change, as in <a href="../testing-agents/index.html">Testing agents</a>.</p>
-<p><b>A check finds the mistake afterwards.</b> The money is gone by then. The refund function should still refuse, as in <a href="../approval/index.html">Approval</a>.</p>
+<p><b>Let the tool refuse.</b> A check finds the mistake when the money is gone. <a href="../approval/index.html">Approval</a> shows the function that refuses.</p>
 <p><b>Compare with the real records.</b> Count the refunds for each order in your database. The trace shows only what this agent did.</p></div></div>
 <p class="note">Measured on 2 January 2027 with Microsoft Agent Framework 1.29.0, OpenTelemetry 1.46.2, Ollama 0.40.26 and Qwen3-4B, 4-bit version, at temperature 0. Microsoft’s pages on <a href="https://learn.microsoft.com/en-us/agent-framework/agents/observability">traces</a> and <a href="https://learn.microsoft.com/en-us/agent-framework/agents/evaluation">checks</a> list the settings.</p></div></section>
 
 <section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
 
 <footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in Microsoft Agent Framework:</b> <a href="../durable-workflows/index.html">Durable workflows</a>, and what happens when the server stops halfway.</p>
-<p style="margin:0">Measured on 2 January 2027 with <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../several-agents/index.html">Previous lesson: Several agents</a>. <a href="../../index.html">All lessons</a></p></div></footer>
+<p style="margin:0">Measured on 2 January 2027 with <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../a-manager/index.html">Previous lesson: A manager</a>. <a href="../../index.html">All lessons</a></p></div></footer>
 <script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>

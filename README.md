@@ -28,11 +28,14 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | [First agent](lessons/first-agent/) | What does a framework do for you, and what is still your job? | Ready |
 | [Sessions](lessons/sessions/) | How does it remember the chat? | Ready |
 | [Approval](lessons/approval/) | How does a tool wait for a person? | Ready |
-| [Workflows](lessons/workflows/) | When should your code choose the steps? | Ready |
-| [Several agents](lessons/several-agents/) | How does one agent hand the work to another? | Ready |
+| [Edges](lessons/workflows/) | Your code picks the next step. When is that better? | Ready |
+| [State](lessons/maf-state/) | What does the next step know, and who told it? | Ready |
+| [Handoff](lessons/several-agents/) | The agent picks who goes on. What does the next one know? | Ready |
+| [A manager](lessons/a-manager/) | A manager picks who works next. Who answers the customer? | Ready |
 | [Trace and test](lessons/trace-and-test/) | How do you record every step and check it? | Ready |
 | [Durable workflows](lessons/durable-workflows/) | The server stops halfway. What happens to the work? | Ready |
-| [A full workflow](lessons/full-workflow/) | How do all these parts work together? | Ready |
+| [Full project](lessons/full-workflow/) | Everything together, in one app that you can run | Ready |
+| [Where to run it](lessons/where-to-run/) | Your computer, Azure or Foundry: what does each one cost? | Ready |
 | Agent or graph | When is a ready agent enough, and when do you draw the steps? | Planned |
 | State | What does each step see, and what can it change? | Planned |
 | Checkpoints | How does it remember the chat, and go on after a stop? | Planned |
@@ -47,7 +50,7 @@ Short animated lessons on how language models work. Each lesson takes one idea a
 | How long to train | When does it start memorizing the examples? | Planned |
 | Before and after | What got better, and what got worse? | Planned |
 
-The first four are the Foundations track, the next seven are the RAG track, and the eight after them are the Agents track. The next eight use Microsoft Agent Framework. All of these are ready. The LangChain and LangGraph track (seven) and the Fine-tuning track (six) are planned. Both lists may change.
+The first four are the Foundations track, the next seven are the RAG track, and the eight after them are the Agents track. These 19 are ready. The next eleven use Microsoft Agent Framework, in three groups: one agent, connect the steps, and run it safely. These are ready too. The LangChain and LangGraph track (seven) and the Fine-tuning track (six) are planned. Both lists may change.
 
 ## Run it locally
 
@@ -62,7 +65,7 @@ python3 -m http.server 8000
 
 - `index.html`: the home page and the list of lessons
 - `lessons/<name>/`: one folder per lesson, with its page, its script and its Python example. The RAG and Agents lessons have the same example in [LangChain](https://github.com/langchain-ai/langchain) (MIT) too, in the file that ends with `_langchain.py`
-- `ar/lessons/<name>/`: the Arabic version of a lesson: its page and its words. It uses the same script as the English one. All 27 lessons and the home page have one
+- `ar/lessons/<name>/`: the Arabic version of a lesson: its page and its words. It uses the same script as the English one. All 29 lessons and the home page have one
 - `assets/`: the shared look, the animation player and the in-browser tokenizer
 
 ## Credits

@@ -32,7 +32,7 @@
 <header class="stage band"><div class="in hero"><div>
 <h1>How language models work, one animation at a time</h1>
 <p style="font-size:19px;color:#dbe3f8">Each lesson takes one idea and explains it from zero: the problem, an animation you can step through, code to run, and two questions to check yourself. You only need a little Python. The results come from real runs, with their limits next to them.</p>
-<p style="color:#dbe3f8">Already build these systems? Start with <a style="color:#fff" href="lessons/filtered-search/index.html">Filtered search</a>, <a style="color:#fff" href="lessons/trace/index.html">Trace a wrong answer</a>, <a style="color:#fff" href="lessons/workflows/index.html">Workflows</a>, <a style="color:#fff" href="lessons/several-agents/index.html">Several agents</a> or <a style="color:#fff" href="lessons/durable-workflows/index.html">Durable workflows</a>.</p>
+<p style="color:#dbe3f8">Already build these systems? Start with <a style="color:#fff" href="lessons/filtered-search/index.html">Filtered search</a>, <a style="color:#fff" href="lessons/trace/index.html">Trace a wrong answer</a>, <a style="color:#fff" href="lessons/workflows/index.html">Edges</a>, <a style="color:#fff" href="lessons/several-agents/index.html">Handoff</a> or <a style="color:#fff" href="lessons/durable-workflows/index.html">Durable workflows</a>.</p>
 <a class="go" href="lessons/tokens/index.html">Start with tokens</a><a class="go alt" href="#rag">Go to RAG</a></div>
 <div class="flow" role="img" aria-label="The question Where is my order is cut into five tokens, and each token becomes a number">
 <span>What you type</span><div class="s">Where is my order?</div>
@@ -40,7 +40,7 @@
 <span>What the model gets</span><div class="n" id="n" style="margin:0"><b style="--i:0">11977</b><b style="--i:1">382</b><b style="--i:2">922</b><b style="--i:3">2569</b><b style="--i:4">30</b></div></div></div></header>
 
 <style>.tr{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:14px 48px;padding:34px 0;border-top:1px solid var(--line)}.tr:first-child{border:0;padding-top:0}.tr>div>p{color:var(--soft);font-size:16px}.tr>div>p.cd{font-size:15px;margin-top:10px}.cd b{color:var(--ink);font-weight:600}
-.ls{list-style:none;margin:0;padding:0}.ls li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}.ls li:first-child{padding-top:0}.ls li:last-child{border:0}
+.gr{font-size:16px;color:var(--soft);margin:26px 0 10px}.gr:first-child{margin-top:0}.ls{list-style:none;margin:0;padding:0}.ls li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}.ls li:first-child{padding-top:0}.ls li:last-child{border:0}
 .ls b{font-size:19px;display:block}.ls span{color:var(--soft)}.ls em{font-style:normal;font-size:15px;color:var(--soft)}.ls a{font-size:19px;font-weight:700}.go.alt{background:none;color:#fff!important;box-shadow:inset 0 0 0 1px #5a6a9c;margin-left:8px}@media(max-width:380px){.go.alt{margin-left:0}}
 @media(max-width:640px){.tr{grid-template-columns:1fr}}</style>
 <main class="band"><div class="in" id="tracks">
@@ -66,15 +66,18 @@
   <li class="on"><div><a href="lessons/human-approval/index.html">Human approval</a><span style="display:block">Which actions should wait for a person?</span></div><em>5 min</em></li>
   <li class="on"><div><a href="lessons/prompt-injection/index.html">Prompt injection</a><span style="display:block">What if a document gives the agent orders?</span></div><em>5 min</em></li>
   <li class="on"><div><a href="lessons/testing-agents/index.html">Testing agents</a><span style="display:block">The result is wrong. Which step went wrong?</span></div><em>5 min</em></li></ol></section>
-<section class="tr" id="agent-framework"><div><h2>Microsoft Agent Framework</h2><p>The Agents lamp shop, built with a ready framework. The last two lessons need Docker.</p><p class="cd">Code: <b>Python, Microsoft Agent Framework</b></p></div><ol class="ls">
+<section class="tr" id="agent-framework"><div><h2>Microsoft Agent Framework</h2><p>The Agents lamp shop, built with a ready framework. Durable workflows and Full project need Docker.</p><p class="cd">Code: <b>Python, Microsoft Agent Framework</b></p></div><div><h3 class="gr">One agent</h3><ol class="ls">
   <li class="on"><div><a href="lessons/first-agent/index.html">First agent</a><span style="display:block">What does a framework do for you, and what is still your job?</span></div><em>5 min</em></li>
   <li class="on"><div><a href="lessons/sessions/index.html">Sessions</a><span style="display:block">How does it remember the chat?</span></div><em>5 min</em></li>
-  <li class="on"><div><a href="lessons/approval/index.html">Approval</a><span style="display:block">How does a tool wait for a person?</span></div><em>5 min</em></li>
-  <li class="on"><div><a href="lessons/workflows/index.html">Workflows</a><span style="display:block">When should your code choose the steps?</span></div><em>5 min</em></li>
-  <li class="on"><div><a href="lessons/several-agents/index.html">Several agents</a><span style="display:block">How does one agent hand the work to another?</span></div><em>5 min</em></li>
+  <li class="on"><div><a href="lessons/approval/index.html">Approval</a><span style="display:block">How does a tool wait for a person?</span></div><em>5 min</em></li></ol><h3 class="gr">Connect the steps</h3><ol class="ls">
+  <li class="on"><div><a href="lessons/workflows/index.html">Edges</a><span style="display:block">Your code picks the next step. When is that better?</span></div><em>5 min</em></li>
+  <li class="on"><div><a href="lessons/maf-state/index.html">State</a><span style="display:block">What does the next step know, and who told it?</span></div><em>5 min</em></li>
+  <li class="on"><div><a href="lessons/several-agents/index.html">Handoff</a><span style="display:block">The agent picks who goes on. What does the next one know?</span></div><em>5 min</em></li>
+  <li class="on"><div><a href="lessons/a-manager/index.html">A manager</a><span style="display:block">A manager picks who works next. Who answers the customer?</span></div><em>5 min</em></li></ol><h3 class="gr">Run it safely</h3><ol class="ls">
   <li class="on"><div><a href="lessons/trace-and-test/index.html">Trace and test</a><span style="display:block">How do you record every step and check it?</span></div><em>5 min</em></li>
   <li class="on"><div><a href="lessons/durable-workflows/index.html">Durable workflows</a><span style="display:block">The server stops halfway. What happens to the work?</span></div><em>5 min</em></li>
-  <li class="on"><div><a href="lessons/full-workflow/index.html">A full workflow</a><span style="display:block">How do all these parts work together?</span></div><em>5 min</em></li></ol></section>
+  <li class="on"><div><a href="lessons/full-workflow/index.html">Full project</a><span style="display:block">Everything together, in one app that you can run</span></div><em>5 min</em></li>
+  <li class="on"><div><a href="lessons/where-to-run/index.html">Where to run it</a><span style="display:block">Your computer, Azure or Foundry: what does each one cost?</span></div><em>5 min</em></li></ol></div></section>
 <section class="tr" id="langgraph"><div><h2>LangChain and LangGraph</h2><p>The same lamp shop again, with two popular tools for agents.</p><p class="cd">Code: <b>Python, LangChain, LangGraph</b></p></div><ol class="ls">
   <li><div><b>Agent or graph</b><span style="display:block">When is a ready agent enough, and when do you draw the steps?</span></div><em>Planned</em></li>
   <li><div><b>State</b><span style="display:block">What does each step see, and what can it change?</span></div><em>Planned</em></li>

@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="../../../assets/site.css"></head><body>
-<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span><bdi>Microsoft Agent Framework</bdi>، الدرس 6 من 8<a class="lang" href="../../../lessons/trace-and-test/index.html" lang="en" hreflang="en">English</a></span></nav>
+<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span><bdi>Microsoft Agent Framework</bdi>: شغّله بأمان، الدرس 8 من 11<a class="lang" href="../../../lessons/trace-and-test/index.html" lang="en" hreflang="en">English</a></span></nav>
 
 <style>
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
@@ -65,8 +65,8 @@ section .got{display:block}section .got>div{min-height:0;background:transparent;
 
 <section class="band"><div class="in"><h2>ما وراء الرسم</h2>
 <ul class="more">
-<li><b>يكتب الـ framework الـ trace نيابة عنك.</b> يسجل كل استدعاء للنموذج ولأي أداة. وعليك فقط أن تختار أين يُحفظ.</li>
-<li><b>تستطيع الأداة أن تضيف حقولها.</b> يكفي هنا حقلان: رقم الطلبية، وهل رُد مالها من قبل. بلا اسم، وبلا بريد إلكتروني.</li>
+<li><b>الـ trace يكتب فقط.</b> تشغّله مرة واحدة، في الملف الذي يبدأ تطبيقك: <code>main.py</code>. وتستطيع الأداة أن تضيف حقولًا، مثل رقم الطلبية. لكنه لا يمنع شيئًا.</li>
+<li><b>الاختبار يعمل قبل الإصدار.</b> هو ملف مستقل، <code>test_shop.py</code>. ولا يعمل أبدًا بينما ينتظر عميل. أما ما يمنع رد المال مرة ثانية فهو الفحص داخل الأداة، في <code>tools.py</code>.</li>
 <li><b>الفحوص الجاهزة تتسامح مع الاستدعاءات الزائدة.</b> تسأل: هل استُدعيت كل أداة متوقعة؟ ورد مال لم يتوقعه أحد لا يجعلها تفشل.</li>
 </ul></div></section>
 
@@ -172,12 +172,12 @@ The checks:
 <p><b>اترك الـ sensitive data لمرحلة التطوير.</b> عند تفعيلها، احتوى trace واحد على بريد العميل تسع مرات. وتنصح صفحة Microsoft بالشيء نفسه.</p>
 <p><b>حدد ما يجب ألا يحدث.</b> في كل اختبار، اكتب الاستدعاءات الصحيحة، وأفشل الاختبار عند أي استدعاء آخر يحرّك المال.</p></div>
 <div><p><b>حوّل كل خطأ إلى اختبار.</b> احفظ رسالته والاستدعاءات الصحيحة، وشغّله بعد كل تغيير، كما في درس <a href="../testing-agents/index.html">Testing agents</a>.</p>
-<p><b>الفحص يجد الخطأ بعد وقوعه.</b> يكون المال قد خرج. لذلك يجب أن ترفض دالة رد المال نفسها، كما في درس <a href="../approval/index.html">Approval</a>.</p>
+<p><b>اجعل الأداة ترفض.</b> يجد الفحص الخطأ بعد أن يكون المال قد خرج. يعرض درس <a href="../approval/index.html">Approval</a> الدالة التي ترفض.</p>
 <p><b>قارن بالسجلات الحقيقية.</b> عُدّ مرات رد المال لكل طلبية في قاعدة بياناتك. فالـ trace لا يُظهر إلا ما فعله هذا الـ agent.</p></div></div>
 <p class="note">القياس في 2 يناير 2027 باستخدام <bdi dir="ltr">Microsoft Agent Framework 1.29.0</bdi> و<bdi class="nw" dir="ltr">OpenTelemetry 1.46.2</bdi> و<bdi class="nw" dir="ltr">Ollama 0.40.26</bdi> و<bdi class="nw" dir="ltr">Qwen3-4B</bdi>، نسخة <bdi class="nw" dir="ltr">4-bit</bdi>، عند <bdi class="nw" dir="ltr">temperature 0</bdi>. الإعدادات في صفحتي Microsoft عن <a href="https://learn.microsoft.com/en-us/agent-framework/agents/observability">الـ traces</a> وعن <a href="https://learn.microsoft.com/en-us/agent-framework/agents/evaluation">الفحوص</a>.</p></div></section>
 
 <section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
 
 <footer class="band"><div class="in"><p><b style="color:var(--ink)">التالي في <bdi class="nw" dir="ltr">Microsoft Agent Framework</bdi>:</b> <a href="../durable-workflows/index.html">Durable workflows</a>، وماذا يحدث عندما يتوقف الخادم في المنتصف.</p>
-<p style="margin:0">القياس في 2 يناير 2027 باستخدام <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../several-agents/index.html">الدرس السابق: Several agents</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<p style="margin:0">القياس في 2 يناير 2027 باستخدام <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../a-manager/index.html">الدرس السابق: A manager</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
 <script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/trace-and-test/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>

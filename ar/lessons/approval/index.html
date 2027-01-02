@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="../../../assets/site.css"></head><body>
-<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span><bdi>Microsoft Agent Framework</bdi>، الدرس 3 من 8<a class="lang" href="../../../lessons/approval/index.html" lang="en" hreflang="en">English</a></span></nav>
+<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span><bdi>Microsoft Agent Framework</bdi>: <bdi>Agent</bdi> واحد، الدرس 3 من 11<a class="lang" href="../../../lessons/approval/index.html" lang="en" hreflang="en">English</a></span></nav>
 
 <style>
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
@@ -62,9 +62,9 @@
 
 <section class="band"><div class="in"><h2>ما وراء الرسم</h2>
 <ul class="more">
-<li><b>البوابة سطر واحد.</b> في درس <a href="../human-approval/index.html">Human approval</a> كتبناها بأنفسنا. وهي هنا <code>@tool(approval_mode="always_require")</code>.</li>
+<li><b>البوابة سطر واحد، على الأدوات التي تختارها.</b> <code>@tool(approval_mode="always_require")</code> على أداة رد المال. أما البحث عن طلبية فلا يحتاج إلى أحد.</li>
 <li><b>الـ framework يحميك فعلًا، داخل session واحدة.</b> إذا ضغطت مرتين في الـ session نفسها، تُهمل الموافقة الثانية. لكن تطبيقات الويب تحمّل الـ session المحفوظة مع كل ضغطة، وفي كل نسخة ما زال الطلب ينتظر.</li>
-<li><b>يبقى بعد إعادة التشغيل.</b> يُحفظ الطلب مع الـ <a href="../sessions/index.html">session</a>. ويستطيع المدير أن يجيب بعد إغلاق البرنامج وفتحه من جديد.</li>
+<li><b>الـ framework لا يخبر أحدًا.</b> يتوقف ويعطي تطبيقك الطلب. وتطبيقك هو الذي يعرضه على المدير، ويحفظه مع الـ <a href="../sessions/index.html">session</a>. ويمكن أن تأتي الموافقة بعد إعادة التشغيل.</li>
 </ul></div></section>
 
 <style>
@@ -150,6 +150,6 @@ Click 2: The refund for order 48213 has already been processed. | paid: ['48213'
 
 <section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
 
-<footer class="band"><div class="in"><p><b style="color:var(--ink)">التالي في <bdi class="nw" dir="ltr">Microsoft Agent Framework</bdi>:</b> <a href="../workflows/index.html">Workflows</a>، ومتى يجب أن يختار الكود الخطوات.</p>
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">التالي في <bdi class="nw" dir="ltr">Microsoft Agent Framework</bdi>:</b> <a href="../workflows/index.html">Edges</a>، وفيه يختار الكود الخطوة التالية.</p>
 <p style="margin:0">القياس في 1 يناير 2027 باستخدام <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../sessions/index.html">الدرس السابق: Sessions</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
 <script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/approval/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>

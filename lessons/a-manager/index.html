@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A manager: who answers the customer? | LLMs, animated</title>
+<meta name="claude:search" content="A short lesson on managers in Microsoft Agent Framework: group chat with a function or a model as the manager, and Magentic. By default only the last words of the manager come out, and a function has none, so the customer can read a fixed sentence of the framework. It has a step-by-step animation, a tool with six cases, a test with real runs, Python code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="In a group chat in Microsoft Agent Framework, a manager picks which agent works next. Whose words does the customer read? An animation, real runs, Python code and two check questions.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/lessons/a-manager/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/a-manager/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/a-manager/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/a-manager/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="A manager: who answers the customer? | LLMs, animated">
+<meta property="og:description" content="In a group chat in Microsoft Agent Framework, a manager picks which agent works next. Whose words does the customer read? An animation, real runs, Python code and two check questions.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/lessons/a-manager/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/a-manager.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Microsoft Agent Framework: Connect the steps, lesson 7 of 11<a class="lang" href="../../ar/lessons/a-manager/index.html" lang="ar" hreflang="ar">العربية</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:94%;font-size:17px;line-height:1.45;border-bottom-left-radius:3px}.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+.scene{max-width:1000px;margin:0 auto 18px}.scene h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.ask{background:#24386f;border-radius:10px;padding:9px 16px;margin:0 0 14px;font-size:16px;line-height:1.45;max-width:none}.scene .ask{min-height:64px}
+.tm{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 36px;margin:0 0 16px}.cd4{background:#101c42;border:1.5px solid #33437a;border-radius:12px;padding:11px 15px;min-height:92px}.cd4.boss{grid-column:1/-1;justify-self:center;width:min(100%,400px);min-height:0;text-align:center}.cd4.off{opacity:.45}.cd4.now{border-color:#ffc14d}.cd4 h3{color:#fff!important;font-size:16px!important;margin:0 0 4px!important}.cd4 p{margin:0!important;font-size:15px;line-height:1.4;color:#dbe3f8}
+.out{border-radius:10px;padding:10px 16px;font-size:15.5px;font-weight:600;line-height:1.45;margin:0;max-width:none;transition:background .3s}.out.good{background:#1c7a46}.out.bad{background:#a33434}.out.wait{background:var(--card);color:var(--mute);font-weight:400}.scene .out{min-height:66px}.wr{color:#ffc9c9;font-size:15px;margin:8px 0 0;min-height:1.5em}
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:start;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}.lab{font-weight:700;margin:0 0 8px}.got h3{font-size:15px;color:var(--mute);font-weight:600;margin:0 0 8px}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}
+@media(max-width:760px){.tm{gap:20px 10px;margin-bottom:9px}.cd4{padding:7px 10px;min-height:112px}.cd4 h3{font-size:14px!important}.cd4 p{font-size:13px}.ask{font-size:13.5px;padding:7px 11px;margin-bottom:9px}.out{font-size:13px;padding:7px 11px}.scene .out{min-height:76px}.scene h3{font-size:13.5px;margin-bottom:5px}.wr{font-size:13px;margin-top:5px}}
+</style>
+<header class="stage band"><div class="in">
+<h1>A manager: who answers the customer?</h1>
+<p style="font-size:19px;color:#dbe3f8">Two agents give a customer her money back. A manager picks who works next, and it all goes well. Then the customer reads: “The group chat has reached the maximum number of rounds.” What went wrong?</p>
+<div class="two"><div><h3>What came out</h3><p class="msg bad" dir="ltr" lang="en">The group chat has reached the maximum number of rounds.</p></div>
+<div><h3>What the refunds agent had written</h3><p class="msg good" dir="ltr" lang="en">The refund of $45 for order 48213 will arrive in 5 days.</p></div></div>
+<p class="io"><span>Gets the customer’s message<b>The manager</b></span><span>Answers the customer<b>The manager too, unless you choose somebody else</b></span></p>
+<p style="margin:0;color:var(--mute);font-size:15px">Real runs of Qwen3-4B, a small open model, at temperature 0. We made up the shop and its orders. No real money moved.</p>
+</div></header>
+
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">Watch whose words come out</h2>
+<div class="scene" id="scene"><p class="ask" id="ask" dir="ltr" lang="en"></p><div class="tm" id="team"></div><h3>What the customer reads<span class="from" id="from"></span></h3><p class="out" id="reads"></p><p class="wr" id="why"></p></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>Four words to know</h2>
+<dl class="terms">
+<div><dt>Manager</dt><dd>The one who picks who works next, after every step. It can be a function or a model.</dd></div>
+<div><dt>Group chat</dt><dd>A team with a manager. Everybody reads what the others said, and the customer reads only what comes out.</dd></div>
+<div><dt>Magentic</dt><dd>A group chat whose manager writes a plan first, follows it, and changes it when the work gets stuck.</dd></div>
+<div><dt>output_from</dt><dd>The list of agents whose words should come out too.</dd></div>
+</dl></div></section>
+
+<section class="band field"><div class="in"><h2>Three kinds of manager</h2>
+<table class="grid by"><thead><tr><th></th><th>Understands the chat</th><th>Has a plan</th><th>Its last words</th></tr></thead><tbody>
+<tr><th>A function</th><td data-l="Understands the chat">No</td><td data-l="Has a plan">No</td><td data-l="Its last words">A fixed sentence</td></tr>
+<tr><th>A model</th><td data-l="Understands the chat">Yes</td><td data-l="Has a plan">No</td><td data-l="Its last words">A short message of its own</td></tr>
+<tr><th>Magentic</th><td data-l="Understands the chat">Yes</td><td data-l="Has a plan">Yes</td><td data-l="Its last words">An answer from everybody’s work</td></tr>
+</tbody></table>
+<p style="margin:16px 0 0">If you know LangGraph, this is a supervisor: a step that picks, with conditional edges to all the others, and edges back.</p></div></section>
+
+<section class="stage band"><div class="in"><h2>Choose a manager, and whose words you show</h2>
+<p class="lab">The manager</p><div class="pick2" id="vs" role="group" aria-label="The manager"></div>
+<p class="lab">The customer reads</p><div class="pick2" id="ms" role="group" aria-label="The customer reads"></div>
+<div class="got"><div class="tm" id="rteam"></div><h3>What the customer reads<span class="from" id="rfrom"></span></h3><p class="out" id="ra" role="status"></p><p class="wr" id="rwhy"></p></div>
+<p style="color:var(--mute);font-size:15px;margin:10px 0 0">One real run for each manager, from Qwen3-4B at temperature 0, saved ahead of time.</p></div></section>
+
+<section class="band field"><div class="in why"><div><h2>The function knew the order of the steps. The model didn’t</h2>
+<p>Ten customers asked for their money back. A good answer has the order number, the amount, and the days until it arrives.</p>
+<p>With a function as the manager, the refunds agent wrote a good answer 9 of 10 times. The function’s own last words were the fixed sentence, every time.</p>
+<p>With a model as the manager, one of ten customers got the money. For the other nine, the manager picked the refunds agent before anybody had looked up the order. That agent tried a number that it had made up. The manager picked it again, six times, until our limit.</p>
+<p>Magentic found the right order of steps, and paid once. But it never noticed that it was done. In its only run it stopped at our limit, after 16 calls to the model and about 12 minutes.</p>
+<p style="color:var(--soft);font-size:15px">A small test: one small model, and a job with two fixed steps. We ran Magentic only once, because it is slow here. A larger model should manage better. It would still ask the model more often than two edges do.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">Good answers, out of 10</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>Odd behaviour this explains</h2><ul class="more">
+<li><b>It says “refunded”, and no money moved.</b> In a group chat, the last message comes from another agent. Our small model went on with it, promised some customers $120, and called no tool: 0 of 10 refunds were sent. With <code class="nw">ensure_trailing_user_turn</code>, nine were.</li>
+<li><b>The manager changes the answer.</b> A model writes its last words anew. In our example the order number got lost on the way.</li>
+<li><b>An agent doesn’t know what another one found.</b> Only the words travel, as in a <a href="../several-agents/index.html">handoff</a>. What the tools returned stays behind, unless somebody says it.</li>
+</ul></div></section>
+
+<section class="band field"><div class="in"><h2>Run it yourself</h2>
+<p>This runs the same two agents with a function and with a model as the manager, and prints everything that comes out. You need Python 3.11 or newer and <a href="https://ollama.com/download">Ollama</a>, as in <a href="../first-agent/index.html">First agent</a>. It needs no API key and no GPU.</p>
+<pre>pip install agent-framework-core==1.29.0 agent-framework-openai==1.19.1 agent-framework-orchestrations==1.4.2
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="py">import asyncio
+from agent_framework import Agent, AgentExecutor, tool
+from agent_framework.openai import OpenAIChatCompletionClient
+from agent_framework.orchestrations import GroupChatBuilder
+
+client = OpenAIChatCompletionClient(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", base_url="http://localhost:11434/v1", api_key="none")
+
+@tool
+def find_order(email: str) -&gt; str:
+    """Find a customer's order by their email address."""
+    return "Order 48213: one desk lamp, delivered 3 days ago."
+@tool
+def refund(order_id: str) -&gt; str:
+    """Send the money for an order back to the customer."""
+    print("   money sent for order", order_id); return "45 dollars are on the way. They arrive in 5 days."
+
+def agent(name, description, instructions, tools=None):
+    return Agent(client, "You work for a lamp shop. " + instructions, name=name, description=description, tools=tools,
+                 require_per_service_call_history_persistence=True, default_options={"temperature": 0, "reasoning_effort": "none"})
+
+def team():
+    orders = agent("orders", "Finds the customer's order.", "Use find_order with the customer's email. Then say the order number and the lamp in one short sentence.", [find_order])
+    refunds = agent("refunds", "Sends the money back. Needs the order number.", "Use refund with the order number from the conversation. Then tell the customer the order number, the amount and when it arrives, in one short sentence.", [refund])
+    # Without this option, the small model goes on with the other agent's words, and calls no tool
+    return [AgentExecutor(a, id=a.name, ensure_trailing_user_turn=True) for a in (orders, refunds)]
+
+def take_turns(state):                            # a manager can be a plain function: first orders, then refunds
+    return ["orders", "refunds"][state.current_round]
+
+async def show(title, **manager):
+    people = team(); message = "My lamp arrived broken. Please give me my money back. My email is sara@example.com."
+    print(title); result = await GroupChatBuilder(participants=people, output_from=[people[1]], **manager).build().run(message)
+    for o in result.get_outputs(): print(f"   {o.messages[-1].author_name or 'manager'}: {o.text.strip()}")
+
+async def main():
+    await show("A function picks", selection_func=take_turns, max_rounds=2)
+    boss = agent("manager", "Leads the team.", "You lead a small team. Pick who works next. When the customer's request is done, finish with a final message to the customer.")
+    await show("A model picks", orchestrator_agent=boss, max_rounds=6)
+
+asyncio.run(main())</pre>
+<h3>What it prints</h3>
+<pre>A function picks
+   money sent for order 48213
+   refunds: The refund of $45 for order 48213 will arrive in 5 days.
+   group_chat_orchestrator: The group chat has reached the maximum number of rounds.
+A model picks
+   money sent for order order12345
+   refunds: The refund of $45 for your order is on the way and will arrive in 5 days.
+   refunds: 
+   refunds: 
+   refunds: 
+   refunds: 
+   refunds: 
+   manager: The group chat has reached the maximum number of rounds.</pre></details>
+<p>Now remove <code class="nw">output_from=[people[1]],</code> from the code. What is left?</p>
+<p>To repeat the whole test, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/a-manager/manager_test.py">manager_test.py</a> from the lesson’s folder. It takes about 35 minutes on 2 CPU cores, and much longer with Magentic.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: you may not need a manager</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p><b>Can you list the steps? Use edges.</b> A refund has two, always in the same order. <a href="../workflows/index.html">Edges</a> keep that order, and ask nobody.</p>
+<p><b>Does a specialist take over? Use a handoff.</b> Then the agent that knows the chat picks the next one.</p>
+<p><b>Use a manager when nobody knows the steps.</b> An open search is one example: read, compare, search again.</p></div>
+<div><p><b>Choose what the customer reads.</b> Set <code>output_from</code>, and let your code take the message by its author. Never send on everything that comes out.</p>
+<p><b>Set a limit, and test it.</b> When the rounds run out, a fixed sentence comes out, also with a model as the manager.</p>
+<p><b>Let the function that pays check.</b> In the example above, the model as the manager sent money for an order number that nobody has. See <a href="../approval/index.html">Approval</a>.</p></div></div>
+<p class="note">Measured on 2 January 2027 with Microsoft Agent Framework 1.29.0, its orchestrations package 1.4.2, Ollama 0.40.26 and Qwen3-4B, 4-bit version, at temperature 0. The package also has ready builders for agents that work one after another, or all at once.</p></div></section>
+
+<section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in Microsoft Agent Framework:</b> <a href="../trace-and-test/index.html">Trace and test</a>, and how to see what an agent really did.</p>
+<p style="margin:0">Measured on 2 January 2027 with <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../several-agents/index.html">Previous lesson: Handoff</a>. <a href="../../index.html">All lessons</a></p></div></footer>
+<script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>

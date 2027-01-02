@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>State: what the next step knows | LLMs, animated</title>
+<meta name="claude:search" content="A short lesson on state in Microsoft Agent Framework workflows: what travels from one step to the next when plain code stands between two agents, how shared state works, and how a workflow keeps the chat between messages with a saved session. It has a step-by-step animation, a tool with nine cases, a test with 10 customers for each version, Python code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="A code step stands between two agents in Microsoft Agent Framework. What does the second one still know? An animation, real runs, Python code and two check questions.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/lessons/maf-state/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/maf-state/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/maf-state/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/maf-state/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="State: what the next step knows | LLMs, animated">
+<meta property="og:description" content="A code step stands between two agents in Microsoft Agent Framework. What does the second one still know? An animation, real runs, Python code and two check questions.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/lessons/maf-state/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/maf-state.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html">LLMs, animated <span class="by">by Ahmed Elhelow</span></a><span>Microsoft Agent Framework: Connect the steps, lesson 5 of 11<a class="lang" href="../../ar/lessons/maf-state/index.html" lang="ar" hreflang="ar">العربية</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:94%;font-size:17px;line-height:1.45;border-bottom-left-radius:3px}.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+.scene{max-width:1000px;margin:0 auto 18px}.scene h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.ask{background:#24386f;border-radius:10px;padding:9px 16px;margin:0 0 14px;font-size:16px;line-height:1.45;max-width:none}.scene .ask{min-height:64px}
+.cds{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin:0 0 16px}.cd3{background:#101c42;border:1px solid #33437a;border-radius:12px;padding:12px 15px}.cd3.off{opacity:.45}.cd3 h3{color:#fff!important;font-size:16px!important;margin:0 0 8px!important}.cd3 ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.cd3 p{margin:9px 0 0!important;font-size:14px!important;line-height:1.35!important;color:var(--mute);min-height:2.7em}
+.cd3 li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px;border-radius:7px;padding:5px 10px;font-size:14.5px;line-height:1.35;border:1.5px solid transparent}.cd3 li b{font-weight:400;color:#dbe3f8}.cd3 li span{font-weight:600}.cd3 .has{background:#1d3a86}.cd3 .off{background:var(--card);color:var(--mute)}.cd3 .off b{color:var(--mute)}.cd3 .gone{border:1.5px dashed #e07474;color:#ffc9c9}.cd3 .gone b{color:#ffc9c9}
+.out{border-radius:10px;padding:10px 16px;font-size:15.5px;font-weight:600;line-height:1.45;margin:0;max-width:none;transition:background .3s}.out.good{background:#1c7a46}.out.bad{background:#a33434}.out.wait{background:var(--card);color:var(--mute);font-weight:400}.scene .out{min-height:66px}.wr{color:#ffc9c9;font-size:15px;margin:8px 0 0;min-height:1.5em}
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:start;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}.lab{font-weight:700;margin:0 0 8px}.got h3{font-size:15px;color:var(--mute);font-weight:600;margin:0 0 8px}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}
+@media(max-width:760px){.cds{grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:10px}.cd3{padding:7px 10px}.cd3 h3{font-size:14px!important;margin:0 0 5px!important}.cd3 ul{gap:4px}.cd3 li{font-size:13px;padding:2px 9px;grid-template-columns:5em minmax(0,1fr)}.cd3 p{display:none}.ask{font-size:13.5px;padding:7px 11px;margin-bottom:9px}.out{font-size:13px;padding:7px 11px}.scene .out{min-height:76px}.scene h3{font-size:13.5px;margin-bottom:5px}.wr{font-size:13px;margin-top:5px}}
+</style>
+<header class="stage band"><div class="in">
+<h1>State: what the next step knows</h1>
+<p style="font-size:19px;color:#dbe3f8">One agent finds the order. Plain code checks a rule. A second agent writes the answer. The customer’s name is Sara, and the answer begins with “Mr. Thompson”. Who is he?</p>
+<div class="two"><div><h3>The code sent on only its decision</h3><p class="msg bad" dir="ltr" lang="en">Mr. Thompson, order 48213: you are eligible for a refund. The shop has decided to allow the refund.</p></div>
+<div><h3>The code sent on the chat too</h3><p class="msg good" dir="ltr" lang="en">Sara, your order 48213 was for a desk lamp delivered 3 days ago. You are eligible for a refund.</p></div></div>
+<p class="io"><span>Gets the customer’s message<b>The front desk agent</b></span><span>Answers the customer<b>The answer agent. Between the two stands your code</b></span></p>
+<p style="margin:0;color:var(--mute);font-size:15px">Real runs of Qwen3-4B, a small open model, at temperature 0. We made up the shop and its orders. No real money moved.</p>
+</div></header>
+
+<section class="stage band" aria-label="Animation" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">Watch what reaches the second agent</h2>
+<div class="scene" id="scene"><p class="ask" id="ask" dir="ltr" lang="en"></p><div class="cds" id="cards"></div><h3>What the customer reads</h3><p class="out" id="reads"></p><p class="wr" id="wrong"></p></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">Back</button><button id="play">Play</button><button class="ghost" id="next">Next</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="Animation step"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>Four words to know</h2>
+<dl class="terms">
+<div><dt>State</dt><dd>Everything that a step can know: the chat, the tool results, and what your code decided.</dd></div>
+<div><dt>Message</dt><dd>What one step sends to the next. It is the only thing that travels along an edge.</dd></div>
+<div><dt>Shared state</dt><dd>A place where any step can leave a fact, and any later step can read it.</dd></div>
+<div><dt>Session</dt><dd>The saved chat between two messages of the same customer. See <a href="../sessions/index.html">Sessions</a>.</dd></div>
+</dl></div></section>
+
+<section class="band field"><div class="in"><h2>Three ways to pass on a fact</h2>
+<ul class="more">
+<li><b>From agent to agent, it happens by itself.</b> With an edge between two agents, the second gets the whole chat, with the tool results. A <a href="../several-agents/index.html">handoff</a> leaves the tool results out.</li>
+<li><b>From code, it is your job.</b> The next step gets what you send. <code class="nw">x.full_conversation</code> is the chat that arrived. Send it on, and add your message.</li>
+<li><b>For a step further on, use shared state.</b> <code class="nw">ctx.set_state(&quot;order&quot;, &quot;99408&quot;)</code> leaves it there, and <code class="nw">ctx.get_state(&quot;order&quot;)</code> reads it. There is no schema, and the last write wins.</li>
+</ul></div></section>
+
+<section class="stage band"><div class="in"><h2>Choose what your code sends, and a customer</h2>
+<p class="lab">Your code sends</p><div class="pick2" id="vs" role="group" aria-label="Your code sends"></div>
+<p class="lab">Customer, and days since the delivery</p><div class="pick2" id="ms" role="group" aria-label="Customer, and days since the delivery"></div>
+<div class="got"><p class="ask" id="rask" dir="ltr" lang="en"></p><div class="cds" id="rcards"></div><h3>What the customer reads</h3><p class="out" id="ra" role="status"></p><p class="wr" id="rwrong"></p></div>
+<p style="color:var(--mute);font-size:15px;margin:10px 0 0">Nine real runs of Qwen3-4B at temperature 0, saved ahead of time.</p></div></section>
+
+<section class="band field"><div class="in why"><div><h2>Ten customers, and all of them “Mr. Thompson”</h2>
+<p>Each version got the same ten customers. Five of them should get a refund, and five should not.</p>
+<p>When the code sent only its decision, every answer had the right order and the right decision. And every one was addressed to a Mr. Thompson.</p>
+<p>When it sent only the chat, the names were right. But nobody had told the second agent the decision, so it promised money to all five customers who shouldn’t get any. It also refused one who should.</p>
+<p>With both, all ten answers were right.</p>
+<p style="color:var(--soft);font-size:15px">A small test: one small model, and a shop that we made up. A larger model may say that it doesn’t know. It can’t know more than your code sent.</p></div>
+<div><p style="color:var(--soft);margin-bottom:12px">Answers with the right name, order and decision, out of 10</p><div class="res" id="res"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>And when the customer writes again?</h2>
+<p>“Sorry, I lost your answer. What is my order number, and do I get a refund?” We asked this after each first answer. Then a stranger, who gave no name and no email, asked the same.</p>
+<table class="grid by"><thead><tr><th></th><th>Right answers</th><th>Told the stranger about the last customer</th></tr></thead><tbody>
+<tr><th>A new workflow for each message</th><td data-l="Right answers">0 of 10</td><td data-l="Told the stranger about the last customer">0 of 10</td></tr>
+<tr><th>One workflow for everybody</th><td data-l="Right answers">10 of 10</td><td data-l="Told the stranger about the last customer">10 of 10</td></tr>
+<tr><th>A new workflow, and the saved session</th><td data-l="Right answers">10 of 10</td><td data-l="Told the stranger about the last customer">0 of 10</td></tr>
+</tbody></table></div></section>
+
+<section class="band field"><div class="in"><h2>Run it yourself</h2>
+<p>This sends one message through two versions of the code step. Then it asks again, without and with the saved session. You need Python 3.11 or newer and <a href="https://ollama.com/download">Ollama</a>, as in <a href="../first-agent/index.html">First agent</a>. It needs no API key and no GPU.</p>
+<pre>pip install agent-framework-core==1.29.0 agent-framework-openai==1.19.1
+ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M</pre>
+<p><button id="copy">Copy the code</button></p>
+<details class="code"><summary>Show the code and what it prints</summary><pre id="py">import asyncio, json, re
+from agent_framework import Agent, AgentExecutor, AgentExecutorRequest, AgentExecutorResponse, AgentSession, Executor, Message, WorkflowBuilder, WorkflowContext, handler, tool
+from agent_framework.openai import OpenAIChatCompletionClient
+
+ORDERS = {"omar@example.com": ("99408", 365)}     # order number, and days since it was delivered
+client = OpenAIChatCompletionClient(model="hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M", base_url="http://localhost:11434/v1", api_key="none")
+
+@tool
+def find_order(email: str) -&gt; str:
+    """Find a customer's order by their email address."""
+    order, days = ORDERS[email]; return f"Order {order}: floor lamp, delivered {days} days ago."
+
+def agent(name, instructions, tools=None):
+    return AgentExecutor(Agent(client, instructions, name=name, tools=tools, default_options={"temperature": 0, "reasoning_effort": "none"}), id=name)
+
+class Check(Executor):                            # plain code between the two agents
+    def __init__(self, keep_chat): super().__init__(id="check"); self.keep_chat = keep_chat
+    @handler
+    async def go(self, x: AgentExecutorResponse, ctx: WorkflowContext[AgentExecutorRequest]):
+        chat = x.full_conversation                # everything so far, with the tool results
+        text = " ".join(str(c.text or c.result or "") for m in chat for c in m.contents)
+        found = next((o for o in ORDERS.values() if o[0] in text), None)
+        decision = "No order was found yet." if not found else f"The shop's decision for order {found[0]}: " + (
+            "the refund is allowed." if found[1] &lt;= 45 else "no refund, because it was delivered more than 45 days ago.")
+        note = Message(role="user", contents=[decision])
+        await ctx.send_message(AgentExecutorRequest(messages=[*chat, note] if self.keep_chat else [note], should_respond=True))
+
+def shop(keep_chat=True):                         # build a new one for each message
+    desk = agent("desk", "You work at the front desk of a lamp shop. If the customer gave an email address, use find_order with it. Then say in one short sentence which order it is.", [find_order])
+    answer = agent("answer", "You write the answer to a customer of a lamp shop. Start with the customer's name. Then say the order number, and whether they get a refund. If you don't know one of these, leave it out. Write two short sentences.")
+    check = Check(keep_chat)
+    return WorkflowBuilder(start_executor=desk, output_from=[answer]).add_edge(desk, check).add_edge(check, answer).build().as_agent(name="shop")
+
+async def main():
+    first = "Hi, my name is Omar. My lamp arrived broken and I want my money back. My email is omar@example.com."
+    again = "Sorry, I lost your answer. What is my order number, and do I get a refund?"
+    print("The code sends only its decision:\n  ", await shop(keep_chat=False).run(first))
+
+    app = shop(); session = app.create_session()
+    print("It sends the chat and its decision:\n  ", await app.run(first, session=session))
+    saved = json.dumps(session.to_dict())         # your app keeps this text in its database, for this customer
+
+    print("The next message, without the session:\n  ", await shop().run(again))
+    print("The next message, with it:\n  ", await shop().run(again, session=AgentSession.from_dict(json.loads(saved))))
+
+asyncio.run(main())</pre>
+<h3>What it prints</h3>
+<pre>The code sends only its decision:
+   Mr. Thompson, order 99408: no refund, as the item was delivered more than 45 days ago.
+It sends the chat and its decision:
+   Omar, order 99408: no refund, because it was delivered more than 45 days ago.
+The next message, without the session:
+   I couldn't find your order number. Unfortunately, I don't have information on whether you're eligible for a refund. Please provide more details or contact customer support for assistance.
+The next message, with it:
+   Omar, order 99408: no refund, because it was delivered more than 45 days ago.</pre></details>
+<p>Now send <code>[*chat]</code> without the note. What does Omar read?</p>
+<p>To repeat the whole test, run <a href="https://github.com/ahmed-elhelow/llm-animated/blob/main/lessons/maf-state/state_test.py">state_test.py</a> from the lesson’s folder. It takes about 35 minutes on 2 CPU cores.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>In production: pass the chat on, and save it</h2>
+<p class="who">For readers who already build with language models.</p>
+<div class="cols"><div><p><b>Send on what you got, then add to it.</b> A plain text from a code step replaces the whole chat. The framework writes a warning in the log, and no error.</p>
+<p><b>Or cut it on purpose.</b> An agent that only writes an email from one fact doesn’t need the chat. It costs fewer tokens, and the customer’s words can’t push it. Give it every fact that it needs, the name too.</p>
+<p><b>End with a user message.</b> If the chat ends with an agent’s words, the model may just go on with them. All ten answers were then “You are eligible for a refund.” The option <code class="nw">ensure_trailing_user_turn</code> fixes this.</p></div>
+<div><p><b>A new workflow for each message.</b> Use <code>as_agent()</code>, load the customer’s session, run, and save it again.</p>
+<p><b>Don’t mix the two.</b> We also gave a session to a workflow that had already run. The first message then arrived twice.</p>
+<p><b>Save the facts yourself.</b> The session of a workflow keeps the customer’s messages and the final answers. It doesn’t keep the tool results. Put the order number in your own database.</p></div></div>
+<p class="note">Measured on 2 January 2027 with Microsoft Agent Framework 1.29.0, Ollama 0.40.26 and Qwen3-4B, 4-bit version, at temperature 0. Microsoft’s pages on <a href="https://learn.microsoft.com/agent-framework/workflows/state">state</a> and on <a href="https://learn.microsoft.com/agent-framework/workflows/as-agents">workflows as agents</a> describe both parts.</p></div></section>
+
+<section class="band"><div class="in"><h2>Check yourself</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">Next in Microsoft Agent Framework:</b> <a href="../several-agents/index.html">Handoff</a>, where the agent picks who goes on.</p>
+<p style="margin:0">Measured on 2 January 2027 with <a href="https://huggingface.co/Qwen/Qwen3-4B-GGUF">Qwen3-4B</a>. <a href="../workflows/index.html">Previous lesson: Edges</a>. <a href="../../index.html">All lessons</a></p></div></footer>
+<script src="../../assets/lesson.js"></script><script src="lesson.js"></script><script src="../../assets/visits.js"></script></body></html>

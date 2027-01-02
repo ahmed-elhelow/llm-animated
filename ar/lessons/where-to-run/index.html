@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أين تشغّله: مقابل ماذا تدفع؟ | LLMs, animated</title>
+<meta name="claude:search" content="Arabic version of a short lesson on where to run a Microsoft Agent Framework app: on your computer, on Azure Functions, on App Service or as a Foundry hosted agent. It shows what each place asks money for, with prices from Microsoft of 2 January 2027, and who goes on with the work when a server stops. It has a step-by-step animation, a cost calculator, Python code and two check questions. White page with a navy animation panel.">
+<meta name="description" content="جهازك أو Azure Functions أو App Service أو Foundry hosted agents لتطبيق Microsoft Agent Framework: كم يكلّف كل منها، ومن يكمل عندما يتوقف الخادم. رسم متحرك، وحاسبة، وسؤالان للمراجعة.">
+<meta name="author" content="Ahmed Elhelow">
+<link rel="canonical" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/where-to-run/">
+<link rel="alternate" hreflang="en" href="https://ahmed-elhelow.github.io/llm-animated/lessons/where-to-run/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/where-to-run/">
+<link rel="alternate" hreflang="x-default" href="https://ahmed-elhelow.github.io/llm-animated/lessons/where-to-run/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="LLMs, animated">
+<meta property="og:title" content="أين تشغّله: مقابل ماذا تدفع؟ | LLMs, animated">
+<meta property="og:description" content="جهازك أو Azure Functions أو App Service أو Foundry hosted agents لتطبيق Microsoft Agent Framework: كم يكلّف كل منها، ومن يكمل عندما يتوقف الخادم. رسم متحرك، وحاسبة، وسؤالان للمراجعة.">
+<meta property="og:url" content="https://ahmed-elhelow.github.io/llm-animated/ar/lessons/where-to-run/">
+<meta property="og:image" content="https://ahmed-elhelow.github.io/llm-animated/assets/previews/where-to-run.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css"></head><body>
+<nav class="top"><a href="../../index.html"><bdi>LLMs, animated <span class="by">by Ahmed Elhelow</span></bdi></a><span><bdi>Microsoft Agent Framework</bdi>: شغّله بأمان، الدرس 11 من 11<a class="lang" href="../../../lessons/where-to-run/index.html" lang="en" hreflang="en">English</a></span></nav>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:28px 0 18px}
+.two>div{background:var(--card);border-radius:12px;padding:20px 22px}.two h3{font-size:17px;color:#dbe3f8;margin:0 0 14px}
+.msg{border-radius:12px;padding:10px 15px;margin:0 0 8px;width:fit-content;max-width:94%;font-size:17px;line-height:1.45;border-bottom-left-radius:3px}.msg.good{background:#1c7a46}.msg.bad{background:#a33434}
+.scene{max-width:1000px;margin:0 auto 18px}.scene h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.ask{background:#24386f;border-radius:10px;padding:9px 16px;margin:0 0 14px;font-size:16px;line-height:1.45;max-width:none}.scene .ask{min-height:64px}
+.tl{position:relative;height:74px;background:#101c42;border:1px solid #33437a;border-radius:10px;overflow:hidden;margin:0 0 6px}.tl i{position:absolute;top:0;bottom:0}.tl .talk{background:#24386f}.tl .paid{background:#3cc878}.tl .wait{background:repeating-linear-gradient(135deg,#f5a524 0 9px,#b97710 9px 18px)}.tl .wk{background:#8db2ff}.ax{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin:0 0 16px}.pl{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;margin:0 0 12px}.pl b{font-size:22px}.pl span{color:var(--mute);font-size:16px}.pl span{display:inline-flex;gap:10px;align-items:baseline}.pl span b{color:#fff;font-size:30px}.scene .key{margin:0}.key .k1{background:#24386f}.key .k2{background:#3cc878}.key .k3{background:#f5a524}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 4.2em;gap:10px 20px;align-items:center;margin:0 0 20px}.sl input{width:100%;height:44px;accent-color:var(--blue)}.sl b{font-size:20px}.bills{display:grid;gap:14px}.bills p{margin:0 0 5px;font-weight:600}.bills span{display:grid;grid-template-columns:minmax(0,1fr) 5.6em;gap:14px;align-items:center}.bills i{display:block;height:26px;background:var(--blue);border-radius:3px}.bills b{font-size:20px}
+.out{border-radius:10px;padding:10px 16px;font-size:15.5px;font-weight:600;line-height:1.45;margin:0;max-width:none;transition:background .3s}.out.good{background:#1c7a46}.out.bad{background:#a33434}.out.wait{background:var(--card);color:var(--mute);font-weight:400}.scene .out{min-height:66px}.wr{color:#ffc9c9;font-size:15px;margin:8px 0 0;min-height:1.5em}
+.pick2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick2 button{background:transparent;border-color:#5a6a9c;color:#fff;font-size:15px;line-height:1.3;text-align:start;padding:8px 16px}.pick2 button[aria-pressed=true]{background:#1d55d6;border-color:#1d55d6}.lab{font-weight:700;margin:0 0 8px}.got h3{font-size:15px;color:var(--mute);font-weight:600;margin:0 0 8px}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px;align-items:start}.res{display:grid;gap:14px;margin-bottom:26px}.res p{margin:0 0 5px;font-weight:600}.res span{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:14px;align-items:center}.res i{display:block;height:26px;background:#1d55d6;border-radius:3px;min-width:3px}.res .w i{background:#8a97bd}.res b{font-size:22px;line-height:1}
+@media(max-width:760px){.tl{height:56px}.pl{display:block}.pl>b{display:block}.pl b{font-size:19px}.pl span b{font-size:24px}.sl{grid-template-columns:minmax(0,1fr) 4em;gap:0 14px}.sl label{grid-column:1/-1}.ask{font-size:13.5px;padding:7px 11px;margin-bottom:9px}.out{font-size:13px;padding:7px 11px}.scene .out{min-height:76px}.scene h3{font-size:13.5px;margin-bottom:5px}.wr{font-size:13px;margin-top:5px}}
+</style>
+<header class="stage band"><div class="in">
+<h1>أين تشغّله: مقابل ماذا تدفع؟</h1>
+<p style="font-size:19px;color:#dbe3f8">يعمل تطبيقك على جهازك. وفي الشهر القادم سيكتب إليه ألف عميل. في مكان لا يكلّف ذلك شيئًا. وفي مكان آخر يكلّف <bdi class="nw" dir="ltr">$41</bdi>، ومعظمها مقابل لا شيء. فمقابل ماذا تدفع؟</p>
+<div class="two"><div><h3><bdi class="nw" dir="ltr">Azure Functions</bdi>، 1,000 محادثة</h3><p class="msg good"><bdi class="nw" dir="ltr">$0.00</bdi>، داخل الجزء المجاني</p></div>
+<div><h3><bdi class="nw" dir="ltr">Foundry hosted agents</bdi>، 1,000 محادثة</h3><p class="msg bad"><bdi class="nw" dir="ltr">$41.00</bdi>، منها <bdi class="nw" dir="ltr">$30.75</bdi> انتظار</p></div></div>
+<p style="margin:0;color:var(--mute);font-size:15px">حسبنا هذا بأسعار Microsoft لمنطقة <bdi class="nw" dir="ltr">Central US</bdi>، كما قرأناها في 2 يناير 2027. لم يكن لدينا حساب Azure، فلم يُشغّل شيء من هذه الصفحة على Azure. وتكلفة النموذج غير محسوبة.</p>
+</div></header>
+
+<section class="stage band anim" aria-label="الرسم المتحرك" style="padding-top:0"><div class="in">
+<h2 style="text-align:center">شاهد مقابل ماذا يطلب كل مكان المال</h2>
+<div class="scene" id="scene"><div class="pl"><b id="place"></b><span>1,000 محادثة مثلها في الشهر<b id="cost" dir="ltr"></b></span></div><div class="tl" id="line"></div><div class="ax"><span>0</span><span>5 دقائق</span><span>10 دقائق</span><span>15 دقيقة</span><span>20 دقيقة</span></div><ul class="key"><li><i class="k1"></i>المحادثة</li><li><i class="k2"></i>تدفع مقابل هذا</li><li><i class="k3"></i>انتظار، وتدفع مقابله أيضًا</li></ul></div>
+<div class="say"><strong id="st"></strong><span id="sd"></span></div>
+<div class="ctl"><button class="ghost" id="prev">السابق</button><button id="play">تشغيل</button><button class="ghost" id="next">التالي</button><input type="range" id="seek" min="0" step="1" value="0" aria-label="خطوة الرسم المتحرك"></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>أربعة مصطلحات تحتاج إليها</h2>
+<dl class="terms">
+<div><dt>Host</dt><dd>الجهاز الذي يشغّل الكود. وفي الـ cloud يعتني به غيرك.</dd></div>
+<div><dt>GB-second</dt><dd>جيجابايت واحد من الذاكرة لثانية واحدة. هذا ما تعدّه <bdi class="nw" dir="ltr">Azure Functions</bdi>.</dd></div>
+<div><dt>Idle timeout</dt><dd>كم ينتظر الخادم بعد آخر رسالة قبل أن يتوقف.</dd></div>
+<div><dt>Hosted agent</dt><dd>الكود الخاص بك داخل container يشغّله Foundry. ويعمل <bdi>LangGraph</bdi> هناك أيضًا.</dd></div>
+</dl></div></section>
+
+<section class="band field"><div class="in"><h2>ابدأ من الأعلى، ولا تنزل إلا عند الحاجة</h2>
+<table class="grid by"><thead><tr><th></th><th>متى</th><th>ما الذي تغيّره</th><th>الخادم، لكل 1,000 محادثة</th></tr></thead><tbody>
+<tr><th>1. جهازك</th><td data-l="متى">للتجربة</td><td data-l="ما الذي تغيّره">لا شيء. يبدأ درس <a href="../full-workflow/index.html">Full project</a> بالأمر <code>docker compose up --build</code></td><td data-l="الخادم، لكل 1,000 محادثة"><bdi class="nw" dir="ltr">$0</bdi></td></tr>
+<tr><th>2. <bdi class="nw" dir="ltr">Azure Functions</bdi></th><td data-l="متى">أول مستخدمين حقيقيين، وهم ينتظرون الرد</td><td data-l="ما الذي تغيّره">ضع الـ workflow داخل function</td><td data-l="الخادم، لكل 1,000 محادثة"><bdi class="nw" dir="ltr">$0</bdi>، والقليل مقابل التخزين</td></tr>
+<tr><th>3. Functions مع Durable</th><td data-l="متى">عمل لا ينتظره أحد، أو موافقة تأتي بعد أيام</td><td data-l="ما الذي تغيّره">سطر واحد، في الأسفل</td><td data-l="الخادم، لكل 1,000 محادثة">مثل السابق، ومعه خدمة الـ durable</td></tr>
+<tr><th>أو <bdi class="nw" dir="ltr">Foundry hosted agents</bdi></th><td data-l="متى">محادثات، ولا تريد أن تعتني بخوادم</td><td data-l="ما الذي تغيّره">أسطر قليلة، في الأسفل</td><td data-l="الخادم، لكل 1,000 محادثة">من <bdi class="nw" dir="ltr">$14</bdi> إلى <bdi class="nw" dir="ltr">$41</bdi></td></tr>
+</tbody></table>
+<p style="margin:16px 0 0">والمكان الرابع هو <bdi class="nw" dir="ltr">App Service</bdi>: خادم موجود دائمًا، من <bdi class="nw" dir="ltr">$13</bdi> في الشهر. يستحق ذلك عندما يكتب العملاء طوال اليوم. ولخدمة الـ durable خطة كبيرة بـ <bdi class="nw" dir="ltr">$500</bdi> في الشهر. أما الخطة الصغيرة فتذكر صفحتا Microsoft لها وحدتين مختلفتين، فراجعها في الحاسبة. ويستطيع <a href="https://learn.microsoft.com/en-us/agent-framework/hosting/durable-extension"><bdi class="nw" dir="ltr">Azure Storage</bdi></a> أن يحل محلها على Functions.</p></div></section>
+
+<section class="stage band"><div class="in"><h2>جرّب أرقامك</h2>
+<div class="sl"><label for="chats">محادثات في الشهر</label><input type="range" id="chats" min="0" max="5" step="1" value="2"><b id="chatsv" dir="ltr"></b><label for="sec">ثواني العمل لكل رسالة</label><input type="range" id="sec" min="2" max="40" step="1" value="10"><b id="secv" dir="ltr"></b><label for="wait">الدقائق التي ينتظرها Foundry</label><input type="range" id="wait" min="2" max="60" step="1" value="15"><b id="waitv" dir="ltr"></b></div>
+<div class="bills" id="bills" role="status"></div>
+<p style="color:var(--mute);font-size:15px;margin:10px 0 0">في كل محادثة خمس رسائل في خمس دقائق. Functions بذاكرة <bdi class="nw" dir="ltr">2 GB</bdi>، ورسالة واحدة في كل مرة. وFoundry بـ <bdi class="nw" dir="ltr">1 vCPU</bdi> و<bdi class="nw" dir="ltr">2 GB</bdi>. وقد لا يكفي خادم <bdi class="nw" dir="ltr">App Service</bdi> صغير واحد لمحادثات كثيرة.</p></div></section>
+
+<section class="band field"><div class="in"><h2>وماذا لو توقف الخادم في المنتصف؟</h2>
+<p>يحدث هذا في كل مكان: يتعطل الكود، أو تنتهي الذاكرة، أو تنشر نسخة جديدة. يعطيك الـ host خادمًا جديدًا. لكنه لا يعرف أن المال أُرسل وأن الرسالة لم تُرسل. فاسأل: هل سيلاحظ أحد؟</p>
+<table class="grid by"><thead><tr><th></th><th>من يلاحظ</th><th>كيف يكمل العمل</th></tr></thead><tbody>
+<tr><th>تطبيقك ينتظر الرد</th><td data-l="من يلاحظ">التطبيق، لأنه يتلقى خطأ</td><td data-l="كيف يكمل العمل">يحاول مرة أخرى</td></tr>
+<tr><th>لا أحد ينتظر، على Functions أو <bdi class="nw" dir="ltr">App Service</bdi></th><td data-l="من يلاحظ">لا أحد</td><td data-l="كيف يكمل العمل"><a href="../durable-workflows/index.html">Durable</a></td></tr>
+<tr><th>لا أحد ينتظر، على Foundry</th><td data-l="من يلاحظ">لا أحد</td><td data-l="كيف يكمل العمل">الـ <bdi>recovery</bdi> الذي فيه. وهو متوقف حتى تشغّله</td></tr>
+</tbody></table></div></section>
+
+<section class="band"><div class="in"><h2>الأسطر التي تغيّرها</h2>
+<p>تبقى خطوات الـ workflow كما هي. في Foundry تعطيه الدالة التي تبني الـ workflow، ويجب أن يحدد الطلب <code>background</code> و<code>store</code>. وبعد التوقف يكمل من آخر خطوة محفوظة، وقد تعمل الخطوة التي بعدها مرتين. هذه الأسماء من <a href="https://pypi.org/project/agent-framework-foundry-hosting-responses/">الإصدار <bdi class="nw" dir="ltr">1.0.0rc2</bdi></a>. وتكتب الأمثلة الأقدم <code class="nw">resilient_background</code>.</p>
+<pre># Azure Functions, with Durable. This is the line in our Full project
+app = AgentFunctionApp(workflow=workflow)
+
+# Foundry hosted agents, going on after a crash
+def read(request):
+    return WorkflowTurn(input=request.get_input_text())
+
+app = ResponsesWorkflowHostServer(build_workflow, parse_input=read, background_recovery=True)
+app.run()</pre></div></section>
+
+<section class="band field"><div class="in"><h2>شغّله بنفسك</h2>
+<p>هذا هو حساب هذه الصفحة. لا يحتاج إلا إلى Python. ضع أرقامك وأسعار منطقتك.</p>
+<p><button id="copy">انسخ الكود</button></p>
+<details class="code"><summary>أظهر الكود وما يطبعه</summary><pre id="py"># What does the server cost each month? Prices: Microsoft's pages for Central US, in dollars, read on 2 January 2027.
+# Not included: the model, storage, and the network. Change the numbers to yours.
+CHATS, MESSAGES, SECONDS = 1000, 5, 10      # chats in a month, messages in a chat, seconds of work for each message
+MINUTES, MEMORY = 5, 2                      # how long a chat lasts, and gigabytes of memory
+
+def functions():                            # Azure Functions, Flex Consumption: you pay while your code works
+    gb_seconds, runs = CHATS * MESSAGES * SECONDS * MEMORY, CHATS * MESSAGES
+    return max(0, gb_seconds - 100_000) * 0.000026 + max(0, runs - 250_000) * 0.40 / 1_000_000
+
+def app_service(month=13.14):               # App Service, plan B1: the same every month. P0v3 is 62.05
+    return month
+
+def foundry(wait):                          # Foundry hosted agents, 1 vCPU: each chat has its own server, and it waits
+    hours = CHATS * (MINUTES + wait) / 60
+    return hours * (0.0994 + MEMORY * 0.0118)
+
+print(f"{CHATS:,} chats in a month")
+print(f"   Azure Functions               ${functions():6.2f}")
+print(f"   App Service, B1               ${app_service():6.2f}")
+print(f"   Foundry, waits 15 minutes     ${foundry(15):6.2f}   of that, waiting: ${foundry(15) - foundry(0):.2f}")
+print(f"   Foundry, waits 2 minutes      ${foundry(2):6.2f}   of that, waiting: ${foundry(2) - foundry(0):.2f}")</pre>
+<h3>ما يطبعه الكود</h3>
+<pre>1,000 chats in a month
+   Azure Functions               $  0.00
+   App Service, B1               $ 13.14
+   Foundry, waits 15 minutes     $ 41.00   of that, waiting: $30.75
+   Foundry, waits 2 minutes      $ 14.35   of that, waiting: $4.10</pre></details>
+<p>الآن اجعل <code>CHATS</code> تساوي 10000. أي مكان هو الأرخص؟</p>
+<p>شغّلنا الخطوة الأولى بأنفسنا، في درس <a href="../full-workflow/index.html">Full project</a>. وعملت أسطر Foundry على جهازنا أيضًا، مع workflow صغير جدًّا. أما ما يحدث على Azure فمن صفحات Microsoft.</p></div></section>
+
+<section class="stage band prod" id="in-production"><div class="in"><h2>في الـ production: فاتورة الخادم هي الصغيرة</h2>
+<p class="who">لمن يبني تطبيقات بنماذج اللغة بالفعل.</p>
+<div class="cols"><div><p><b>احسب النموذج أولًا.</b> كل رسالة ترسل المحادثة من جديد. وقد تكلّف الـ tokens أكثر من أي خادم هنا.</p>
+<p><b>قلّل الانتظار.</b> يتيح Foundry أن تختار من دقيقتين إلى 4 ساعات. الوقت القصير أرخص، لكن أول رد بعد انقطاع يكون أبطأ.</p>
+<p><b>اضبط تنبيهًا للميزانية من أول يوم.</b> الـ loop الذي لا يتوقف يعمل على أرخص host أيضًا.</p></div>
+<div><p><b>المحاولة الثانية قد تدفع مرة ثانية.</b> كل صف في الجدول أعلاه يشغّل خطوة مرتين أحيانًا. يجب أن تراجع الدالة التي تدفع أولًا، كما في درس <a href="../approval/index.html">Approval</a>.</p>
+<p><b>احفظ المحادثة بنفسك.</b> تنسى الـ function كل شيء عندما تنتهي. حمّل الـ session واحفظها، كما في درس <a href="../maf-state/index.html">State</a>.</p>
+<p><b>لا تبدأ على <bdi class="nw" dir="ltr">Foundry Workflows</bdi>.</b> كان موعد إغلاق المحرر المرئي في الموقع 1 ديسمبر 2026. وتوجّه <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow">Microsoft</a> إلى الـ framework الذي في هذه الدروس.</p></div></div>
+<p class="note">الأسعار لمنطقة <bdi class="nw" dir="ltr">Central US</bdi>، كما قرأناها في 2 يناير 2027: <a href="https://azure.microsoft.com/en-us/pricing/details/functions/">Functions</a> بـ <bdi class="nw" dir="ltr">$0.000026</bdi> لكل GB-second بعد 100,000 مجانية، و<a href="https://azure.microsoft.com/en-us/pricing/details/app-service/linux/"><bdi class="nw" dir="ltr">App Service</bdi></a> بـ <bdi class="nw" dir="ltr">$13.14</bdi> في الشهر لخطة B1 و<bdi class="nw" dir="ltr">$62.05</bdi> لخطة P0v3، و<a href="https://azure.microsoft.com/en-us/pricing/details/foundry-agent-service/">Foundry</a> بـ <bdi class="nw" dir="ltr">$0.0994</bdi> لكل vCPU في الساعة و<bdi class="nw" dir="ltr">$0.0118</bdi> لكل جيجابايت في الساعة. تتغير الأسعار، وتختلف في المناطق الأخرى.</p></div></section>
+
+<section class="band"><div class="in"><h2>اختبر نفسك</h2><div id="quiz"></div></div></section>
+
+<footer class="band"><div class="in"><p><b style="color:var(--ink)">هذا آخر درس في <bdi class="nw" dir="ltr">Microsoft Agent Framework</bdi>.</b> بعده <bdi>LangChain</bdi> و<bdi>LangGraph</bdi>. لم يجهزا بعد.</p>
+<p style="margin:0">الحساب في 2 يناير 2027. <a href="../full-workflow/index.html">الدرس السابق: Full project</a>. <a href="../../index.html">كل الدروس</a></p></div></footer>
+<script src="../../../assets/lesson.js"></script><script src="text.js"></script><script src="../../../lessons/where-to-run/lesson.js"></script><script src="../../../assets/visits.js"></script></body></html>

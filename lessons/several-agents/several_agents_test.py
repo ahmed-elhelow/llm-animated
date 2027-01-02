@@ -1,4 +1,4 @@
-"""The test behind the Several agents lesson: what does the second agent know after a handoff?
+"""The test behind the Handoff lesson: what does the second agent know after a handoff?
 
 pip install agent-framework-core==1.29.0 agent-framework-openai==1.19.1 agent-framework-orchestrations==1.4.2
 ollama pull hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M
